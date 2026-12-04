@@ -246,10 +246,10 @@ description: MARKIN MK 시리즈(MK-5535 / MK-3590 / MK-2525) IP 카메라 사�
 
 #### 4.4.1 알림
 
-관리자는 화면 오른쪽 위 종 아이콘으로 장비 알림을 확인합니다. 알림은 30초마다 갱신됩니다.
+관리자는 화면 오른쪽 위 종 아이콘 ![](images/icons/bell.svg){: height="18" style="vertical-align:text-bottom"}으로 장비 알림을 확인합니다. 알림은 30초마다 갱신됩니다.
 
-- 종 아이콘을 누르면 알림 목록이 열립니다. 각 알림에는 제목, 내용, 발생 시각이 표시됩니다.
-- 알림 옆 '삭제'로 하나씩, '모두 삭제'로 전체를 지울 수 있습니다.
+- 종 아이콘 ![](images/icons/bell.svg){: height="18" style="vertical-align:text-bottom"}을 누르면 알림 목록이 열립니다. 각 알림에는 제목, 내용, 발생 시각이 표시됩니다.
+- 알림 옆 '삭제' ![](images/icons/trash.svg){: height="18" style="vertical-align:text-bottom"}로 하나씩, '모두 삭제'로 전체를 지울 수 있습니다.
 - 감사기록·로그인 제한 알림의 '감사기록 보기'를 누르면 감사기록 화면으로 이동합니다.
 
 | 알림 | 발생 조건 |
@@ -274,16 +274,16 @@ description: MARKIN MK 시리즈(MK-5535 / MK-3590 / MK-2525) IP 카메라 사�
 
 *그림 4. 실시간 보기 화면*
 
-| 번호 | 이름 | 기능 |
-| --- | --- | --- |
-| 1 | 프로파일 | 볼 스트림(스트림 1~3)을 선택. 코덱과 해상도가 함께 표시됨 |
-| 2 | 스냅샷 | 지금 화면을 JPEG 파일로 PC에 저장. 파일 이름은 모델명_날짜_시각.jpg |
-| 3 | 원본 비율 / 채움 | 영상을 원본 비율로 보이거나 화면에 꽉 채움 |
-| 4 | 소리 듣기 | 카메라 마이크 소리를 들음 (오디오 입력이 있는 모델) |
-| 5 | 말하기 | PC 마이크 소리를 카메라 스피커로 보냄 (오디오 출력이 있는 모델, HTTPS 필요) |
-| 6 | 모션 표시 | 움직임이 감지된 셀을 빨간색으로 표시하고, 모션 발생 중에는 '모션' 표시와 빨간 테두리를 보여 줌 |
-| 7 | AI 객체 표시 | AI가 감지한 객체를 종류별 색 상자와 '종류 신뢰도% #번호'로 표시하고, AI 규칙의 영역·선을 함께 표시 |
-| 8 | 패널 열기 | 오른쪽 패널(이벤트 상태, PTZ / 렌즈, 릴레이)을 열고 닫음 |
+| 번호 | 아이콘 | 이름 | 기능 |
+| --- | --- | --- | --- |
+| 1 |  | 프로파일 | 볼 스트림(스트림 1~3)을 선택. 코덱과 해상도가 함께 표시됨 |
+| 2 | ![](images/icons/camera.svg) | 스냅샷 | 지금 화면을 JPEG 파일로 PC에 저장. 파일 이름은 모델명_날짜_시각.jpg |
+| 3 | ![](images/icons/fit.svg) | 원본 비율 / 채움 | 영상을 원본 비율로 보이거나 화면에 꽉 채움 |
+| 4 | ![](images/icons/speaker.svg) | 소리 듣기 | 카메라 마이크 소리를 들음 (오디오 입력이 있는 모델) |
+| 5 | ![](images/icons/mic.svg) | 말하기 | PC 마이크 소리를 카메라 스피커로 보냄 (오디오 출력이 있는 모델, HTTPS 필요) |
+| 6 | ![](images/icons/grid.svg) | 모션 표시 | 움직임이 감지된 셀을 빨간색으로 표시하고, 모션 발생 중에는 '모션' 표시와 빨간 테두리를 보여 줌 |
+| 7 | ![](images/icons/ai.svg) | AI 객체 표시 | AI가 감지한 객체를 종류별 색 상자와 '종류 신뢰도% #번호'로 표시하고, AI 규칙의 영역·선을 함께 표시 |
+| 8 | « | 패널 열기 | 오른쪽 패널(이벤트 상태, PTZ / 렌즈, 릴레이)을 열고 닫음 |
 
 - 영상 왼쪽 아래에는 코덱, 해상도, 프레임레이트가 표시됩니다.
 - 녹화 중이면 영상 왼쪽 위에 'REC' 표시가 나옵니다.
@@ -313,12 +313,12 @@ description: MARKIN MK 시리즈(MK-5535 / MK-3590 / MK-2525) IP 카메라 사�
 | ![](images/icons/rec.svg) | 녹화 | 녹화 중 |
 
 - PTZ / 렌즈 (줌·포커스 렌즈가 있는 모델)
-  - 돋보기(-)/(+) 버튼을 누르고 있는 동안 광각/망원 방향으로 줌합니다.
+  - 돋보기 ![](images/icons/zoomOut.svg){: height="18" style="vertical-align:text-bottom"} / ![](images/icons/zoomIn.svg){: height="18" style="vertical-align:text-bottom"} 버튼을 누르고 있는 동안 광각/망원 방향으로 줌합니다.
   - 퀵줌 막대를 끌어 놓으면 그 위치로 줌합니다. 막대 위 표시와 오른쪽 %는 실제 줌 위치입니다.
-  - 사람/산 모양 버튼을 누르고 있는 동안 근거리/원거리로 초점을 맞추고, 'AF' 버튼을 누르면 자동 초점을 한 번 맞춥니다.
-  - 프리셋 목록에서 '이동'으로 저장된 위치로 줌하고, 이름을 입력한 뒤 저장 버튼으로 현재 위치를 프리셋으로 저장합니다(운영자 이상).
+  - 사람 ![](images/icons/focusNear.svg){: height="18" style="vertical-align:text-bottom"} / 산 ![](images/icons/focusFar.svg){: height="18" style="vertical-align:text-bottom"} 모양 버튼을 누르고 있는 동안 근거리/원거리로 초점을 맞추고, 'AF' ![](images/icons/autoFocus.svg){: height="18" style="vertical-align:text-bottom"} 버튼을 누르면 자동 초점을 한 번 맞춥니다.
+  - 프리셋 목록에서 '이동' ![](images/icons/move.svg){: height="18" style="vertical-align:text-bottom"}으로 저장된 위치로 줌하고, '삭제' ![](images/icons/trash.svg){: height="18" style="vertical-align:text-bottom"}로 지웁니다. 이름을 입력한 뒤 저장 ![](images/icons/save.svg){: height="18" style="vertical-align:text-bottom"} 버튼으로 현재 위치를 프리셋으로 저장합니다(운영자 이상).
   - 사용자 등급이거나 설정 › PTZ에서 '고정'을 켠 경우에는 렌즈 버튼이 비활성화됩니다.
-- 릴레이: '켜기'/'끄기' 버튼으로 릴레이 출력을 직접 켜고 끕니다(운영자 이상). 이벤트 동작이 릴레이를 쓰고 있으면 '이벤트 동작 사용 중'이 표시됩니다.
+- 릴레이: '켜기' ![](images/icons/power.svg){: height="18" style="vertical-align:text-bottom"} / '끄기' ![](images/icons/powerOff.svg){: height="18" style="vertical-align:text-bottom"} 버튼으로 릴레이 출력을 직접 켜고 끕니다(운영자 이상). 이벤트 동작이 릴레이를 쓰고 있으면 '이벤트 동작 사용 중'이 표시됩니다.
 
 ### 4.6 녹화 재생
 
@@ -330,7 +330,7 @@ description: MARKIN MK 시리즈(MK-5535 / MK-3590 / MK-2525) IP 카메라 사�
 
 #### 4.6.1 날짜와 타임라인
 
-- 날짜 버튼을 누르면 달력이 열립니다. 녹화가 있는 날만 선택할 수 있습니다. '‹', '›' 버튼은 녹화가 있는 이전·다음 날로 이동합니다.
+- 날짜 ![](images/icons/calendar.svg){: height="18" style="vertical-align:text-bottom"} 버튼을 누르면 달력이 열립니다. 녹화가 있는 날만 선택할 수 있습니다. ![](images/icons/left.svg){: height="18" style="vertical-align:text-bottom"} ![](images/icons/right.svg){: height="18" style="vertical-align:text-bottom"} 버튼은 녹화가 있는 이전·다음 날로 이동합니다.
 - 종류 선택에서 '전체', '상시', '이벤트' 중 하나를 고르면 목록과 타임라인에 그 종류만 표시됩니다.
 - 타임라인에는 상시 녹화가 초록색, 이벤트 녹화가 주황색으로 표시됩니다.
 - 타임라인을 누르면 그 시각부터 재생합니다. 녹화가 없는 곳을 누르면 다음 녹화의 처음부터 재생합니다.
@@ -339,15 +339,15 @@ description: MARKIN MK 시리즈(MK-5535 / MK-3590 / MK-2525) IP 카메라 사�
 
 #### 4.6.2 재생 조작
 
-| 버튼 | 기능 |
-| --- | --- |
-| 10초 뒤로 / 10초 앞으로 | 재생 위치를 10초 이동 |
-| 재생/일시정지 | 재생하거나 멈춤. 선택한 녹화가 없으면 그날 첫 녹화를 재생 |
-| 배속 | 0.5x, 1x, 2x, 4x, 8x |
-| 소리 켜기/끄기 | 소리가 녹음된 녹화에서만 표시. 소리는 1배속에서만 재생 |
-| 스냅샷 | 재생 화면을 JPEG로 저장 |
-| 현재 녹화 다운로드 | 재생 중인 녹화 파일(MP4)을 PC에 저장 |
-| 현재 녹화 삭제 | 재생 중인 녹화 파일 삭제 (운영자 이상) |
+| 아이콘 | 버튼 | 기능 |
+| :---: | --- | --- |
+| ![](images/icons/back.svg) ![](images/icons/fwd.svg) | 10초 뒤로 / 10초 앞으로 | 재생 위치를 10초 이동 |
+| ![](images/icons/play.svg) ![](images/icons/pause.svg) | 재생/일시정지 | 재생하거나 멈춤. 선택한 녹화가 없으면 그날 첫 녹화를 재생 |
+|  | 배속 | 0.5x, 1x, 2x, 4x, 8x |
+| ![](images/icons/speaker.svg) ![](images/icons/speakerOff.svg) | 소리 켜기/끄기 | 소리가 녹음된 녹화에서만 표시. 소리는 1배속에서만 재생 |
+| ![](images/icons/camera.svg) | 스냅샷 | 재생 화면을 JPEG로 저장 |
+| ![](images/icons/download.svg) | 현재 녹화 다운로드 | 재생 중인 녹화 파일(MP4)을 PC에 저장 |
+| ![](images/icons/trash.svg) | 현재 녹화 삭제 | 재생 중인 녹화 파일 삭제 (운영자 이상) |
 
 - 한 녹화가 끝나면 그날의 다음 녹화를 이어서 재생합니다.
 - H.265 녹화를 재생할 수 없는 브라우저에서는 '다운로드해서 재생하세요'가 표시됩니다. 다운로드한 파일은 VLC 등 일반 플레이어로 재생할 수 있습니다.
@@ -355,13 +355,15 @@ description: MARKIN MK 시리즈(MK-5535 / MK-3590 / MK-2525) IP 카메라 사�
 #### 4.6.3 녹화 목록과 저장 장치
 
 - 녹화 목록에는 그날의 녹화가 시작 시각, 길이, 종류, 크기와 함께 표시됩니다. 이벤트 녹화에는 녹화를 일으킨 이벤트(모션 감지, 디지털 입력, AI 영역 침입 등)가 함께 표시됩니다.
-- 각 행의 버튼으로 재생, 다운로드, 삭제(운영자 이상)를 할 수 있고, 행을 두 번 누르면 바로 재생합니다. 녹화 중인 파일은 삭제할 수 없습니다.
+- 각 행의 버튼으로 재생 ![](images/icons/play.svg){: height="18" style="vertical-align:text-bottom"}, 다운로드 ![](images/icons/download.svg){: height="18" style="vertical-align:text-bottom"}, 삭제 ![](images/icons/trash.svg){: height="18" style="vertical-align:text-bottom"}(운영자 이상)를 할 수 있고, 행을 두 번 누르면 바로 재생합니다. 녹화 중인 파일은 삭제할 수 없습니다.
 - 삭제한 녹화는 되돌릴 수 없습니다.
 - 저장 장치 카드에는 SD 카드 상태, 사용량, 녹화 파일 수와 크기, 가장 오래된 녹화 시각이 표시됩니다.
 
 ### 4.7 설정 › 시스템
 
 설정 화면은 왼쪽 메뉴에서 항목을 고르고 오른쪽에서 값을 바꾼 뒤 '저장'을 누르는 방식입니다. 저장하면 '저장했습니다'가 화면 아래에 잠시 표시됩니다. 값이 올바르지 않으면 빨간 메시지로 이유를 알려 줍니다.
+
+왼쪽 메뉴의 그룹은 ![](images/icons/cpu.svg){: height="18" style="vertical-align:text-bottom"} 시스템, ![](images/icons/video.svg){: height="18" style="vertical-align:text-bottom"} 영상, ![](images/icons/image.svg){: height="18" style="vertical-align:text-bottom"} 영상 조정, ![](images/icons/move.svg){: height="18" style="vertical-align:text-bottom"} PTZ, ![](images/icons/activity.svg){: height="18" style="vertical-align:text-bottom"} 이벤트, ![](images/icons/rec.svg){: height="18" style="vertical-align:text-bottom"} 녹화, ![](images/icons/network.svg){: height="18" style="vertical-align:text-bottom"} 네트워크입니다. 모델에 없는 기능의 그룹은 표시되지 않습니다.
 
 #### 4.7.1 장치 정보
 
@@ -622,8 +624,8 @@ description: MARKIN MK 시리즈(MK-5535 / MK-3590 / MK-2525) IP 카메라 사�
 
 - 고정: 켜면 줌·포커스를 움직일 수 없도록 잠급니다. 실시간 보기와 VMS의 렌즈 조작도 막힙니다.
 - 포커스 모드: 자동(줌하면 초점을 자동으로 맞춤), 줌 트레이스(줌 위치에 맞춰 초점 이동), 수동
-- 줌: '광각'/'망원' 버튼을 누르고 있는 동안 줌하며, 퀵줌 막대를 끌어 놓으면 그 위치로 줌합니다.
-- 포커스: '근거리'/'원거리' 버튼을 누르고 있는 동안 초점을 옮기고, '자동 초점 (AF)'으로 한 번에 맞춥니다.
+- 줌: '광각' ![](images/icons/zoomOut.svg){: height="18" style="vertical-align:text-bottom"} / '망원' ![](images/icons/zoomIn.svg){: height="18" style="vertical-align:text-bottom"} 버튼을 누르고 있는 동안 줌하며, 퀵줌 막대를 끌어 놓으면 그 위치로 줌합니다.
+- 포커스: '근거리' ![](images/icons/focusNear.svg){: height="18" style="vertical-align:text-bottom"} / '원거리' ![](images/icons/focusFar.svg){: height="18" style="vertical-align:text-bottom"} 버튼을 누르고 있는 동안 초점을 옮기고, '자동 초점 (AF)' ![](images/icons/autoFocus.svg){: height="18" style="vertical-align:text-bottom"}으로 한 번에 맞춥니다.
 - 줌/포커스 초기화: 렌즈 위치가 어긋났을 때 모터를 처음 위치로 보낸 뒤 다시 맞춥니다.
 - 프리셋: 이름을 입력하고 '현재 위치 저장'을 누르면 지금 줌 위치를 저장합니다(최대 64개). 목록에서 '이동'으로 불러오고 '삭제'로 지웁니다.
 - 홈 위치: '현재 위치를 홈으로'로 저장하고 '홈으로 이동'으로 불러옵니다.
@@ -661,7 +663,7 @@ NPU로 사람과 차량 등 객체를 감지하고, 정한 영역과 선에 대�
 - AI 객체 감지: '사용'을 켜고 모델을 고릅니다. 분석 프레임레이트(5~15, 기본 10)와 NPU 속도(1~7, 높을수록 빠르고 전력을 더 씀)를 정합니다.
 - 객체 종류: 감지할 객체(사람, 승용차, 오토바이, 자전거, 트럭, 버스 등)를 켜고 끄며, 종류마다 최소 신뢰도(10~90%, 기본 50%)와 표시 색을 정합니다. 신뢰도가 최소값보다 낮은 객체는 표시와 이벤트에서 빠집니다.
 - 미리보기: 노란 영역과 하늘색 선은 규칙, 상자는 지금 감지된 객체입니다. '감지 객체 표시'로 상자 표시를 끄고 켭니다.
-- 규칙: '영역 추가'로 영역(최대 4개), '선 추가'로 선(최대 4개)을 만들고, 목록에서 규칙을 골라 편집합니다.
+- 규칙: '영역 추가'로 영역 ![](images/icons/polygon.svg){: height="18" style="vertical-align:text-bottom"}(최대 4개), '선 추가'로 선 ![](images/icons/line.svg){: height="18" style="vertical-align:text-bottom"}(최대 4개)을 만들고, 목록에서 규칙을 골라 편집합니다.
   - 영역: 미리보기에서 점이나 테두리를 끌어 모양을, 안쪽을 끌어 위치를 바꿉니다. 테두리를 두 번 누르면 점이 추가되고(최대 8개), 점을 오른쪽 클릭하면 지워집니다(최소 3개).
   - 영역 이벤트: 영역 침입(객체가 영역 안에 있는 동안), 나타남(새 객체가 들어올 때), 사라짐(영역 안의 객체가 사라질 때), 배회(정한 시간 5~600초 이상 머물 때) 중 필요한 것을 켭니다.
   - 선: A·B 점을 끌어 위치를 정합니다. 화살표 방향으로 지나가면 '들어옴', 반대 방향이면 '나감'입니다. '방향 바꾸기'로 화살표를 뒤집습니다.
