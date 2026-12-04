@@ -9,6 +9,8 @@ description: MARKIN MK 시리즈(MK-5535 / MK-3590 / MK-2525) IP 카메라 사�
 >
 > 화면은 MK-5535, 한국어 UI, 어두운 테마 기준입니다. 문서 버전 v1.00 (2026.12.04), 적용 펌웨어 v0.1.0.
 
+{::options toc_levels="2..4" /}
+
 ## 목차
 {: .no_toc}
 
