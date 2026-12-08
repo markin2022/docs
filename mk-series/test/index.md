@@ -45,7 +45,7 @@ description: MK 시리즈 IP 카메라의 MQTT, IPv6, 802.1X, DDNS 시험 환경
 | 프로토콜 | MQTT 3.1.1, clean session, Last Will 없음 |
 | 주소 | `mqtt://host[:1883]` 또는 `mqtts://host[:8883]`. 웹소켓(`ws://`)은 지원하지 않음. IPv6는 `mqtt://[2001:db8::1]` |
 | 브로커 수 | 최대 2개 |
-| 인증 | 사용자·암호 (선택). 클라이언트 인증서는 지원하지 않음 |
+| 인증 | 사용자·비밀번호 (선택). 클라이언트 인증서는 지원하지 않음 |
 | TLS | `mqtts://`에서 CA 인증서를 넣으면 브로커 인증서와 호스트 이름을 검증. 비우면 암호화만 하고 검증하지 않음 |
 | QoS | 0 (최대 한 번) 또는 1 (최소 한 번). retain은 쓰지 않음 |
 | 클라이언트 ID | `mkin_cam-xxxxxxxx` (저장할 때마다 바뀜) |
@@ -68,7 +68,7 @@ description: MK 시리즈 IP 카메라의 MQTT, IPv6, 802.1X, DDNS 시험 환경
 | test.mosquitto.org 포트 | 카메라 주소 | 비고 |
 | --- | --- | --- |
 | 1883 | `mqtt://test.mosquitto.org` | 암호화·인증 없음 |
-| 1884 | `mqtt://test.mosquitto.org:1884` | 사용자 `rw` / 암호 `readwrite` |
+| 1884 | `mqtt://test.mosquitto.org:1884` | 사용자 `rw` / 비밀번호 `readwrite` |
 | 8883 | `mqtts://test.mosquitto.org` | CA 인증서 `mosquitto.org.crt`를 사이트에서 받아 'CA 인증서'에 넣음 |
 | 8884 | — | 클라이언트 인증서가 필요하므로 시험 불가 |
 
@@ -100,7 +100,7 @@ description: MK 시리즈 IP 카메라의 MQTT, IPv6, 802.1X, DDNS 시험 환경
 
    ```bash
    sudo systemctl restart mosquitto
-   mosquitto_sub -h localhost -u camera01 -P <암호> -t 'cam1/#' -v
+   mosquitto_sub -h localhost -u camera01 -P <비밀번호> -t 'cam1/#' -v
    ```
 
 Windows에서는 Mosquitto를 설치한 폴더에서 `mosquitto.exe -c test.conf -v`로 실행하고, 방화벽에서 TCP 1883·8883을 허용합니다.
@@ -124,7 +124,7 @@ sudo chown mosquitto: server.key
 
 | 번호 | 절차 | 기대 결과 |
 | --- | --- | --- |
-| MQ-01 | '브로커 추가' → 주소 `mqtt://<PC IP>:1883`, 접두사 `cam1`, 사용자·암호 입력 → 저장 | 상태 `연결됨`(초록). 브로커 로그에 `mkin_cam-` 클라이언트 접속 |
+| MQ-01 | '브로커 추가' → 주소 `mqtt://<PC IP>:1883`, 접두사 `cam1`, 사용자·비밀번호 입력 → 저장 | 상태 `연결됨`(초록). 브로커 로그에 `mkin_cam-` 클라이언트 접속 |
 | MQ-02 | 저장 직후 구독 창 확인 | 현재 상태 메시지가 `"PropertyOperation":"Initialized"`로 옴 (모션, 디지털 입력 등) |
 | MQ-03 | 카메라 앞에서 움직임 | `cam1/RuleEngine/CellMotionDetector/Motion`에 `"IsMotion":"true"`, 멈추면 `"false"` |
 | MQ-04 | 디지털 입력 단락 (I/O 모델) | `cam1/Device/Trigger/DigitalInput`에 `"LogicalState":"true"` |
@@ -134,7 +134,7 @@ sudo chown mosquitto: server.key
 | MQ-08 | 이벤트 필터 `tns1:Device/Trigger/DigitalInput` | 디지털 입력만 옴. 모션은 오지 않음 |
 | MQ-09 | 이벤트 필터 `tns1:RuleEngine//.` | 모션·AI 규칙 등 RuleEngine 아래 이벤트만 옴 |
 | MQ-10 | QoS 1로 저장 | 구독 창에 정상 수신. Wireshark에서 PUBLISH마다 PUBACK |
-| MQ-11 | 암호를 틀리게 저장 | 상태 `연결 안 됨 — broker refused: bad user name or password` |
+| MQ-11 | 비밀번호를 틀리게 저장 | 상태 `연결 안 됨 — broker refused: bad user name or password` |
 | MQ-12 | 브로커 중지(`sudo systemctl stop mosquitto`) 후 이벤트 발생, 1분 뒤 다시 시작 | 중지 중 `연결 안 됨`. 다시 시작하면 최대 60초 안에 `연결됨`, 쌓였던 이벤트가 이어서 옴 |
 | MQ-13 | 주소 `mqtts://<PC IP>:8883`, CA 인증서 넣고 저장 | `연결됨`. Wireshark에서 TLS로 암호화됨 |
 | MQ-14 | MQ-13에서 다른 CA를 넣음 | `연결 안 됨 — broker certificate: unable to get local issuer certificate` 등 |
@@ -182,7 +182,7 @@ AI 객체 메시지 예 (토픽 `cam1/VideoAnalytics`, 좌표는 ONVIF 정규화
 | --- | --- |
 | `resolve <host>: …` | 이름을 찾지 못함. 카메라 DNS 설정 확인 또는 IP 주소로 입력 |
 | `<host>:<port>: connect timeout` / `Connection refused` | 브로커가 꺼져 있거나 방화벽. PC 방화벽에서 1883/8883 허용 |
-| `broker refused: bad user name or password` / `not authorized` | 계정·암호, 브로커 ACL 확인 |
+| `broker refused: bad user name or password` / `not authorized` | 계정·비밀번호, 브로커 ACL 확인 |
 | `broker certificate: …` | CA 인증서가 브로커 인증서를 발급한 CA인지, 주소가 인증서의 이름·IP와 같은지 확인 |
 | `TLS handshake failed` | 포트가 TLS 포트인지(8883), 브로커 TLS 설정 확인 |
 | '버린 이벤트'가 늘어남 | 브로커가 느리거나 끊김. 'AI 객체 발행'은 메시지가 많으므로 필요할 때만 켬 |
@@ -300,8 +300,8 @@ sudo systemctl restart dnsmasq
 | 항목 | 내용 |
 | --- | --- |
 | EAP 방식 | `PEAP` (내부 인증 MSCHAPV2·GTC), `TTLS` (MSCHAPV2·PAP), `EAP-TLS`, `EAP-MD5` |
-| 입력 | 사용자 이름 (Identity), 익명 ID (PEAP·TTLS), 암호 (TLS 제외), CA 인증서 (MD5 제외), 클라이언트 인증서·개인 키 (TLS) |
-| 인증서 형식 | PEM (`.pem`/`.crt`/`.cer`), 클라이언트는 `.p12`/`.pfx`/`.pem` + `.key`, 키 암호 |
+| 입력 | 사용자 이름 (Identity), 익명 ID (PEAP·TTLS), 비밀번호 (TLS 제외), CA 인증서 (MD5 제외), 클라이언트 인증서·개인 키 (TLS) |
+| 인증서 형식 | PEM (`.pem`/`.crt`/`.cer`), 클라이언트는 `.p12`/`.pfx`/`.pem` + `.key`, 키 비밀번호 |
 | 인증 장치 | 스위치 (Authenticator). 인증 서버는 RADIUS |
 | 인증 실패 시 | 계속 재시도. 카메라가 대신 다른 방법으로 접속을 열지 않음 |
 
@@ -312,7 +312,7 @@ sudo systemctl restart dnsmasq
 | `인증 시도 중` | 스위치와 EAP를 주고받는 중 |
 | `인증됨` (초록) | 인증 성공. 성공 직후 DHCP 주소를 다시 받음 |
 | `인증 장치 없음 (포트가 802.1X로 제어되지 않음)` | 스위치에서 EAPOL 응답이 없음. 일반 스위치에서는 이 상태로 통신은 정상 |
-| `인증 실패` | 계정·암호·인증서가 틀림 |
+| `인증 실패` | 계정·비밀번호·인증서가 틀림 |
 | `오류` | 인증 프로그램이 종료됨 (5초 뒤 다시 시작) |
 
 ### 4.2 필요한 도구와 장비
@@ -403,13 +403,13 @@ hostapd는 인증만 하고 포트를 막지는 않으므로, 인증 결과는 �
 | 번호 | 절차 | 기대 결과 |
 | --- | --- | --- |
 | DX-01 | 일반 스위치(포트 인증 없음)에서 `802.1X 사용` 켜고 PEAP 계정 저장 | 상태 `인증 장치 없음 (포트가 802.1X로 제어되지 않음)`, 통신 정상 |
-| DX-02 | 인증 포트로 옮기고 PEAP / MSCHAPV2, `camera01`, 암호, CA 인증서 | `인증 시도 중` → `인증됨 · PEAP`. DHCP 주소를 받고 웹 접속 가능 |
+| DX-02 | 인증 포트로 옮기고 PEAP / MSCHAPV2, `camera01`, 비밀번호, CA 인증서 | `인증 시도 중` → `인증됨 · PEAP`. DHCP 주소를 받고 웹 접속 가능 |
 | DX-03 | PEAP / GTC | `인증됨` |
 | DX-04 | TTLS / MSCHAPV2, TTLS / PAP | `인증됨` |
 | DX-05 | 익명 ID `anonymous` 입력 (PEAP) | `인증됨`. Wireshark의 EAP-Response/Identity에 `anonymous` |
-| DX-06 | EAP-TLS: 클라이언트 인증서(`.p12`)와 키 암호, CA 인증서 | `인증됨 · TLS` |
+| DX-06 | EAP-TLS: 클라이언트 인증서(`.p12`)와 키 비밀번호, CA 인증서 | `인증됨 · TLS` |
 | DX-07 | EAP-MD5 | `인증됨` (CA 입력 칸 없음) |
-| DX-08 | 암호를 틀리게 저장 | `인증 실패 — authentication failed (wrong identity, password or certificate?)`. 인증 포트에서는 카메라 접속 불가 |
+| DX-08 | 비밀번호를 틀리게 저장 | `인증 실패 — authentication failed (wrong identity, password or certificate?)`. 인증 포트에서는 카메라 접속 불가 |
 | DX-09 | CA 인증서를 다른 CA로 | `인증 실패` |
 | DX-10 | CA 인증서를 비우고 PEAP | `인증됨` (서버 인증서 검증 안 함) |
 | DX-11 | 인증된 상태에서 RADIUS 서버를 멈추고 스위치 재인증 | `인증 실패` 또는 `인증 시도 중`. 서버를 다시 켜면 `인증됨` |
@@ -425,7 +425,7 @@ hostapd는 인증만 하고 포트를 막지는 않으므로, 인증 결과는 �
 | 증상 | 확인할 내용 |
 | --- | --- |
 | 계속 `인증 장치 없음` | 스위치 포트가 802.1X auto 모드인지, 카메라가 그 포트에 연결됐는지. Wireshark(미러 포트)에서 EAPOL-Start에 응답이 있는지 |
-| `인증 실패` | RADIUS 로그(`freeradius -X`)에서 거부 이유 확인: 계정·암호, 내부 인증 방식, 인증서 |
+| `인증 실패` | RADIUS 로그(`freeradius -X`)에서 거부 이유 확인: 계정·비밀번호, 내부 인증 방식, 인증서 |
 | CA를 넣으면 실패, 비우면 성공 | 넣은 CA가 RADIUS 서버 인증서를 발급한 CA가 아님. 서버 인증서가 만료됐는지 확인 |
 | 인증됨인데 IP가 없음 | 인증 후 VLAN이 바뀌었는지, 그 VLAN에 DHCP 서버가 있는지 |
 | `오류` | 인증 프로그램이 비정상 종료. 반복되면 시스템 로그와 함께 개발팀에 전달 |
@@ -438,7 +438,7 @@ hostapd는 인증만 하고 포트를 막지는 않으므로, 인증 결과는 �
 
 | 서비스 (화면 이름) | 필요한 값 | 요청 |
 | --- | --- | --- |
-| `DynDNS v2 (Dyn, No-IP, ...)` | 서버, 호스트 이름, 사용자, 암호 | `https://<서버>/nic/update?hostname=<호스트>[&myip=<IP>]` (서버를 비우면 `members.dyndns.org`) |
+| `DynDNS v2 (Dyn, No-IP, ...)` | 서버, 호스트 이름, 사용자, 비밀번호 | `https://<서버>/nic/update?hostname=<호스트>[&myip=<IP>]` (서버를 비우면 `members.dyndns.org`) |
 | `Duck DNS` | 호스트 이름(하위 도메인), 토큰 | `https://www.duckdns.org/update?domains=<하위 도메인>&token=<토큰>&ip=<IP>` |
 | `Custom URL` | 갱신 URL (`{host} {ip} {ip6} {user} {password} {token}` 치환) | 입력한 URL. HTTP 2xx면 성공 |
 
@@ -458,10 +458,10 @@ hostapd는 인증만 하고 포트를 막지는 않으므로, 인증 결과는 �
 | 사이트 | 용도 | 비고 |
 | --- | --- | --- |
 | Duck DNS <https://www.duckdns.org/> | 무료 DDNS. 가장 간단 | 구글·깃허브 계정으로 로그인 → 하위 도메인 추가 → 화면 위의 token 복사 |
-| No-IP <https://www.noip.com/> | DynDNS v2 방식 시험 | 무료 계정은 30일마다 확인 필요. 서버 `dynupdate.no-ip.com`, 사용자·암호는 No-IP 계정 |
-| Dynu <https://www.dynu.com/> | DynDNS v2 방식 시험 (무료) | 서버 `api.dynu.com`, 사용자·암호는 Dynu 계정 |
+| No-IP <https://www.noip.com/> | DynDNS v2 방식 시험 | 무료 계정은 30일마다 확인 필요. 서버 `dynupdate.no-ip.com`, 사용자·비밀번호는 No-IP 계정 |
+| Dynu <https://www.dynu.com/> | DynDNS v2 방식 시험 (무료) | 서버 `api.dynu.com`, 사용자·비밀번호는 Dynu 계정 |
 | ipify <https://www.ipify.org/> | IP 확인 URL | IPv4: `https://api.ipify.org`, IPv4/IPv6: `https://api64.ipify.org` |
-| webhook.site <https://webhook.site/> | Custom URL 시험. 카메라가 보낸 요청을 화면으로 확인 | 접속하면 주어지는 고유 URL을 갱신 URL로 씀. 요청 내용이 공개되므로 실제 암호는 넣지 않음 |
+| webhook.site <https://webhook.site/> | Custom URL 시험. 카메라가 보낸 요청을 화면으로 확인 | 접속하면 주어지는 고유 URL을 갱신 URL로 씀. 요청 내용이 공개되므로 실제 비밀번호는 넣지 않음 |
 | nslookup / dig | 호스트 이름이 새 IP로 바뀌었는지 확인 | Windows `nslookup`, Linux `dig` |
 
 - 카메라는 인터넷(HTTPS 443)에 나갈 수 있어야 합니다. 게이트웨이와 DNS 설정을 확인합니다.
@@ -475,8 +475,8 @@ hostapd는 인증만 하고 포트를 막지는 않으므로, 인증 결과는 �
 | DD-02 | PC에서 `nslookup mkin-test.duckdns.org` | 공인 IP |
 | DD-03 | '지금 갱신' | `갱신했습니다` 알림, 마지막 갱신 시각이 바뀜 |
 | DD-04 | 토큰을 틀리게 저장 | `실패 · KO` |
-| DD-05 | No-IP: 서비스 `DynDNS v2`, 서버 `dynupdate.no-ip.com`, 호스트 이름, 사용자, 암호 → 저장 | `성공 · good <IP>` 또는 `nochg <IP>` |
-| DD-06 | DD-05에서 암호를 틀리게 | `실패 · badauth` |
+| DD-05 | No-IP: 서비스 `DynDNS v2`, 서버 `dynupdate.no-ip.com`, 호스트 이름, 사용자, 비밀번호 → 저장 | `성공 · good <IP>` 또는 `nochg <IP>` |
+| DD-06 | DD-05에서 비밀번호를 틀리게 | `실패 · badauth` |
 | DD-07 | DD-05에서 등록되지 않은 호스트 이름 | `실패 · nohost` |
 | DD-08 | 공인 IP `IP 확인 URL에서 받기`, URL `https://api.ipify.org` | `보낸 IP`에 공인 IPv4 표시 |
 | DD-09 | DD-08 상태로 '지금 갱신'을 연속으로 | 두 번째부터 메시지 `unchanged` (IP가 같으면 보내지 않음) |
@@ -493,7 +493,7 @@ hostapd는 인증만 하고 포트를 막지는 않으므로, 인증 결과는 �
 
 | 메시지 | 원인과 조치 |
 | --- | --- |
-| `badauth` | 사용자·암호 확인. No-IP는 계정 이메일 또는 DDNS 키 사용 |
+| `badauth` | 사용자·비밀번호 확인. No-IP는 계정 이메일 또는 DDNS 키 사용 |
 | `nohost` / `notfqdn` | 호스트 이름이 계정에 등록됐는지, 전체 이름(`xxx.ddns.net`)으로 입력했는지 |
 | `KO` (Duck DNS) | 토큰 또는 하위 도메인 확인 |
 | `abuse` / `911` | 너무 자주 갱신했거나 서비스 장애. 갱신 주기를 늘리고 잠시 뒤 다시 시도 |
