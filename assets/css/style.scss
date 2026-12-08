@@ -163,6 +163,7 @@ body {
 }
 .site-header-pdf:hover {
   background: #eaeef2;
+  text-decoration: none;
 }
 @media (max-width: 600px) {
   .site-header-pdf {
@@ -174,7 +175,6 @@ body {
 /* 인쇄 / PDF 저장 */
 @page {
   size: A4;
-  margin: 15mm 12mm;
 }
 @media print {
   body {

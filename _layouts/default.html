@@ -13,7 +13,7 @@
       {% if page.title and page.title != site.title %}
       <span class="site-header-sep">&gt;</span>
       <span class="site-header-page">{{ page.title }}</span>
-      <button type="button" class="site-header-pdf" onclick="exportPdf()" title="인쇄 대화상자에서 'PDF로 저장'을 선택하세요">PDF 내보내기</button>
+      <a class="site-header-pdf" href="{{ page.url | relative_url }}document.pdf" download="{{ page.title | escape }}.pdf">PDF 내보내기</a>
       {% endif %}
     </header>
     <div class="container-lg px-3 my-5 markdown-body">
@@ -23,18 +23,5 @@
     </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/anchor-js/4.1.0/anchor.min.js" integrity="sha256-lZaRhKri35AyJSypXXs4o6OPFTbTmUoltBbDCbdzegg=" crossorigin="anonymous"></script>
     <script>anchors.add();</script>
-    <script>
-      // 브라우저 인쇄 기능으로 PDF 저장. 저장 파일 이름은 문서 제목으로.
-      function exportPdf() {
-        var original = document.title;
-        var name = {{ page.title | default: site.title | jsonify }};
-        document.title = name;
-        window.addEventListener('afterprint', function restore() {
-          document.title = original;
-          window.removeEventListener('afterprint', restore);
-        });
-        window.print();
-      }
-    </script>
   </body>
 </html>
