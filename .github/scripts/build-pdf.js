@@ -8,9 +8,8 @@ const { execSync } = require('child_process');
 
 // 쪽 번호를 직접 찍기 위한 pdf-lib (워크플로 파일을 고치지 않도록 여기서 설치).
 // --no-save 설치는 목록에 없는 패키지를 지우므로 puppeteer도 함께 적는다.
-try {
-  require.resolve('pdf-lib');
-} catch {
+// require.resolve로 확인하면 Node가 '없음' 결과를 기억해 설치 뒤에도 못 찾으므로 파일로 확인.
+if (!fs.existsSync(path.join(__dirname, 'node_modules', 'pdf-lib', 'package.json'))) {
   execSync('npm install --no-save --no-package-lock puppeteer@23.11.1 pdf-lib@1.17.1', {
     cwd: __dirname,
     stdio: 'inherit',
