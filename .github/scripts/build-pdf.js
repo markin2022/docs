@@ -5,18 +5,19 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const { execSync } = require('child_process');
-const puppeteer = require('puppeteer');
 
-// 쪽 번호를 직접 찍기 위한 pdf-lib (워크플로 파일을 고치지 않도록 여기서 설치)
-function loadPdfLib() {
-  try {
-    return require('pdf-lib');
-  } catch {
-    execSync('npm install --no-save --no-package-lock pdf-lib@1.17.1', { cwd: __dirname, stdio: 'inherit' });
-    return require('pdf-lib');
-  }
+// 쪽 번호를 직접 찍기 위한 pdf-lib (워크플로 파일을 고치지 않도록 여기서 설치).
+// --no-save 설치는 목록에 없는 패키지를 지우므로 puppeteer도 함께 적는다.
+try {
+  require.resolve('pdf-lib');
+} catch {
+  execSync('npm install --no-save --no-package-lock puppeteer@23.11.1 pdf-lib@1.17.1', {
+    cwd: __dirname,
+    stdio: 'inherit',
+  });
 }
-const { PDFDocument, StandardFonts, rgb } = loadPdfLib();
+const puppeteer = require('puppeteer');
+const { PDFDocument, StandardFonts, rgb } = require('pdf-lib');
 
 // 표지(1쪽)를 뺀 나머지 쪽 아래 가운데에 "n / 전체" 쪽 번호를 넣는다.
 async function addPageNumbers(file) {
