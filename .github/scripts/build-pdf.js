@@ -4,7 +4,40 @@
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
+const { execSync } = require('child_process');
 const puppeteer = require('puppeteer');
+
+// 쪽 번호를 직접 찍기 위한 pdf-lib (워크플로 파일을 고치지 않도록 여기서 설치)
+function loadPdfLib() {
+  try {
+    return require('pdf-lib');
+  } catch {
+    execSync('npm install --no-save --no-package-lock pdf-lib@1.17.1', { cwd: __dirname, stdio: 'inherit' });
+    return require('pdf-lib');
+  }
+}
+const { PDFDocument, StandardFonts, rgb } = loadPdfLib();
+
+// 표지(1쪽)를 뺀 나머지 쪽 아래 가운데에 "n / 전체" 쪽 번호를 넣는다.
+async function addPageNumbers(file) {
+  const doc = await PDFDocument.load(fs.readFileSync(file), { updateMetadata: false });
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const pages = doc.getPages();
+  const size = 8;
+  pages.forEach((page, i) => {
+    if (i === 0) return; // 표지
+    const text = `${i + 1} / ${pages.length}`;
+    const width = font.widthOfTextAtSize(text, size);
+    page.drawText(text, {
+      x: (page.getWidth() - width) / 2,
+      y: 22,
+      size,
+      font,
+      color: rgb(0x57 / 255, 0x60 / 255, 0x6a / 255),
+    });
+  });
+  fs.writeFileSync(file, await doc.save({ updateFieldAppearances: false }));
+}
 
 const siteDir = path.resolve(process.argv[2] || '_site');
 const BASE = '/docs'; // GitHub Pages 프로젝트 경로 (baseurl)
@@ -60,13 +93,9 @@ function findPages(dir, out = []) {
         outline: true, // PDF 뷰어 목차(책갈피)
         tagged: true,
         margin: { top: '15mm', bottom: '18mm', left: '12mm', right: '12mm' },
-        displayHeaderFooter: true,
-        headerTemplate: '<span></span>',
-        footerTemplate:
-          '<div style="width:100%;font-size:8px;color:#57606a;text-align:center;">' +
-          '<span class="pageNumber"></span> / <span class="totalPages"></span></div>',
       });
       await page.close();
+      await addPageNumbers(out);
       console.log(`${url} -> ${path.relative(siteDir, out)} (${fs.statSync(out).size} bytes)`);
     }
   } finally {
