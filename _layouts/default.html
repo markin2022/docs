@@ -17,6 +17,13 @@
       {% endif %}
     </header>
     <div class="container-lg px-3 my-5 markdown-body">
+      {% if page.title and page.title != site.title %}
+      <div class="print-cover" aria-hidden="true">
+        <div class="print-cover-brand">MARKIN</div>
+        <div class="print-cover-title">{{ page.title }}</div>
+        {% if page.description %}<div class="print-cover-desc">{{ page.description }}</div>{% endif %}
+      </div>
+      {% endif %}
       <div class="page-content">
 {{ content }}
       </div>

@@ -148,6 +148,11 @@ body {
   }
 }
 
+/* 표지는 PDF(인쇄)에서만 표시 */
+.print-cover {
+  display: none;
+}
+
 /* PDF 내보내기 버튼 */
 .site-header-pdf {
   margin-left: auto;
@@ -194,14 +199,59 @@ body {
     margin: 0 !important;
     font-size: 12px;
   }
-  /* 화면에서는 숨긴 문서 제목을 PDF 첫머리에 표시 */
-  .page-content > h1:first-child {
-    display: block;
+  /* 첫 페이지: 표지 (제목은 heading이 아니라서 PDF 책갈피에 들어가지 않음) */
+  .print-cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 250mm;
+    padding: 0 10mm;
+    break-after: page;
+    page-break-after: always;
+  }
+  .print-cover-brand {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: #0969da;
+  }
+  .print-cover-title {
+    margin: 12px 0 16px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #24292f;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #24292f;
+  }
+  .print-cover-desc {
+    font-size: 14px;
+    color: #57606a;
+  }
+  /* "목차" 제목은 h2 대신 목차 상자 위 글자로 표시 → PDF 책갈피에서 빠짐 */
+  .markdown-body h2.no_toc {
+    display: none;
   }
   #markdown-toc {
     position: static;
+    margin-bottom: 0;
     border: 0;
     background: none;
+  }
+  #markdown-toc::before {
+    content: "목차";
+    display: block;
+    margin: 0 0 12px -2em;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid #d0d7de;
+    font-size: 1.5em;
+    font-weight: 600;
+  }
+  /* 주 항목(1., 2., 부록 …)은 새 페이지에서 시작 */
+  .page-content > h2:not(.no_toc) {
+    break-before: page;
+    page-break-before: always;
+    margin-top: 0;
   }
   .markdown-body a {
     color: inherit;
