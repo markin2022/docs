@@ -147,3 +147,88 @@ body {
     font-size: 16px;
   }
 }
+
+/* PDF 내보내기 버튼 */
+.site-header-pdf {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 5px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #24292f;
+  background: #f6f8fa;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.site-header-pdf:hover {
+  background: #eaeef2;
+}
+@media (max-width: 600px) {
+  .site-header-pdf {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+}
+
+/* 인쇄 / PDF 저장 */
+@page {
+  size: A4;
+  margin: 15mm 12mm;
+}
+@media print {
+  body {
+    padding-top: 0;
+  }
+  .site-header,
+  .anchorjs-link {
+    display: none !important;
+  }
+  .container-lg.my-5 {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding: 0 !important;
+  }
+  .markdown-body {
+    max-width: none;
+    margin: 0 !important;
+    font-size: 12px;
+  }
+  /* 화면에서는 숨긴 문서 제목을 PDF 첫머리에 표시 */
+  .page-content > h1:first-child {
+    display: block;
+  }
+  #markdown-toc {
+    position: static;
+    border: 0;
+    background: none;
+  }
+  .markdown-body a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .markdown-body h1,
+  .markdown-body h2,
+  .markdown-body h3,
+  .markdown-body h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .markdown-body img,
+  .markdown-body tr,
+  .markdown-body blockquote,
+  .markdown-body pre {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .markdown-body img {
+    max-height: 240mm;
+    object-fit: contain;
+  }
+  .markdown-body table,
+  .markdown-body blockquote,
+  .markdown-body pre {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
