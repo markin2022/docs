@@ -26,7 +26,6 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | 응답 | 요청의 **출발 포트**로 보냄. PC가 카메라와 같은 서브넷이면 PC 주소로 유니캐스트, 아니면 `255.255.255.255`로 브로드캐스트 |
 | 내용 | JSON (UTF-8) |
 | 암호화 | AES-256-GCM. 키는 공유 키에서 HKDF-SHA256으로 방향별로 만듦 |
-| 카메라 수신 버퍼 | 2048바이트 |
 | 동작 조건 | 웹 설정 › 네트워크 › 포트 · 검색의 "장비 검색 툴"(기본 켜짐)이 켜져 있어야 응답 |
 
 요청은 다섯 가지입니다.
@@ -336,7 +335,7 @@ def set_network(shared, mac, user, password, address=None, prefix=24, gateway=""
 
 
 if __name__ == "__main__":
-    shared = bytes.fromhex(open("devsearch.key").read().strip())  # 공유 키 (2.2절)
+    shared = bytes.fromhex(open("shared.key").read().strip())  # 공유 키 (2.2절)
     for r in search(shared):
         d, v4 = r["device"], r["device"]["ipv4"]
         print(d["mac"], f'{v4["address"]}/{v4["prefix"]}', v4["gateway"], "DHCP" if v4["dhcp"] else "static",
