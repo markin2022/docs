@@ -30,5 +30,6 @@ MARKIN 제품과 도구의 사용 설명서입니다.
 | 문서 | 설명 |
 | --- | --- |
 | [사용자 설명서](mk-series/) | 설치·웹 설정(실시간 보기·녹화·영상·이벤트·네트워크) |
+| [MI-IP에서 MK 시리즈로 전환 안내](mk-series/migration/) | MK 시리즈의 장점(최신 ONVIF, 보안 강화)과 전환할 때 확인할 내용 |
 | [생산 모드 가이드](mk-series/production/) | 생산 모드, MAC 주소 기록, 펌웨어·OEM 적용, 출하 초기화 |
 | [테스트 가이드](mk-series/test/) | MQTT · IPv6 · 802.1X · DDNS 시험 환경 구성과 시험 절차 |
