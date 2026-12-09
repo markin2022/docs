@@ -1,15 +1,15 @@
 ---
 title: M 프로토콜 (MK 시리즈 장치 검색)
-description: MK 시리즈(mkin_cam 펌웨어) 카메라의 암호화 UDP 장치 검색·설정 프로토콜 명세. 검색 툴 개발용
+description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프로토콜 명세. 검색 툴 개발용
 ---
 
 # M 프로토콜 (MK 시리즈 장치 검색)
 
 {::options toc_levels="2..3" /}
 
-> 이 문서는 **MK 시리즈 카메라(mkin_cam 펌웨어)** 가 처리하는 장치 검색 프로토콜(이 문서에서는 **M 프로토콜**)을 설명합니다. PC용 검색 툴을 새로 만들 때 필요한 패킷 형식, 암호화, 요청·응답 JSON, 처리 순서를 다룹니다.
+> 이 문서는 **MK 시리즈 카메라**가 처리하는 장치 검색 프로토콜(이 문서에서는 **M 프로토콜**)을 설명합니다. PC용 검색 툴을 새로 만들 때 필요한 패킷 형식, 암호화, 요청·응답 JSON, 처리 순서를 다룹니다.
 >
-> 기준 소스는 mkin_cam `app/frontends/search/device_search.{h,cpp}`이고, 참조 구현은 `tools/devsearch.py`입니다. MK 시리즈는 예전 [F 프로토콜](../f/)(UDP 9010/9011, 평문)에 응답하지 않습니다.
+> MK 시리즈는 예전 [F 프로토콜](../f/)(UDP 9010/9011, 평문)에 응답하지 않습니다.
 
 ## 목차
 {: .no_toc}
@@ -75,7 +75,7 @@ description: MK 시리즈(mkin_cam 펌웨어) 카메라의 암호화 UDP 장치 
 
 ### 2.2 공유 키
 
-- 공유 키는 32바이트이며 mkin_cam 저장소의 `platform/keys/devsearch.key`에 16진수 64자로 들어 있습니다. 빌드 때 펌웨어에 들어갑니다.
+- 공유 키는 32바이트이며 키 파일(`devsearch.key`)에 16진수 64자로 들어 있습니다. 모든 MK 시리즈 카메라가 같은 키를 씁니다.
 - 툴도 같은 키가 필요합니다. 키 값은 이 문서에 싣지 않습니다. 개발 담당자에게 받아 툴에 넣으십시오.
 - 키만으로는 장치 정보를 볼 수 있을 뿐이고, 설정을 바꾸려면 관리자 비밀번호가 필요합니다.
 
@@ -256,7 +256,7 @@ description: MK 시리즈(mkin_cam 펌웨어) 카메라의 암호화 UDP 장치 
 
 ### 6.1 Python
 
-`cryptography` 패키지가 필요합니다(`pip install cryptography`). mkin_cam의 `tools/devsearch.py`가 전체 참조 구현입니다.
+`cryptography` 패키지가 필요합니다(`pip install cryptography`).
 
 ```python
 #!/usr/bin/env python3
@@ -406,4 +406,4 @@ static class MProtocol
 | `admin`이 계속 `false` | Administrator 계정인지, 초기 상태(`initialState`)가 아닌지, 실패가 많아 60초 거부 중이 아닌지 |
 | `badChallenge` | 설정 요청 직전에 그 카메라를 다시 search 했는지. 같은 challenge를 두 번 쓰지 않았는지 |
 | 설정 요청에 응답 없음 | `mac`이 대상 카메라의 MAC인지 |
-| MI-IP 카메라가 안 보임 | MI-IP(icm 펌웨어)는 [F 프로토콜](../f/)만 지원. 두 종류를 함께 찾으려면 두 프로토콜로 함께 검색 |
+| MI-IP 카메라가 안 보임 | MI-IP 시리즈는 [F 프로토콜](../f/)만 지원. 두 종류를 함께 찾으려면 두 프로토콜로 함께 검색 |

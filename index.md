@@ -16,8 +16,8 @@ MARKIN 제품과 도구의 사용 설명서입니다.
 
 | 문서 | 설명 |
 | --- | --- |
-| [F 프로토콜](protocol/f/) | MI-IP 시리즈(icm 펌웨어) 장치 검색·IP 설정. UDP 9010/9011, 평문 |
-| [M 프로토콜](protocol/m/) | MK 시리즈(mkin_cam 펌웨어) 장치 검색·설정. UDP 10090, AES-256-GCM 암호화 |
+| [F 프로토콜](protocol/f/) | MI-IP 시리즈 장치 검색·IP 설정. UDP 9010/9011, 평문 |
+| [M 프로토콜](protocol/m/) | MK 시리즈 장치 검색·설정. UDP 10090, AES-256-GCM 암호화 |
 
 ## MI-IP 시리즈
 
