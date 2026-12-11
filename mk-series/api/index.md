@@ -2075,7 +2075,7 @@ curl -k --digest -u admin:<비밀번호> --data-binary @MK-5535_v0.2.0.mkfw -H '
 
 ## 9. ONVIF
 
-NVR·VMS 연동에는 이 API 대신 ONVIF를 쓰는 것이 표준입니다. MK 시리즈는 ONVIF Profile S·T·M을 지원합니다.
+NVR·VMS 연동에는 이 API 대신 ONVIF를 쓰는 것이 표준입니다. MK 시리즈는 ONVIF Profile S·T·M을 지원합니다. 자세한 내용은 [ONVIF 연동 매뉴얼](../onvif/)을 보십시오.
 
 | 항목 | 값 |
 | --- | --- |
