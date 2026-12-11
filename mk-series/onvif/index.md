@@ -775,7 +775,7 @@ MK-3590 / MK-2525는 해상도 목록이 다릅니다. 항상 `GetVideoEncoderCo
   <tt:PositionOption>Custom</tt:PositionOption>
   <tt:TextOption>
     <tt:Type>Plain</tt:Type><tt:Type>Date</tt:Type><tt:Type>Time</tt:Type><tt:Type>DateAndTime</tt:Type>
-    <tt:FontSizeRange><tt:Min>16</tt:Min><tt:Max>64</tt:Max></tt:FontSizeRange>
+    <tt:FontSizeRange><tt:Min>32</tt:Min><tt:Max>100</tt:Max></tt:FontSizeRange>
     <tt:DateFormat>yyyy-MM-dd</tt:DateFormat><tt:DateFormat>yyyy/MM/dd</tt:DateFormat>
     <tt:DateFormat>MM/dd/yyyy</tt:DateFormat><tt:DateFormat>dd/MM/yyyy</tt:DateFormat>
     <tt:TimeFormat>HH:mm:ss</tt:TimeFormat><tt:TimeFormat>hh:mm:ss tt</tt:TimeFormat>
@@ -829,7 +829,7 @@ MK-3590 / MK-2525는 해상도 목록이 다릅니다. 항상 `GetVideoEncoderCo
 | `Pos` (`Custom`일 때) | x·y 각 -1~1. 가운데가 (0,0), 왼쪽 아래가 (-1,-1), 위쪽이 + |
 | `TextString/Type` | `Plain`(글자) `Date` `Time` `DateAndTime` |
 | `PlainText` | UTF-8, 한글 가능 |
-| `FontSize` | 16~64 |
+| `FontSize` | 32~100 (기본 50) |
 | `DateFormat` | `yyyy-MM-dd` `yyyy/MM/dd` `MM/dd/yyyy` `dd/MM/yyyy` |
 | `TimeFormat` | `HH:mm:ss`(24시간) `hh:mm:ss tt`(오전·오후) |
 
@@ -846,7 +846,7 @@ OSD는 모든 스트림 영상에 함께 그려집니다. 웹 화면에서 만�
 
 ```xml
 <tr2:Options RectangleOnly="true" SingleColorOnly="false">
-  <tr2:MaxMasks>8</tr2:MaxMasks>
+  <tr2:MaxMasks>32</tr2:MaxMasks>
   <tr2:MaxPoints>4</tr2:MaxPoints>
   <tr2:Types>Color</tr2:Types>
   <tr2:Color>
@@ -880,7 +880,7 @@ OSD는 모든 스트림 영상에 함께 그려집니다. 웹 화면에서 만�
 
 | 항목 | 값 범위 |
 | --- | --- |
-| 마스크 수 | 최대 8개 |
+| 마스크 수 | 최대 32개 |
 | `Polygon` | 꼭짓점 4개, 축에 나란한 사각형만. 좌표 -1~1 (OSD와 같음) |
 | `Type` | `Color` |
 | `Color` | YCbCr 3가지: 검정 `16,128,128`, 회색 `128,128,128`, 흰색 `235,128,128` |

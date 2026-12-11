@@ -972,7 +972,7 @@ ONVIF 항목:
 | 필드 | 범위 | 기본값 | 내용 |
 | --- | --- | --- | --- |
 | `agcTarget` | 0~100 | 60 | 자동 노출 목표 밝기 |
-| `slowShutter` | 0~6 | 0 | 저조도 저속 셔터 (0 끔) |
+| `slowShutter` | 0~3 | 0 | 저조도 저속 셔터: 0 끔, 1 x2, 2 x4, 3 x8 |
 | `antiFlicker` | bool | `false` | 형광등 깜빡임 방지 |
 | `antiSat` / `antiSatLevel` | 0~1 / 0~20 | 1 / 10 | 과포화 억제 |
 | `deblur` | 0~1 | 0 | 움직임 흐림 줄이기 |
@@ -1083,8 +1083,8 @@ ONVIF 항목:
   "textTypes": ["Plain", "Date", "Time", "DateAndTime", "LensStatus"],
   "dateFormats": ["yyyy-MM-dd", "yyyy/MM/dd", "MM/dd/yyyy", "dd/MM/yyyy"],
   "timeFormats": ["HH:mm:ss", "hh:mm:ss tt"],
-  "fontSize": { "min": 16, "max": 64 },
-  "maxMasks": 8,
+  "fontSize": { "min": 32, "max": 100 },
+  "maxMasks": 32,
   "maskRectangleOnly": true
 }
 ```
@@ -1099,7 +1099,7 @@ ONVIF 항목:
 | `textString.plainText` | 64바이트 이하 (한글 가능) | `""` |
 | `textString.dateFormat` | `yyyy-MM-dd` / `yyyy/MM/dd` / `MM/dd/yyyy` / `dd/MM/yyyy` | `yyyy-MM-dd` |
 | `textString.timeFormat` | `HH:mm:ss`(24시간) / `hh:mm:ss tt`(12시간) | `HH:mm:ss` |
-| `textString.fontSize` | 16~64 | 32 |
+| `textString.fontSize` | 32~100 | 50 |
 | `textString.fontColor`, `backgroundColor` | YCbCr, 각 0~255 | 흰색 {235,128,128} / 검정 {16,128,128} |
 | `textString.background` | 배경 칠하기 | `false` |
 | 개수 | 최대 8개 (`MaxOSDs`) | |
@@ -1144,7 +1144,7 @@ ONVIF 항목:
 | `polygon` | 꼭짓점 4개(사각형), 각 x·y -1~1 (가운데 0, 위쪽 +) | |
 | `color` | YCbCr, 각 0~255 | 검정 {16,128,128} |
 | `enabled` | 켜기 | `true` |
-| 개수 | 최대 `osd-options.maxMasks` (MK-5535: 8) | |
+| 개수 | 최대 `osd-options.maxMasks` (MK-5535: 32) | |
 
 ## 6. PTZ·입출력·이벤트·AI
 
