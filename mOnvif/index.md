@@ -1,0 +1,279 @@
+---
+title: mOnvif 사용자 매뉴얼
+description: MK 시리즈 ONVIF 테스트 프로그램(mOnvif) 사용자 매뉴얼
+---
+
+# mOnvif 사용자 매뉴얼
+
+> **mOnvif** 는 MK 시리즈 카메라의 ONVIF 기능을 확인하는 Windows용 테스트 프로그램입니다. ODM(ONVIF Device Manager)처럼 왼쪽에 검색된 카메라 목록을, 오른쪽에 선택한 카메라의 RTSP 영상과 기능별 설정·테스트 버튼을 표시합니다. 모든 ONVIF 요청과 응답은 로그 창에서 확인할 수 있습니다.
+
+## 목차
+{: .no_toc}
+
+* 목차
+{:toc}
+
+---
+
+## 0. 개정 이력
+
+| 버전 | 날짜 | 내용 |
+| --- | --- | --- |
+| v1.00 | 2026.12.12 | 최초 작성 (mOnvif v1.0) |
+
+## 1. 시작하기
+
+### 1.1 설치 및 실행
+
+1. 배포된 `mOnvif-vX.X.exe` 설치 파일을 실행해 설치합니다. (관리자 권한 필요)
+2. 설치 중 Windows 방화벽에 **mOnvif** 인바운드 허용 규칙이 추가됩니다. 장치 검색 응답(UDP 3702)과 RTSP UDP 영상을 받기 위한 것이며, 제거하면 규칙도 함께 삭제됩니다.
+3. 바탕화면 또는 시작 메뉴에서 **mOnvif** 를 실행합니다.
+4. 프로그램은 한 번에 하나만 실행됩니다.
+
+### 1.2 준비 사항
+
+| 항목 | 내용 |
+| --- | --- |
+| 운영체제 | Windows 10 / 11 |
+| 네트워크 | 카메라와 같은 대역에 PC 연결 (WS-Discovery 멀티캐스트 239.255.255.250:3702) |
+| 계정 | 카메라 ONVIF 계정 (MK 시리즈는 웹 계정과 같음) |
+| 영상 | 별도 플레이어 필요 없음 (FFmpeg 내장, 가능하면 GPU 디코딩) |
+
+---
+
+## 2. 화면 구성
+
+![mOnvif 메인 화면](images/main.png)
+
+| 영역 | 설명 |
+| --- | --- |
+| **상단 도구 영역** | 네트워크 카드 선택, 검색, IP/주소 직접 추가, 계정, 로그 창, 프로그램 정보 |
+| **왼쪽 장치 목록** | 검색된 카메라. 필터 입력란과 **MK 시리즈만** 체크박스 |
+| **오른쪽 위 영상** | 선택한 카메라의 RTSP 영상과 영상 위 컨트롤(4장) |
+| **오른쪽 아래 탭** | 장치 · 네트워크 · 미디어 · 이미징 · PTZ · 이벤트 · 입출력/분석/OSD · Raw SOAP · 단위 테스트 |
+| **하단 상태 표시줄** | 장치 수, 표시 중인 장치 수, 화면 저장 결과 |
+
+영상과 탭 사이, 목록과 오른쪽 영역 사이의 경계선은 마우스로 끌어 크기를 바꿀 수 있습니다. 영상을 **더블클릭**하면 아래 탭을 숨기고 영상만 크게 봅니다.
+
+### 2.1 상단 도구 버튼
+
+| 아이콘 | 버튼 | 기능 |
+| :---: | --- | --- |
+| ![](images/icons/search.png) | **검색** | 선택한 네트워크 카드로 WS-Discovery 검색 (단축키 **F5**) |
+| ![](images/icons/add.png) | **추가** | 입력란의 IP 또는 ONVIF 주소(`http://IP/onvif/device_service`)를 목록에 추가 |
+| ![](images/icons/user.png) | **계정 적용** | 입력한 사용자/비밀번호로 모든 장치에 다시 로그인 |
+| ![](images/icons/log.png) | **로그** | 요청/응답 로그 창 열기 (단축키 **Ctrl+L**, 7장) |
+| ![](images/icons/settings.png) | **프로그램 정보** | 버전 정보 |
+
+### 2.2 단축키
+
+| 키 | 기능 |
+| --- | --- |
+| F5 | 다시 검색 |
+| Ctrl+L | 로그 창 열기 |
+| F12 | 메인 창을 이미지로 저장 (`사진\mOnvif\screen_*.png`) |
+| Shift+F12 | 로그 창을 이미지로 저장 |
+
+---
+
+## 3. 장치 검색과 연결
+
+### 3.1 검색
+
+1. 상단 콤보에서 카메라가 연결된 **네트워크 카드** 를 고릅니다. (**모든 네트워크 카드** 는 모든 IPv4 카드로 동시에 검색)
+2. **검색** 버튼(또는 F5)을 누르면 약 4초 동안 Probe 를 보내고 응답한 장치를 목록에 추가합니다.
+3. 검색되지 않는 장치는 입력란에 IP 를 넣고 **＋** 를 누르면 직접 추가됩니다. 직접 추가한 장치는 다음 실행 때도 남습니다.
+
+### 3.2 장치 목록
+
+| 항목 | 설명 |
+| --- | --- |
+| 모델 / 이름 | GetDeviceInformation 의 모델 (연결 전에는 검색 Scope 의 이름) |
+| IP | 장치 주소 |
+| 펌웨어 | 펌웨어 버전 |
+| 상태 | `연결됨` / `연결 중` / `인증 실패` 등. 마우스를 올리면 자세한 내용 표시 |
+
+* **MK 시리즈만** 을 켜면 Scope · 제조사 · 모델에 MarkIn / MK- 가 있는 장치만 보입니다. 같은 대역에 다른 회사 ONVIF 장치가 많을 때 사용합니다.
+* 자동 로그인은 MK 시리즈 장치와 직접 추가한 장치에만 합니다. 다른 장치는 선택할 때 연결합니다.
+* 오른쪽 클릭 메뉴: **웹 페이지 열기**, **다시 연결**, **IP / 주소 복사**, **목록에서 삭제**.
+
+### 3.3 계정
+
+상단 **계정** 칸에 사용자와 비밀번호를 넣고 **계정 적용** 을 누릅니다. 입력한 계정은 저장되어 다음 실행 때 사용됩니다.
+
+연결 순서는 다음과 같습니다.
+
+1. `GetSystemDateAndTime` (인증 없이) — 카메라와 PC 의 시각 차이를 구해 WS-UsernameToken 의 시각을 맞춥니다.
+2. `GetServices` (실패하면 `GetCapabilities`) — 서비스 주소 수집
+3. `GetDeviceInformation` — 모델 · 펌웨어 표시
+4. `GetProfiles` → `GetStreamUri` → 영상 재생
+
+> 💡 상태가 `인증 실패` 이면 카메라 계정이 맞는지 확인하세요. 로그 창에서 `NotAuthorized` 응답을 확인할 수 있습니다.
+
+---
+
+## 4. 영상과 영상 위 컨트롤
+
+### 4.1 상단 바
+
+| 항목 | 설명 |
+| --- | --- |
+| 스트림 정보 | 코덱 · 해상도 · fps · kbps · GPU/CPU 디코딩 |
+| 프로파일 | Profile_1/2/3 중 재생할 프로파일 선택 |
+| TCP / UDP | RTSP 전송 방식 |
+| ▶ / ■ | 재생 / 정지 |
+| **캡처** | 현재 화면을 PNG 로 저장 (`사진\mOnvif`) |
+| **스냅샷** | ONVIF `GetSnapshotUri` 로 카메라 JPEG 를 받아 창으로 표시 (HTTP Digest 인증) |
+| **● 녹화** | MP4 로 녹화 시작/중지 (`동영상\mOnvif`) |
+| **OSD** | 카메라 OSD 위치(Media2 `GetOSDs`)를 영상 위에 노란 상자로 표시 |
+
+### 4.2 PTZ / 포커스 (오른쪽 아래)
+
+PTZ 또는 포커스를 지원하는 모델에서만 활성화됩니다.
+
+| 버튼 | 동작 |
+| --- | --- |
+| 줌 － / ＋ | 누르고 있는 동안 `ContinuousMove`, 떼면 `Stop` |
+| 홈 | `GotoHomePosition` |
+| 포커스 근 / 원 | 누르고 있는 동안 Imaging `Move(Continuous)`, 떼면 `Stop` |
+| AF | 자동 포커스 켜기/끄기 (`SetImagingSettings` Focus/AutoFocusMode) |
+| 프리셋 · 이동 · 저장 | `GetPresets` 목록, `GotoPreset`, `SetPreset` |
+
+### 4.3 이벤트 알림 (왼쪽 아래)
+
+이벤트 탭에서 수신을 시작하고 **영상 위에 이벤트 표시** 를 켜면, 받은 이벤트가 영상 왼쪽 아래에 8초 동안 표시됩니다. 감지 상태가 `true` 인 이벤트(모션, 영역 진입 등)는 빨간색으로 강조됩니다.
+
+---
+
+## 5. 기능 탭
+
+모든 탭은 왼쪽에 버튼과 입력 칸, 오른쪽에 결과가 있습니다. 결과는 응답 XML 을 트리로 보여주며, 값을 더블클릭하면 복사됩니다. **로그 보기** 를 누르면 해당 요청/응답이 로그 창에 열립니다.
+
+### 5.1 장치
+
+| 구역 | 기능 |
+| --- | --- |
+| 장치 정보 / 서비스 | GetDeviceInformation, GetServices, GetCapabilities, GetServiceCapabilities, GetScopes, GetWsdlUrl, GetEndpointReference, GetRelayOutputs, GetStorageConfigurations |
+| 날짜 / 시간 | GetSystemDateAndTime, **PC 시각으로 맞춤**, **NTP 모드로**, GetNTP, SetNTP |
+| 사용자 | GetUsers, CreateUsers, SetUser, DeleteUsers |
+| 시스템 | GetSystemLog, GetSystemSupportInformation, SystemReboot, SetSystemFactoryDefault(Soft/Hard) |
+| 펌웨어 | StartFirmwareUpgrade 후 받은 주소로 펌웨어 파일 업로드 |
+
+> ⚠️ 재부팅 · 공장 초기화 · 펌웨어 업그레이드는 확인 창이 뜬 뒤 실행됩니다.
+
+> 💡 MK 시리즈 비밀번호 규칙: 9~16자, 숫자 · 대문자 · 소문자 · 특수문자 모두 포함, 사용자 이름과 같으면 안 됨, 같은 문자 3번 연속 · 키보드 순서 4자 금지.
+
+### 5.2 네트워크
+
+GetHostname, GetNetworkInterfaces, GetNetworkProtocols, GetDNS, GetNTP, GetNetworkDefaultGateway, GetDiscoveryMode 조회와 호스트 이름, 검색 모드, IP / 게이트웨이 변경. IP 를 바꾸면 연결이 끊기므로 확인 후 실행됩니다.
+
+### 5.3 미디어
+
+![미디어 탭](images/tab-media.png)
+
+* **프로파일 표**: 토큰 · 이름 · 코덱 · 해상도 · fps · kbps · PTZ/분석 연결 여부. 행을 선택하면 아래 요청에 그 프로파일이 쓰입니다.
+* GetProfiles / GetStreamUri / GetSnapshotUri (Media, Media2 각각)
+* 구성 조회: 비디오 소스, 인코더 구성, 인코더 인스턴스, 오디오, 메타데이터 구성 등
+* **인코더 설정 (Media2)**: 해상도 · 코덱 · fps · 비트레이트 · 품질 · GOP 를 읽어 와 바꾼 뒤 **적용**. 적용하면 영상이 다시 연결됩니다.
+
+### 5.4 이미징
+
+![이미징 탭](images/tab-imaging.png)
+
+탭을 열면 `GetImagingSettings` 와 `GetOptions` 로 현재 값과 범위를 자동으로 읽어 옵니다.
+
+| 항목 | 설명 |
+| --- | --- |
+| Brightness / ColorSaturation / Contrast / Sharpness | 슬라이더 (범위는 GetOptions) |
+| IR 컷 필터 · WDR · 역광 보정 · 노출 · 화이트밸런스 · 자동 포커스 | 모드 선택 |
+| 적용 | 읽어 온 항목만 `SetImagingSettings` 로 전송 |
+| 포커스 | Move Absolute / Continuous, Stop, 현재 위치 읽기 |
+
+### 5.5 PTZ
+
+![PTZ 탭](images/tab-ptz.png)
+
+* 조회: GetNodes, GetConfigurations, GetConfigurationOptions, GetStatus, GetServiceCapabilities
+* 줌 이동: 확대/축소 1초(ContinuousMove), Stop, AbsoluteMove, RelativeMove, GotoHomePosition, SetHomePosition
+* 프리셋: 목록, 이동, 저장, 삭제
+
+### 5.6 이벤트
+
+![이벤트 탭](images/tab-event.png)
+
+* GetEventProperties, GetServiceCapabilities
+* **수신 시작**: `CreatePullPointSubscription` 후 `PullMessages` 를 반복 호출합니다. 45초마다 `Renew`, 중지하면 `Unsubscribe`.
+* 받은 이벤트 표: 시각 · 토픽 · 소스 · 데이터
+
+### 5.7 입출력 / 분석 / OSD
+
+| 구역 | 기능 |
+| --- | --- |
+| 입출력 (DeviceIO) | GetRelayOutputs, 릴레이 ON/OFF, GetDigitalInputs, 오디오 입출력 조회 |
+| 분석 (Analytics) | GetSupportedAnalyticsModules, GetAnalyticsModules, GetSupportedRules, GetRules |
+| OSD (Media2) | GetOSDs, GetOSDOptions, 텍스트 OSD 만들기 / 삭제 |
+
+### 5.8 Raw SOAP
+
+서비스와 동작을 고르고 Body XML 을 직접 써서 보냅니다. 템플릿을 고르면 기본 Body 가 채워지고, WS-Security(UsernameToken) 를 켜고 끌 수 있습니다. 지원하지 않는 요청이나 잘못된 값을 시험할 때 사용합니다.
+
+---
+
+## 6. 단위 테스트
+
+![단위 테스트 탭](images/tab-test.png)
+
+### 6.1 실행
+
+1. **대상**: `선택한 장치` 또는 `목록의 모든 장치` (필터로 보이는 장치만). 여러 장치는 동시에 실행됩니다.
+2. 왼쪽 **테스트 항목** 트리에서 실행할 항목을 고릅니다.
+3. **설정 변경 테스트 포함** 을 켜면 `변경/복구` 항목도 실행합니다. 값을 바꾼 뒤 확인하고 원래 값으로 되돌립니다.
+4. **테스트 실행** 을 누릅니다. 위쪽에 성공 · 실패 · 건너뜀 수가 표시됩니다.
+
+결과 행을 더블클릭하면 그 테스트의 요청/응답이 로그 창에 열립니다. 실행이 끝나면 결과가 `문서\mOnvif\test_날짜_시각.csv` 로 자동 저장되며, **보고서 저장** 으로 HTML 또는 CSV 를 따로 저장할 수 있습니다.
+
+### 6.2 테스트 항목
+
+| 분류 | 항목 |
+| --- | --- |
+| 장치 | GetSystemDateAndTime, GetDeviceInformation, GetServices, GetCapabilities, GetServiceCapabilities, GetScopes, GetUsers, GetSystemLog, 잘못된 비밀번호 거부 |
+| 네트워크 | GetHostname, GetNetworkInterfaces, GetNetworkProtocols(RTSP 포함), GetDNS, GetNTP, GetNetworkDefaultGateway, GetDiscoveryMode |
+| 미디어 | GetProfiles, GetStreamUri, GetVideoSources, GetVideoSourceConfigurations, GetVideoEncoderConfigurations, GetVideoEncoderConfigurationOptions, GetAudioSources, GetMetadataConfigurations, 스냅샷 JPEG 받기 |
+| 미디어2 | GetProfiles, GetStreamUri, GetVideoEncoderConfigurationOptions, GetOSDs, GetOSDOptions |
+| RTSP | 프로파일별 RTSP 접속 후 첫 프레임 수신 |
+| 이미징 | GetImagingSettings, GetOptions, GetMoveOptions, GetStatus |
+| PTZ | GetNodes, GetConfigurations, GetStatus, GetPresets (PTZ 없는 모델은 건너뜀) |
+| 이벤트 | GetEventProperties, PullPoint 구독/수신/해지 |
+| 입출력 · 분석 | GetRelayOutputs, GetDigitalInputs, GetSupportedAnalyticsModules, GetAnalyticsModules, GetSupportedRules, GetRules |
+| 변경/복구 | SetHostname, SetImagingSettings 밝기, PTZ 프리셋 저장/이동/삭제, PTZ 줌 AbsoluteMove, 사용자 생성/삭제, OSD 생성/삭제, 인코더 비트레이트(Media2), 릴레이 ON/OFF |
+
+---
+
+## 7. 요청/응답 로그
+
+![로그 창](images/dlg_log.png)
+
+상단 **로그** 버튼이나 **Ctrl+L** 로 여는 별도 창입니다. 프로그램이 보낸 모든 요청이 기록됩니다.
+
+| 항목 | 설명 |
+| --- | --- |
+| 검색 | 장치 · 동작 · 결과에 들어 있는 글자로 거르기 |
+| 종류 | 전체 / SOAP / HTTP / DISCOVERY / RTSP / EVENT / TEST |
+| 오류만 | 실패한 요청만 표시 |
+| 자동 스크롤 | 새 항목이 오면 맨 아래로 이동 |
+| 지우기 / 저장 | 로그 비우기 / 텍스트 파일로 저장 |
+| 요청 · 응답 | 선택한 항목의 주소, 전체 XML(색 구분), HTTP 상태와 시간. **복사** 로 클립보드에 복사 |
+
+> 💡 로그는 최근 5000건까지 보관합니다.
+
+---
+
+## 8. 문제 해결
+
+| 증상 | 확인할 것 |
+| --- | --- |
+| 장치가 검색되지 않음 | 네트워크 카드 선택, 방화벽 규칙(설치 시 추가), 카메라의 ONVIF 검색 모드. IP 로 직접 추가 가능 |
+| 상태가 `인증 실패` | 계정 확인 후 **계정 적용**. 로그 창의 응답(NotAuthorized) 확인 |
+| 영상이 안 나옴 | TCP/UDP 전환, 프로파일 변경, 로그 창의 RTSP 항목 확인 |
+| 스냅샷 실패 | 로그 창의 HTTP 항목(401 이면 계정) 확인 |
+| 단위 테스트 일부 실패 | 결과 행 더블클릭 → 로그의 응답 확인. `변경/복구` 실패 시 해당 값이 복구됐는지 탭에서 다시 조회 |

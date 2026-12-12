@@ -5,6 +5,7 @@ MARKIN 제품·도구 사용 설명서 (GitHub Pages)
 ## 도구 · 공통
 
 - [mInstaller 사용자 매뉴얼](mInstaller/index.md)
+- [mOnvif 사용자 매뉴얼](mOnvif/index.md)
 
 ## MI-IP 시리즈
 

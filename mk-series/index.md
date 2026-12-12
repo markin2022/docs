@@ -126,6 +126,7 @@ description: MARKIN MK 시리즈(MK-5535 / MK-3590 / MK-2525) IP 카메라 사�
 | 구분 | 소프트웨어명 | 용도 |
 | --- | --- | --- |
 | 관리도구 | [장치 검색 툴(mInstaller)](../mInstaller/) | 같은 네트워크의 카메라 검색, IP 주소 변경 |
+| 시험도구 | [ONVIF 테스트 툴(mOnvif)](../mOnvif/) | ONVIF 검색·영상 확인, 기능별 단위 테스트 |
 
 ---
 
