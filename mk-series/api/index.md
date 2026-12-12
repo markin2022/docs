@@ -11,7 +11,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 >
 > MK 시리즈는 `xxx.cgi?action=...` 형태의 CGI 대신 **JSON REST API**(`/api/v1/...`)를 씁니다. 웹 화면도 이 API만으로 동작하므로, 웹에서 할 수 있는 일은 모두 API로 할 수 있습니다. ONVIF와 같은 기능을 부르므로 웹·API·ONVIF의 설정과 동작이 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.2.0 기준이며, 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
+> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
 
 ## 목차
 {: .no_toc}
@@ -794,7 +794,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 | `rateControl.constantBitRate` | `true` CBR / `false` VBR | 같음 | 같음 |
 | `govLength` | 1~120 | 1~120 | (쓰지 않음) |
 | `profile` | H.264 `Baseline` / `Main` / `High`, H.265 `Main` | 같음 | — |
-| `quality` | 0~10 (VBR 화질, 클수록 좋음) | 같음 | 같음 |
+| `quality` | 0~10 (VBR 화질, 클수록 좋음). 기본 5 | 같음 | 0~10, 기본 7 |
 | `multicast.address.address` | 224.0.0.0~239.255.255.255 (IPv4) | 같음 | 같음 |
 | `multicast.port` | 짝수, 1024~65534 (0은 사용 안 함) | 같음 | 같음 |
 | `multicast.ttl` | 1~255 | 같음 | 같음 |
@@ -845,7 +845,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 | 필드 | 값 범위 | 기본값 |
 | --- | --- | --- |
 | `rotate.mode` | `OFF` / `ON` / `AUTO` | `OFF` |
-| `rotate.degree` | `mode`가 `ON`일 때 `0` 또는 `180` | 0 |
+| `rotate.degree` | `mode`가 `ON`일 때 `0`, `90`(시계 방향, 세로 영상) 또는 `180`. 90°는 H.264/H.265 스트림만 돌아가고 JPEG 스트림은 가로 그대로 나감. 90°일 때 스트림 해상도는 돌아간 크기(예 1080×1920)로 보임 | 0 |
 | `mirror` | `true` 좌우 반전 | `false` |
 | `sourceToken`, `bounds` | 바꿀 수 없음 | |
 
@@ -1231,11 +1231,11 @@ MK-5535의 이벤트 토픽:
 | --- | --- | --- | --- |
 | `tns1:RuleEngine/CellMotionDetector/Motion` | 상태 | `IsMotion` | 모션 감지 |
 | `tns1:VideoSource/MotionAlarm` | 상태 | `State` | 모션 알람 (Profile S 호환) |
-| `tns1:RuleEngine/FieldDetector/ObjectsInside` | 상태 | `IsInside` | AI 영역 침입 |
-| `tns1:RuleEngine/LoiteringDetector/ObjectIsLoitering` | 상태 | `IsLoitering` | AI 배회 |
-| `tns1:RuleEngine/LineDetector/Crossed` | 순간 | `ObjectId`, `Direction` | AI 라인 통과 |
-| `tns1:RuleEngine/ObjectAppearing` | 순간 | `ObjectId` | AI 영역에 나타남 |
-| `tns1:RuleEngine/ObjectsMissing` | 순간 | `ObjectId` | AI 영역에서 사라짐 |
+| `tns1:RuleEngine/FieldDetector/ObjectsInside` | 상태 | `IsInside`, `ImageRef` | AI 영역 침입 |
+| `tns1:RuleEngine/LoiteringDetector/ObjectIsLoitering` | 상태 | `IsLoitering`, `ImageRef` | AI 배회 |
+| `tns1:RuleEngine/LineDetector/Crossed` | 순간 | `ObjectId`, `Direction`, `ImageRef` | AI 라인 통과 |
+| `tns1:RuleEngine/ObjectAppearing` | 순간 | `ObjectId`, `ImageRef` | AI 영역에 나타남 |
+| `tns1:RuleEngine/ObjectsMissing` | 순간 | `ObjectId`, `ImageRef` | AI 영역에서 사라짐 |
 | `tns1:RuleEngine/mk:ObjectDetector/ObjectDetected` | 상태 | `IsDetected` | AI 객체가 화면에 있음 |
 | `tns1:VideoSource/SignalLoss` | 상태 | `State` | 영상 신호 끊김 |
 | `tns1:VideoSource/DayNightVision` | 상태 | `State` | 주간·야간 전환 |
@@ -1243,6 +1243,8 @@ MK-5535의 이벤트 토픽:
 | `tns1:Device/Trigger/Relay` | 상태 | `LogicalState` | 릴레이 출력 |
 | `tns1:PTZController/PTZPresets/PresetReached` | 순간 | `PresetToken` | 프리셋 도착 |
 | `tns1:Device/HardwareFailure/StorageFailure` | 상태 | `Failed` | SD 카드 오류 |
+
+AI 규칙 이벤트의 `ImageRef`는 그 객체의 스냅샷 주소입니다(6.5절 객체 스냅샷). 스냅샷이 꺼져 있거나 아직 없으면 빈 값입니다.
 | `tns1:Device/mk:Recording/State` | 상태 | `State` | 녹화 상태 |
 | `tns1:Device/mk:Ddns/Status` | 상태 | `Result` | DDNS 갱신 결과 |
 
@@ -1385,6 +1387,9 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 | `GET /api/v1/ai/configuration` | User | AI 설정 |
 | `PUT /api/v1/ai/configuration` | Operator | AI 설정 변경. 응답은 저장된 설정 |
 | `GET /api/v1/ai/objects` | User | 지금 감지된 객체 |
+| `GET /api/v1/ai/snapshots` | User | 최근 객체 스냅샷 목록 (최신순) |
+| `GET /api/v1/ai/snapshots/{번호}` | User | 객체 스냅샷 JPEG |
+| `GET http://<IP>/snapshot/object/{번호}.jpg` | User | 같은 JPEG (ONVIF·MQTT `ImageRef`가 주는 주소) |
 | `GET /api/v1/analytics/motion` | User | 모션 격자 상태 |
 | `GET /api/v1/analytics/configurations` | User | 모션 감지 설정 (ONVIF 분석 설정) |
 | `PUT /api/v1/analytics/configurations/{토큰}` | Operator | 모션 감지 설정 변경 |
@@ -1394,6 +1399,7 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 ```json
 {
   "available": true,
+  "snapshots": true,
   "models": [
     { "name": "OBJECTS", "labels": ["PERSON", "CAR", "MOTORCYCLE", "BICYCLE", "TRUCK", "BUS"] },
     { "name": "FACE", "labels": ["FACE"] }
@@ -1401,7 +1407,9 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 }
 ```
 
-`PUT /ai/configuration` 요청 (사람 침입·배회 영역 1개, 사람·차 라인 1개):
+`snapshots`는 객체 스냅샷을 쓸 수 있는지입니다.
+
+`PUT /ai/configuration` 요청 (사람 침입·배회 영역 1개, 사람·차 라인 1개, 제외 영역 1개, 객체 스냅샷 켬):
 
 ```json
 {
@@ -1429,7 +1437,12 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
       "classes": ["PERSON", "CAR"],
       "entering": true, "exiting": false
     }
-  ]
+  ],
+  "exclusions": [
+    { "name": "Tree", "enabled": true,
+      "polygon": [ { "x": 0.7, "y": 0.0 }, { "x": 1.0, "y": 0.0 }, { "x": 1.0, "y": 0.3 }, { "x": 0.7, "y": 0.3 } ] }
+  ],
+  "snapshots": { "enabled": true, "bestShot": true, "ruleEvents": true, "stream": "VideoEncoderConfig_0" }
 }
 ```
 
@@ -1438,6 +1451,7 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 ```json
 {
   "enabled": true, "model": "OBJECTS", "fps": 10, "speed": 7,
+  "minObjectWidth": 100, "minObjectHeight": 100, "maxObjectWidth": 798, "maxObjectHeight": 798,
   "classes": [
     { "label": "PERSON", "enabled": true, "threshold": 60, "color": "#2f8cff" },
     { "label": "CAR", "enabled": true, "threshold": 50, "color": "#ff7a1a" },
@@ -1447,9 +1461,13 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
     { "label": "BUS", "enabled": true, "threshold": 50, "color": "#0f9fa8" }
   ],
   "regions": [ { "name": "Region1", "...": "요청과 같음" } ],
-  "lines": [ { "name": "Line1", "...": "요청과 같음" } ]
+  "lines": [ { "name": "Line1", "...": "요청과 같음" } ],
+  "exclusions": [ { "name": "Tree", "...": "요청과 같음" } ],
+  "snapshots": { "enabled": true, "bestShot": true, "ruleEvents": true, "stream": "VideoEncoderConfig_0" }
 }
 ```
+
+객체 크기를 보내지 않으면(또는 0이면) 기본값을 해상도에 맞춰 채웁니다. 위 예는 MK-5535(2592×1944)의 기본값입니다.
 
 | 필드 | 값 범위 | 기본값 |
 | --- | --- | --- |
@@ -1457,6 +1475,8 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 | `model` | `OBJECTS`(사람·차량) / `FACE`(얼굴) (`/ai/models`의 `name`) | `OBJECTS` |
 | `fps` | 5~15 (초당 분석 횟수. 범위 밖 값은 끝값으로 저장) | 10 |
 | `speed` | 1~7 (NPU 속도 단계. 범위 밖 값은 끝값으로 저장) | 7 |
+| `minObjectWidth`, `minObjectHeight` | 픽셀. 32 ~ 영상 너비·높이의 절반. 이보다 작은 객체는 표시·이벤트에서 뺌. 기준은 센서 해상도(회전 90°면 너비·높이가 바뀜) | 1920×1080 기준 64를 해상도에 맞춰 환산 (MK-5535 100) |
+| `maxObjectWidth`, `maxObjectHeight` | 픽셀. 32 ~ 영상 너비·높이의 절반. 이보다 큰 객체는 뺌 | 1920×1080 기준 512를 환산 (MK-5535 798) |
 | `classes[].label` | 모델의 `labels` 중 하나: `PERSON` `CAR` `MOTORCYCLE` `BICYCLE` `TRUCK` `BUS` / `FACE` | |
 | `classes[].enabled` | 이 종류 감지 | `true` |
 | `classes[].threshold` | 10~90 (%, 최소 신뢰도. 범위 밖 값은 끝값으로 저장) | 50 |
@@ -1478,6 +1498,14 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 | `lines[].classes` | 감지할 종류. 빈 목록은 켜진 종류 전부 | `[]` |
 | `lines[].entering` | A에서 B를 보고 섰을 때 오른쪽으로 넘어가면 통과 | `true` |
 | `lines[].exiting` | 왼쪽으로 넘어가면 통과 | `true` |
+| `exclusions` | 제외 영역, 최대 4개. 상자 중심이 안에 있는 객체는 감지하지 않은 것으로 봄(표시·이벤트·스냅샷 없음). 나무·깃발처럼 오검출이 나는 곳을 덮음 | `[]` |
+| `exclusions[].name` | 1~32바이트, 제외 영역끼리 겹치면 안 됨 | |
+| `exclusions[].enabled` | 켜기 | `true` |
+| `exclusions[].polygon` | 꼭짓점 3~8개, 각 x·y 0~1 | |
+| `snapshots.enabled` | 객체 스냅샷 켜기 | `false` |
+| `snapshots.bestShot` | 객체마다 가장 잘 보인 장면 한 장(나타나고 2초 안의 최선) | `true` |
+| `snapshots.ruleEvents` | 규칙 이벤트(침입·배회·라인 통과·나타남·사라짐)마다 한 장 | `true` |
+| `snapshots.stream` | 원본 스트림: 인코더 설정 토큰(`VideoEncoderConfig_0`~`2` = 스트림 1~3). 빈 값은 스트림 1. JPEG 스트림은 그 프레임을 그대로 잘라 쓰고, H.264/H.265 스트림은 같은 영상에서 잘라 JPEG로 만듦(H.264/H.265가 더 가벼움) | `""` |
 
 `ai/objects` 응답:
 
@@ -1505,6 +1533,35 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 | `intruding`, `loitering` | 침입·배회 중인 객체 id |
 | `events[].kind` | 최근 순간 이벤트: `Appearing` / `Missing` / `Crossed` 등 |
 
+`ai/snapshots` 응답:
+
+```json
+{
+  "available": true,
+  "images": [
+    { "id": "1796810746301", "utcMs": 1796810746229, "objectId": 7, "label": "PERSON",
+      "trigger": "BestShot", "size": 8421, "url": "/snapshot/object/1796810746301.jpg" },
+    { "id": "1796810745120", "utcMs": 1796810745010, "objectId": 7, "label": "PERSON",
+      "trigger": "Region1", "size": 9105, "url": "/snapshot/object/1796810745120.jpg" }
+  ],
+  "stats": { "images": 2, "failed": 0, "copies": 3, "copyUsAvg": 900, "copyUsMax": 1400,
+             "encodeUsAvg": 18000, "encodeUsMax": 29000, "bytesAvg": 8763 }
+}
+```
+
+| 필드 | 내용 |
+| --- | --- |
+| `images[].id` | 스냅샷 번호(문자열). 이미지 주소에 씀 |
+| `images[].utcMs` | 찍힌 영상의 시각 |
+| `images[].objectId`, `label` | 객체 추적 번호와 종류 |
+| `images[].trigger` | `BestShot` 또는 이벤트를 낸 규칙 이름 |
+| `images[].size` | JPEG 바이트 수 |
+| `stats` | 켠 뒤 누적: 만든 장수, 실패, 영상 복사 수, 복사·인코딩 시간(µs, 평균·최대), 평균 크기 |
+
+- 스냅샷은 카메라 메모리에 최근 50장(2MB)까지만 남고, 재시작하면 지워집니다. 필요하면 받은 즉시 저장하십시오.
+- 이미지는 사방으로 15% 넓게 잘라 긴 변 640픽셀 이하로 만듭니다(JPEG 스트림은 원래 크기). 초당 2장까지 만듭니다.
+- 이벤트·메타데이터·MQTT 메시지의 `ImageRef`가 이미지 주소(`http://<IP>/snapshot/object/<번호>.jpg`, Digest 인증)입니다.
+
 `analytics/motion` 응답:
 
 ```json
@@ -1526,7 +1583,7 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
         {
           "name": "MyCellMotionModule", "type": "tt:CellMotionEngine",
           "parameters": {
-            "simpleItem": [ { "name": "Sensitivity", "value": "50" } ],
+            "simpleItem": [ { "name": "Sensitivity", "value": "70" } ],
             "elementItem": [ { "name": "Layout", "value": { "CellLayout": { "Columns": 22, "Rows": 18 } } } ]
           }
         }
@@ -1538,7 +1595,7 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
             "simpleItem": [
               { "name": "MinCount", "value": "5" },
               { "name": "AlarmOnDelay", "value": "100" },
-              { "name": "AlarmOffDelay", "value": "1000" },
+              { "name": "AlarmOffDelay", "value": "3000" },
               { "name": "ActiveCells", "value": "0P8A8A==" }
             ],
             "elementItem": []
@@ -1556,10 +1613,10 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 
 | 항목 | 값 범위 | 기본값 |
 | --- | --- | --- |
-| `Sensitivity` | 0~100 (클수록 민감) | 50 |
+| `Sensitivity` | 0~100 (클수록 민감) | 70 |
 | `MinCount` | 1 이상 (알람에 필요한 최소 움직인 칸 수) | 5 |
 | `AlarmOnDelay` | ms (움직임이 이만큼 이어지면 알람) | 100 |
-| `AlarmOffDelay` | ms (움직임이 멈추고 이만큼 지나면 해제) | 1000 |
+| `AlarmOffDelay` | ms (움직임이 멈추고 이만큼 지나면 해제) | 3000 |
 | `ActiveCells` | 감지할 칸. 22×18 비트맵(왼쪽 위부터 한 줄씩, 1=감지)을 PackBits로 압축해 base64로 (ONVIF CellMotion 방식) | 모든 칸 |
 | `Layout` | 22×18 고정 | |
 
@@ -1837,7 +1894,7 @@ print(active_cells([[1] * 22 for _ in range(18)]))   # 모든 칸
 | `password` | 128자 이하. 빈 값이면 주소·사용자가 같을 때 저장된 값 유지 | |
 | `caCert` | `mqtts://`일 때 서버 검증용 PEM 인증서, 64 KB 이하. 빈 값은 장치 기본 CA | |
 | `publishFilter` | 보낼 이벤트 토픽(`\|` 구분). 빈 값은 전부 | `""` |
-| `publishMetadata` | AI 객체 메타데이터도 발행 | `false` |
+| `publishMetadata` | AI 객체 메타데이터도 발행(`<접두사>/VideoAnalytics`). 객체 스냅샷이 있으면 객체마다 `ImageRef`(이미지 주소)가 붙음 | `false` |
 | `state.status` | 조회 전용: `Connected` / `Connecting` / `Offline` | |
 
 ### 7.7 시간

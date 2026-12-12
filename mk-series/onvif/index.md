@@ -11,7 +11,7 @@ description: NVR·VMS에서 MK 시리즈 카메라를 ONVIF(Profile S·T·M)로 
 >
 > 각 요청은 SOAP 본문(`<s:Body>` 안)만 보여 줍니다. 봉투(Envelope)와 인증 헤더는 1.4절과 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.3.0에서 실제로 받은 응답입니다. 카메라 주소는 `192.168.0.100`, 포트는 기본값으로 바꿔 적었고, 읽기 좋게 줄을 나눴습니다.
+> 예시는 MK-5535 펌웨어 v0.3.0에서 실제로 받은 응답입니다(객체 크기·`ImageRef`·회전 90°는 v0.5.0 기준). 카메라 주소는 `192.168.0.100`, 포트는 기본값으로 바꿔 적었고, 읽기 좋게 줄을 나눴습니다.
 >
 > 웹 화면이나 스크립트에서 쓰는 JSON API는 [HTTP API](../api/) 문서를 보십시오. ONVIF와 HTTP API는 같은 설정을 다루므로, 어느 쪽에서 바꿔도 결과가 같습니다.
 
@@ -684,7 +684,7 @@ curl --digest -u admin:비밀번호 -o snap.jpg http://192.168.0.100/snapshot/Pr
 | `GovLength` | 1~120 | 1~120 | 없음 |
 | `Profile` | H264: `Baseline` `Main` `High` / H265: `Main` | 같음 | 없음 |
 | `ConstantBitRate` | `true`(CBR) / `false`(VBR) | 같음 | 같음 |
-| `Quality` | 0~10 (VBR 화질) | 0~10 | 0~10 |
+| `Quality` | 0~10 (VBR 화질), 기본 5 | 0~10, 기본 5 | 0~10, 기본 7 |
 
 MK-3590 / MK-2525는 해상도 목록이 다릅니다. 항상 `GetVideoEncoderConfigurationOptions`로 확인하십시오.
 
@@ -728,7 +728,7 @@ MK-3590 / MK-2525는 해상도 목록이 다릅니다. 항상 `GetVideoEncoderCo
   <tt:Extension>
     <tt:Rotate Reboot="false" Mirror="true">
       <tt:Mode>ON</tt:Mode><tt:Mode>OFF</tt:Mode>
-      <tt:DegreeList><tt:Items>0</tt:Items><tt:Items>180</tt:Items></tt:DegreeList>
+      <tt:DegreeList><tt:Items>0</tt:Items><tt:Items>90</tt:Items><tt:Items>180</tt:Items></tt:DegreeList>
     </tt:Rotate>
   </tt:Extension>
 </tr2:Options>
@@ -752,7 +752,7 @@ MK-3590 / MK-2525는 해상도 목록이 다릅니다. 항상 `GetVideoEncoderCo
 | --- | --- |
 | `Bounds` | 영상 전체로 고정 (잘라내기 없음) |
 | `Rotate/Mode` | `ON` / `OFF` |
-| `Rotate/Degree` | `0` / `180` |
+| `Rotate/Degree` | `0` / `90` / `180`. 90은 시계 방향(세로 영상)이며 H.264/H.265 스트림만 돌아갑니다. JPEG 스트림은 가로 그대로입니다. 90°일 때 인코더 해상도는 돌아간 크기(예 1080×1920)로 보입니다 |
 | `Rotate@Mirror` | `true` / `false` (좌우 반전) |
 
 ### 3.6 OSD (화면 글자)
@@ -1133,11 +1133,11 @@ WDR, Defog, DNR, 주야간 전환 시간 같은 세부 설정은 ONVIF 항목에
 | --- | --- | --- | --- |
 | `tns1:VideoSource/MotionAlarm` | `Source` (영상 소스) | `State` (bool) | 상태 |
 | `tns1:RuleEngine/CellMotionDetector/Motion` | `VideoSourceConfigurationToken`, `VideoAnalyticsConfigurationToken`, `Rule` | `IsMotion` (bool) | 상태 |
-| `tns1:RuleEngine/FieldDetector/ObjectsInside` | 같음 (`Rule` = AI 영역 이름) | `IsInside` (bool) | 상태 (AI 침입) |
-| `tns1:RuleEngine/LoiteringDetector/ObjectIsLoitering` | 같음 | `IsLoitering` (bool) | 상태 (AI 배회) |
-| `tns1:RuleEngine/LineDetector/Crossed` | 같음 (`Rule` = AI 라인 이름) | `ObjectId`, `Direction` | 순간 (AI 라인 통과) |
-| `tns1:RuleEngine/ObjectAppearing` | 같음 | `ObjectId` | 순간 (AI 나타남) |
-| `tns1:RuleEngine/ObjectsMissing` | 같음 | `ObjectId` | 순간 (AI 사라짐) |
+| `tns1:RuleEngine/FieldDetector/ObjectsInside` | 같음 (`Rule` = AI 영역 이름) | `IsInside` (bool), `ImageRef` | 상태 (AI 침입) |
+| `tns1:RuleEngine/LoiteringDetector/ObjectIsLoitering` | 같음 | `IsLoitering` (bool), `ImageRef` | 상태 (AI 배회) |
+| `tns1:RuleEngine/LineDetector/Crossed` | 같음 (`Rule` = AI 라인 이름) | `ObjectId`, `Direction`, `ImageRef` | 순간 (AI 라인 통과) |
+| `tns1:RuleEngine/ObjectAppearing` | 같음 | `ObjectId`, `ImageRef` | 순간 (AI 나타남) |
+| `tns1:RuleEngine/ObjectsMissing` | 같음 | `ObjectId`, `ImageRef` | 순간 (AI 사라짐) |
 | `tns1:RuleEngine/mk:ObjectDetector/ObjectDetected` | `VideoSourceConfigurationToken` | `IsDetected` (감지된 종류) | 상태 (AI 객체 있음) |
 | `tns1:VideoSource/GlobalSceneChange/ImagingService` | `Source` | `State` (bool) | 상태 (화면 가림·급변) |
 | `tns1:VideoSource/SignalLoss` | `Source` | `State` (bool) | 상태 (영상 신호 없음) |
@@ -1227,11 +1227,22 @@ AI 침입 이벤트 예:
         <tt:SimpleItem Name="VideoAnalyticsConfigurationToken" Value="VideoAnalytics_0"/>
         <tt:SimpleItem Name="Rule" Value="Gate"/>
       </tt:Source>
-      <tt:Data><tt:SimpleItem Name="IsInside" Value="true"/></tt:Data>
+      <tt:Data>
+        <tt:SimpleItem Name="IsInside" Value="true"/>
+        <tt:SimpleItem Name="ImageRef" Value="http://192.168.0.100/snapshot/object/1796810745120.jpg"/>
+      </tt:Data>
     </tt:Message>
   </wsnt:Message>
 </wsnt:NotificationMessage>
 ```
+
+`ImageRef`(`xs:anyURI`)는 이벤트를 일으킨 객체의 스냅샷 주소입니다. 침입·배회는 그 영역에 처음 들어온 객체입니다. 객체 스냅샷이 꺼져 있으면 빈 값입니다. 이미지는 Digest 인증(User 이상)으로 받습니다:
+
+```bash
+curl --digest -u admin:비밀번호 -o obj.jpg http://192.168.0.100/snapshot/object/1796810745120.jpg
+```
+
+객체 스냅샷은 ONVIF 설정이 아니라 웹 화면(**설정 › 이벤트 › AI 객체 감지 › 객체 스냅샷**)이나 [HTTP API 6.5절](../api/#65-ai모션)에서 켭니다. 카메라 메모리에 최근 50장까지만 남으므로 이벤트를 받으면 바로 가져가십시오.
 
 **3) Renew / Unsubscribe**
 
@@ -1542,7 +1553,7 @@ MQTT 토픽은 ONVIF 규격(Core 9.12)의 `onvif-ej` 형식입니다. `<TopicPre
 <tan:GetAnalyticsModulesResponse>
   <tan:AnalyticsModule Name="MyCellMotionModule" Type="tt:CellMotionEngine">
     <tt:Parameters>
-      <tt:SimpleItem Name="Sensitivity" Value="50"/>
+      <tt:SimpleItem Name="Sensitivity" Value="70"/>
       <tt:ElementItem Name="Layout">
         <tt:CellLayout Columns="22" Rows="18">
           <tt:Transformation><tt:Translate x="-1.0" y="-1.0"/><tt:Scale x="0.090909" y="0.111111"/></tt:Transformation>
@@ -1556,10 +1567,10 @@ MQTT 토픽은 ONVIF 규격(Core 9.12)의 `onvif-ej` 형식입니다. `<TopicPre
       <tt:SimpleItem Name="Model" Value="OBJECTS"/>
       <tt:SimpleItem Name="FrameRate" Value="10"/>
       <tt:SimpleItem Name="NpuSpeed" Value="7"/>
-      <tt:SimpleItem Name="MinObjectWidth" Value="0"/>
-      <tt:SimpleItem Name="MinObjectHeight" Value="0"/>
-      <tt:SimpleItem Name="MaxObjectWidth" Value="100"/>
-      <tt:SimpleItem Name="MaxObjectHeight" Value="100"/>
+      <tt:SimpleItem Name="MinObjectWidth" Value="100"/>
+      <tt:SimpleItem Name="MinObjectHeight" Value="100"/>
+      <tt:SimpleItem Name="MaxObjectWidth" Value="798"/>
+      <tt:SimpleItem Name="MaxObjectHeight" Value="798"/>
       <tt:SimpleItem Name="Classes" Value="PERSON:50,CAR:50,MOTORCYCLE:50,BICYCLE:50,TRUCK:50,BUS:50"/>
     </tt:Parameters>
   </tan:AnalyticsModule>
@@ -1587,7 +1598,7 @@ MQTT 토픽은 ONVIF 규격(Core 9.12)의 `onvif-ej` 형식입니다. `<TopicPre
 
 | 항목 | 값 범위 | 기본값 |
 | --- | --- | --- |
-| `Sensitivity` | 0~100 (클수록 민감) | 50 |
+| `Sensitivity` | 0~100 (클수록 민감) | 70 |
 | `Layout` | 22열×18행 고정 (바꿀 수 없음) | |
 
 `ObjectDetectionEngine` 값:
@@ -1598,11 +1609,13 @@ MQTT 토픽은 ONVIF 규격(Core 9.12)의 `onvif-ej` 형식입니다. `<TopicPre
 | `Model` | `OBJECTS`(사람·차량) / `FACE`(얼굴) | `OBJECTS` |
 | `FrameRate` | 5~15 (초당 분석 횟수) | 10 |
 | `NpuSpeed` | 1~7 (NPU 속도 단계) | 7 |
-| `MinObjectWidth`, `MinObjectHeight` | 0~100 (화면 대비 %, 이보다 작은 객체 무시) | 0 |
-| `MaxObjectWidth`, `MaxObjectHeight` | 0~100 (%, 이보다 큰 객체 무시) | 100 |
+| `MinObjectWidth`, `MinObjectHeight` | 픽셀, 32 ~ 영상 너비·높이의 절반 (이보다 작은 객체 무시). 기준은 센서 해상도(회전 90°면 너비·높이가 바뀜) | 1920×1080 기준 64를 해상도에 맞춰 환산 (MK-5535 100) |
+| `MaxObjectWidth`, `MaxObjectHeight` | 픽셀, 32 ~ 영상 너비·높이의 절반 (이보다 큰 객체 무시) | 1920×1080 기준 512를 환산 (MK-5535 798) |
 | `Classes` | `종류:신뢰도` 목록, 쉼표로 구분. 적은 종류만 켜짐. 종류: `PERSON` `CAR` `MOTORCYCLE` `BICYCLE` `TRUCK` `BUS` (`OBJECTS`) / `FACE` (`FACE`). 신뢰도 10~90 | 모두 50 |
 
-`FrameRate`, `NpuSpeed`, 신뢰도는 범위 밖이면 끝값으로 저장됩니다.
+`FrameRate`, `NpuSpeed`, 신뢰도, 객체 크기는 범위 밖이면 끝값으로 저장됩니다. 객체 크기를 `0`으로 보내면 기본값이 됩니다.
+
+웹의 제외 영역(오검출이 나는 곳을 덮어 감지에서 빼는 영역)은 ONVIF 규칙으로 보이지 않습니다. 제외 영역에 걸린 객체는 메타데이터와 이벤트에도 나오지 않습니다.
 
 ### 9.2 규칙
 
@@ -1700,7 +1713,7 @@ MQTT 토픽은 ONVIF 규격(Core 9.12)의 `onvif-ej` 형식입니다. `<TopicPre
 | --- | --- | --- |
 | `MinCount` | 1 이상 (알람에 필요한 최소 움직인 칸 수) | 5 |
 | `AlarmOnDelay` | ms (움직임이 이만큼 이어지면 알람) | 100 |
-| `AlarmOffDelay` | ms (움직임이 멈추고 이만큼 지나면 해제) | 1000 |
+| `AlarmOffDelay` | ms (움직임이 멈추고 이만큼 지나면 해제) | 3000 |
 | `ActiveCells` | 감지할 칸. 22×18 비트맵(왼쪽 위부터 한 줄씩, 1=감지)을 PackBits로 압축한 base64 (ONVIF CellMotion 방식). 만드는 방법은 [HTTP API 6.5절](../api/#65-ai모션) | 모든 칸 (`0P8A8A==`) |
 
 영역·라인이 최대 개수를 넘으면 `ter:TooManyRules` Fault가 옵니다.
@@ -1720,6 +1733,7 @@ MQTT 토픽은 ONVIF 규격(Core 9.12)의 `onvif-ej` 형식입니다. `<TopicPre
             <tt:CenterOfGravity x="-0.30" y="-0.02"/>
           </tt:Shape>
           <tt:Class><tt:Type Likelihood="0.87">Human</tt:Type></tt:Class>
+          <tt:ImageRef>http://192.168.0.100/snapshot/object/1796810746301.jpg</tt:ImageRef>
         </tt:Appearance>
       </tt:Object>
       <tt:Object ObjectId="21">
@@ -1739,9 +1753,10 @@ MQTT 토픽은 ONVIF 규격(Core 9.12)의 `onvif-ej` 형식입니다. `<TopicPre
 
 | 항목 | 내용 |
 | --- | --- |
-| `ObjectId` | 추적 번호. 같은 객체는 화면에 있는 동안 같은 번호 |
+| `ObjectId` | 추적 번호. 같은 객체는 화면에 있는 동안 같은 번호. 잠깐(2초 안) 가려졌다 다시 나와도 같은 번호. 두 프레임 연속 감지된 객체부터 나옴 |
 | `BoundingBox` | 좌표 -1~1, 위쪽이 + (`top` > `bottom`) |
 | `Likelihood` | 신뢰도 0~1 |
+| `ImageRef` | 객체 스냅샷(가장 잘 보인 장면) 주소. 객체 스냅샷이 켜져 있고 이미지가 만들어진 뒤에만 붙음. 객체가 이미 사라진 뒤에 정해지면 `ImageRef`만 가진 `tt:Object`로 한 번 옴 |
 
 AI 종류와 ONVIF 분류:
 

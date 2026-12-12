@@ -131,6 +131,7 @@ sudo chown mosquitto: server.key
 | MQ-05 | AI 영역 규칙에 사람이 들어감 (AI 모델) | `cam1/RuleEngine/FieldDetector/ObjectsInside`에 `"IsInside":"true"`, `Source.Rule`이 규칙 이름 |
 | MQ-06 | AI 라인 규칙 통과 | `cam1/RuleEngine/LineDetector/Crossed`에 `ObjectId`, `Direction` (PropertyOperation 없음) |
 | MQ-07 | 'AI 객체 발행' 켜고 저장 | `cam1/VideoAnalytics`에 `Objects` 배열(객체 상자·종류). 객체가 사라지면 빈 배열 한 번 |
+| MQ-07a | MQ-05·MQ-07에서 **설정 › 이벤트 › AI 객체 감지**의 객체 스냅샷을 켜고 저장 | 이벤트 `Data`와 `VideoAnalytics`의 객체에 `ImageRef`(`http://<IP>/snapshot/object/<번호>.jpg`)가 붙음. 그 주소를 Digest 인증으로 열면 그 객체 JPEG |
 | MQ-08 | 이벤트 필터 `tns1:Device/Trigger/DigitalInput` | 디지털 입력만 옴. 모션은 오지 않음 |
 | MQ-09 | 이벤트 필터 `tns1:RuleEngine//.` | 모션·AI 규칙 등 RuleEngine 아래 이벤트만 옴 |
 | MQ-10 | QoS 1로 저장 | 구독 창에 정상 수신. Wireshark에서 PUBLISH마다 PUBACK |
@@ -150,14 +151,16 @@ sudo chown mosquitto: server.key
 이벤트 메시지 예 (토픽 `cam1/RuleEngine/FieldDetector/ObjectsInside`):
 
 ```json
-{"Topic":"tns1:RuleEngine/FieldDetector/ObjectsInside","UtcTime":"2026-12-04T05:00:00.000Z","PropertyOperation":"Changed","Source":{"VideoSourceConfigurationToken":"VideoSourceConfig_0","VideoAnalyticsConfigurationToken":"VideoAnalytics_0","Rule":"Region1"},"Key":{},"Data":{"IsInside":"true"}}
+{"Topic":"tns1:RuleEngine/FieldDetector/ObjectsInside","UtcTime":"2026-12-04T05:00:00.000Z","PropertyOperation":"Changed","Source":{"VideoSourceConfigurationToken":"VideoSourceConfig_0","VideoAnalyticsConfigurationToken":"VideoAnalytics_0","Rule":"Region1"},"Key":{},"Data":{"IsInside":"true","ImageRef":"http://192.168.0.100/snapshot/object/1796810745120.jpg"}}
 ```
 
 AI 객체 메시지 예 (토픽 `cam1/VideoAnalytics`, 좌표는 ONVIF 정규화 −1~1, y는 위쪽이 +):
 
 ```json
-{"UtcTime":"2026-12-04T05:00:00.120Z","Source":"VideoSourceConfig_0","Objects":[{"ObjectId":3,"Class":"Vehicle","Type":"Car","Likelihood":0.87,"BoundingBox":{"left":-0.21,"top":0.35,"right":0.12,"bottom":-0.05}}]}
+{"UtcTime":"2026-12-04T05:00:00.120Z","Source":"VideoSourceConfig_0","Objects":[{"ObjectId":3,"Class":"Vehicle","Type":"Car","Likelihood":0.87,"BoundingBox":{"left":-0.21,"top":0.35,"right":0.12,"bottom":-0.05},"ImageRef":"http://192.168.0.100/snapshot/object/1796810746301.jpg"}]}
 ```
+
+`ImageRef`는 객체 스냅샷을 켰을 때만 붙습니다(AI 규칙 이벤트에서는 스냅샷이 없으면 빈 값).
 
 | 이벤트 | MQTT 토픽 (접두사 `cam1`) | Data |
 | --- | --- | --- |
