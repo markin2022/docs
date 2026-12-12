@@ -26,7 +26,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 | v1.00 | 2026.12.09 | 최초 작성 |
 | v1.01 | 2026.12.10 | 요청·응답 예시와 필드 값 범위 추가 |
 | v1.02 | 2026.12.11 | ONVIF 연동 매뉴얼 링크, 프라이버시 마스크 최대 32개, OSD 글자 크기 32~100, 저속 셔터 x8까지 |
-| v1.03 | 2026.12.12 | 펌웨어 v0.5.0 반영: AI 객체 크기(픽셀)·제외 영역·객체 스냅샷 설정, 객체 스냅샷 API, 이벤트·MQTT `ImageRef`, 회전 90°, 화질·모션 기본값 |
+| v1.03 | 2026.12.12 | 펌웨어 v0.5.0 반영: AI 객체 크기(픽셀)·제외 영역·객체 스냅샷 설정, 객체 스냅샷 API, 이벤트·MQTT `ImageRef`, 회전 90°, 화질·모션 기본값, `wdrMode` LINE HDR 미적용 |
 
 ## 1. 기본 규칙
 
@@ -988,7 +988,7 @@ ONVIF 항목:
 | `dcIris` | 0~1 | 0 | DC 아이리스 |
 | `hlc` / `hlcLevel` / `hlcColor` | 0~1 / 0~20 / 0~8 | 0 / 18 / 7 | 강한 빛 가리기(HLC) |
 | `highlightSuppression` / `lowlightSuppression` | 0~1 | 1 / 1 | 밝은·어두운 부분 억제 |
-| `wdrMode` / `wdrLine` | 0~1 | 0 | WDR 방식 (재시작 후 적용) |
+| `wdrMode` / `wdrLine` | 0~1 | 0 | WDR 방식. 현재 모든 모델이 FRAME WDR(0)로 동작하며 1(LINE HDR)은 적용되지 않음 |
 | `wdrDarkTarget` / `wdrBrightTarget` | 0~511 | 256 | WDR 어두운·밝은 목표 |
 | `wdrMidTarget` | 0~255 | 90 | WDR 중간 목표 |
 | `wdrNightDark` | 0~100 | 56 | 야간 WDR 어두운 정도 |
