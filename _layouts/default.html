@@ -11,9 +11,21 @@
     <header class="site-header">
       <a class="site-header-home" href="{{ "/" | relative_url }}">{{ site.title }}</a>
       {% if page.title and page.title != site.title %}
+      {% comment %}Document version: the last row of "0. 개정 이력" (cells "vX.YY").{% endcomment %}
+      {% assign doc_version = "" %}
+      {% assign rev_parts = content | split: 'id="0-개정-이력"' %}
+      {% if rev_parts.size > 1 %}
+        {% assign rev_table = rev_parts[1] | split: "</table>" | first %}
+        {% assign rev_cells = rev_table | split: "<td>v" %}
+        {% if rev_cells.size > 1 %}
+          {% assign doc_version = rev_cells | last | split: "</td>" | first | strip | prepend: "v" %}
+        {% endif %}
+      {% endif %}
+      {% assign pdf_name = page.title %}
+      {% if doc_version != "" %}{% assign pdf_name = pdf_name | append: " " | append: doc_version %}{% endif %}
       <span class="site-header-sep">&gt;</span>
       <span class="site-header-page">{{ page.title }}</span>
-      <a class="site-header-pdf" href="{{ page.url | relative_url }}document.pdf" download="{{ page.title | escape }}.pdf">PDF 내보내기</a>
+      <a class="site-header-pdf" href="{{ page.url | relative_url }}document.pdf" download="{{ pdf_name | escape }}.pdf">PDF 내보내기</a>
       {% endif %}
     </header>
     <div class="container-lg px-3 my-5 markdown-body">
