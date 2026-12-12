@@ -20,6 +20,7 @@ description: MK 시리즈 ONVIF 테스트 프로그램(mOnvif) 사용자 매뉴�
 | 버전 | 날짜 | 내용 |
 | --- | --- | --- |
 | v1.00 | 2026.12.12 | 최초 작성 (mOnvif v1.0) |
+| v1.01 | 2026.12.12 | 새 아이콘 반영, 화면 다시 캡처, 설치·제거 아이콘 설명 추가 |
 
 ## 1. 시작하기
 
@@ -29,6 +30,13 @@ description: MK 시리즈 ONVIF 테스트 프로그램(mOnvif) 사용자 매뉴�
 2. 설치 중 Windows 방화벽에 **mOnvif** 인바운드 허용 규칙이 추가됩니다. 장치 검색 응답(UDP 3702)과 RTSP UDP 영상을 받기 위한 것이며, 제거하면 규칙도 함께 삭제됩니다.
 3. 바탕화면 또는 시작 메뉴에서 **mOnvif** 를 실행합니다.
 4. 프로그램은 한 번에 하나만 실행됩니다.
+5. 제거는 시작 메뉴의 **mOnvif → Uninstall** 또는 Windows **설정 → 앱** 에서 합니다.
+
+| 아이콘 | 파일 | 설명 |
+| :---: | --- | --- |
+| ![](images/icons/setup.png) | `mOnvif-vX.X.exe` | 설치 프로그램 |
+| ![](images/icons/app.png) | `mOnvif.exe` | 프로그램 (바탕화면 · 시작 메뉴 바로 가기) |
+| ![](images/icons/uninstall.png) | `uninst.exe` | 제거 프로그램 (설치 폴더) |
 
 ### 1.2 준비 사항
 
