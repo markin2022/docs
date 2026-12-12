@@ -181,6 +181,17 @@ body {
 @page {
   size: A4;
 }
+/* "옵션" label: superscript, coloured (hardware fitted only on some products) */
+.markdown-body sup.opt {
+  margin-left: 2px;
+  font-size: 0.7em;
+  font-weight: 600;
+  color: #bc4c00;
+  white-space: nowrap;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
 @media print {
   body {
     padding-top: 0;
