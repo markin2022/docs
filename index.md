@@ -30,6 +30,7 @@ MARKIN 제품과 도구의 사용 설명서입니다.
 | 문서 | 설명 |
 | --- | --- |
 | [사용자 설명서](mk-series/) | 설치·웹 설정(실시간 보기·녹화·영상·이벤트·네트워크) |
+| [제품 사양](mk-series/spec/) | 모델별 사양(센서·해상도·전원)과 하드웨어·소프트웨어 공통 사양 |
 | [MI-IP에서 MK 시리즈로 전환 안내](mk-series/migration/) | MK 시리즈의 장점(최신 ONVIF, 보안 강화)과 전환할 때 확인할 내용 |
 | [HTTP API](mk-series/api/) | RTSP 영상·스냅샷, SD 녹화 재생, 설정을 다루는 JSON API (개발용) |
 | [ONVIF 연동 매뉴얼](mk-series/onvif/) | NVR·VMS 연동: Profile S·T·M 서비스, 영상·PTZ·이벤트·AI 분석 요청과 응답 예시 |
