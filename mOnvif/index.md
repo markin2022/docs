@@ -21,6 +21,7 @@ description: MK 시리즈 ONVIF 테스트 프로그램(mOnvif) 사용자 매뉴�
 | --- | --- | --- |
 | v1.00 | 2026.12.12 | 최초 작성 (mOnvif v1.0) |
 | v1.01 | 2026.12.12 | 새 아이콘 반영, 화면 다시 캡처, 설치·제거 아이콘 설명 추가 |
+| v1.02 | 2026.12.14 | RTSP 탭(5.4), 영상 위 AI 객체 표시(4.4), RTSP 단위 테스트 추가 |
 
 ## 1. 시작하기
 
@@ -58,7 +59,7 @@ description: MK 시리즈 ONVIF 테스트 프로그램(mOnvif) 사용자 매뉴�
 | **상단 도구 영역** | 네트워크 카드 선택, 검색, IP/주소 직접 추가, 계정, 로그 창, 프로그램 정보 |
 | **왼쪽 장치 목록** | 검색된 카메라. 필터 입력란과 **MK 시리즈만** 체크박스 |
 | **오른쪽 위 영상** | 선택한 카메라의 RTSP 영상과 영상 위 컨트롤(4장) |
-| **오른쪽 아래 탭** | 장치 · 네트워크 · 미디어 · 이미징 · PTZ · 이벤트 · 입출력/분석/OSD · Raw SOAP · 단위 테스트 |
+| **오른쪽 아래 탭** | 장치 · 네트워크 · 미디어 · RTSP · 이미징 · PTZ · 이벤트 · 입출력/분석/OSD · Raw SOAP · 단위 테스트 |
 | **하단 상태 표시줄** | 장치 수, 표시 중인 장치 수, 화면 저장 결과 |
 
 영상과 탭 사이, 목록과 오른쪽 영역 사이의 경계선은 마우스로 끌어 크기를 바꿀 수 있습니다. 영상을 **더블클릭**하면 아래 탭을 숨기고 영상만 크게 봅니다.
@@ -134,6 +135,7 @@ description: MK 시리즈 ONVIF 테스트 프로그램(mOnvif) 사용자 매뉴�
 | **스냅샷** | ONVIF `GetSnapshotUri` 로 카메라 JPEG 를 받아 창으로 표시 (HTTP Digest 인증) |
 | **● 녹화** | MP4 로 녹화 시작/중지 (`동영상\mOnvif`) |
 | **OSD** | 카메라 OSD 위치(Media2 `GetOSDs`)를 영상 위에 노란 상자로 표시 |
+| **AI** | AI 객체 정보(RTSP 메타데이터)를 영상 위에 상자로 표시 (4.4) |
 
 ### 4.2 PTZ / 포커스 (오른쪽 아래)
 
@@ -150,6 +152,22 @@ PTZ 또는 포커스를 지원하는 모델에서만 활성화됩니다.
 ### 4.3 이벤트 알림 (왼쪽 아래)
 
 이벤트 탭에서 수신을 시작하고 **영상 위에 이벤트 표시** 를 켜면, 받은 이벤트가 영상 왼쪽 아래에 8초 동안 표시됩니다. 감지 상태가 `true` 인 이벤트(모션, 영역 진입 등)는 빨간색으로 강조됩니다.
+
+### 4.4 AI 객체 표시 (옵션)
+
+![AI 객체 표시와 RTSP 탭](images/tab-rtsp.png)
+
+상단 바의 **AI** 버튼(또는 RTSP 탭의 **영상 위에 AI 객체 표시**)을 켜면, 재생 중인 RTSP 스트림의 메타데이터 트랙(`application/vnd.onvif.metadata`)으로 오는 AI 객체를 영상 위에 그립니다. 켠 상태는 다음 실행 때도 유지됩니다.
+
+| 항목 | 설명 |
+| --- | --- |
+| 상자 | `tt:Object` 의 `BoundingBox` 위치. 사람(Human) 초록, 차량(Vehicle) 주황, 얼굴 보라, 번호판 노랑, 그 밖은 하늘색 |
+| 글자 | 종류(차량은 Car · Truck 등 세부 종류) · 확률 · 객체 ID(`#번호`) |
+| 왼쪽 위 | `AI 객체 N` (현재 객체 수). 트랙이 없으면 `메타데이터 트랙 없음` |
+
+* 좌표는 ONVIF 정규 좌표(-1 ~ 1)를 기본으로 하며, `Transformation` 이 있으면 그 값으로 변환합니다. 예전 펌웨어의 픽셀 좌표도 표시됩니다.
+* 메타데이터가 1.5초 동안 오지 않으면 상자를 지웁니다.
+* 프로파일에 메타데이터 구성이 없으면 트랙이 없으므로 표시되지 않습니다. 미디어 탭에서 메타데이터 구성이 있는 프로파일을 선택하세요.
 
 ---
 
@@ -184,7 +202,23 @@ GetHostname, GetNetworkInterfaces, GetNetworkProtocols, GetDNS, GetNTP, GetNetwo
 * 구성 조회: 비디오 소스, 인코더 구성, 인코더 인스턴스, 오디오, 메타데이터 구성 등
 * **인코더 설정 (Media2)**: 해상도 · 코덱 · fps · 비트레이트 · 품질 · GOP 를 읽어 와 바꾼 뒤 **적용**. 적용하면 영상이 다시 연결됩니다.
 
-### 5.4 이미징
+### 5.4 RTSP
+
+영상 재생과 별도로 RTSP 명령을 하나씩 보내 응답을 확인하는 탭입니다. 요청/응답 원문은 로그 창의 **RTSP** 종류로 기록됩니다.
+
+| 구역 | 기능 |
+| --- | --- |
+| 스트림 주소 | 프로파일 선택, **GetStreamUri (Media / Media2)**, RTSP 주소(비어 있으면 자동으로 받음), 전송 방식(TCP 인터리브 / UDP), **인증 사용** |
+| RTSP 명령 | OPTIONS, DESCRIBE, SETUP, PLAY, GET_PARAMETER, PAUSE, TEARDOWN, **전체 순서 실행**, 연결 끊기 |
+| 트랙 (SDP) · 받은 RTP | DESCRIBE 로 받은 트랙(종류 · 코덱 · PT · 클럭 · control)과 트랙별 받은 패킷 · KB · 손실 수 (1초마다 갱신) |
+| AI 객체 정보 | 받은 객체의 ID · 종류 · 확률 · 위치(영상 기준 %) · 받은 좌표. 메타데이터 이벤트(ObjectsMissing 등)도 표시 |
+
+* 인증은 Digest(SHA-256 / MD5)를 자동으로 처리합니다. **인증 사용** 을 끄면 계정 없이 요청해 401 응답을 확인할 수 있습니다.
+* **SETUP** 은 SDP 의 트랙마다 차례로 보냅니다(DESCRIBE 가 아직 없으면 먼저 실행). **SETUP 할 때 메타데이터 트랙 포함** 을 끄면 영상 · 음성만 SETUP 합니다.
+* PLAY 중에는 세션이 끊기지 않도록 GET_PARAMETER 를 주기적으로 보냅니다.
+* **전체 순서 실행**: OPTIONS → DESCRIBE → SETUP → PLAY → 5초 수신 → GET_PARAMETER → TEARDOWN 을 차례로 실행하고, 오른쪽에 단계별 결과와 트랙별 받은 RTP 수를 보여 줍니다.
+
+### 5.5 이미징
 
 ![이미징 탭](images/tab-imaging.png)
 
@@ -197,7 +231,7 @@ GetHostname, GetNetworkInterfaces, GetNetworkProtocols, GetDNS, GetNTP, GetNetwo
 | 적용 | 읽어 온 항목만 `SetImagingSettings` 로 전송 |
 | 포커스 | Move Absolute / Continuous, Stop, 현재 위치 읽기 |
 
-### 5.5 PTZ
+### 5.6 PTZ
 
 ![PTZ 탭](images/tab-ptz.png)
 
@@ -205,7 +239,7 @@ GetHostname, GetNetworkInterfaces, GetNetworkProtocols, GetDNS, GetNTP, GetNetwo
 * 줌 이동: 확대/축소 1초(ContinuousMove), Stop, AbsoluteMove, RelativeMove, GotoHomePosition, SetHomePosition
 * 프리셋: 목록, 이동, 저장, 삭제
 
-### 5.6 이벤트
+### 5.7 이벤트
 
 ![이벤트 탭](images/tab-event.png)
 
@@ -213,7 +247,7 @@ GetHostname, GetNetworkInterfaces, GetNetworkProtocols, GetDNS, GetNTP, GetNetwo
 * **수신 시작**: `CreatePullPointSubscription` 후 `PullMessages` 를 반복 호출합니다. 45초마다 `Renew`, 중지하면 `Unsubscribe`.
 * 받은 이벤트 표: 시각 · 토픽 · 소스 · 데이터
 
-### 5.7 입출력 / 분석 / OSD
+### 5.8 입출력 / 분석 / OSD
 
 | 구역 | 기능 |
 | --- | --- |
@@ -221,7 +255,7 @@ GetHostname, GetNetworkInterfaces, GetNetworkProtocols, GetDNS, GetNTP, GetNetwo
 | 분석 (Analytics) | GetSupportedAnalyticsModules, GetAnalyticsModules, GetSupportedRules, GetRules |
 | OSD (Media2) | GetOSDs, GetOSDOptions, 텍스트 OSD 만들기 / 삭제 |
 
-### 5.8 Raw SOAP
+### 5.9 Raw SOAP
 
 서비스와 동작을 고르고 Body XML 을 직접 써서 보냅니다. 템플릿을 고르면 기본 Body 가 채워지고, WS-Security(UsernameToken) 를 켜고 끌 수 있습니다. 지원하지 않는 요청이나 잘못된 값을 시험할 때 사용합니다.
 
@@ -248,7 +282,7 @@ GetHostname, GetNetworkInterfaces, GetNetworkProtocols, GetDNS, GetNTP, GetNetwo
 | 네트워크 | GetHostname, GetNetworkInterfaces, GetNetworkProtocols(RTSP 포함), GetDNS, GetNTP, GetNetworkDefaultGateway, GetDiscoveryMode |
 | 미디어 | GetProfiles, GetStreamUri, GetVideoSources, GetVideoSourceConfigurations, GetVideoEncoderConfigurations, GetVideoEncoderConfigurationOptions, GetAudioSources, GetMetadataConfigurations, 스냅샷 JPEG 받기 |
 | 미디어2 | GetProfiles, GetStreamUri, GetVideoEncoderConfigurationOptions, GetOSDs, GetOSDOptions |
-| RTSP | 프로파일별 RTSP 접속 후 첫 프레임 수신 |
+| RTSP | OPTIONS(Public 에 DESCRIBE · SETUP · PLAY · TEARDOWN), 인증 없이 DESCRIBE → 401, DESCRIBE(Digest) · SDP, SDP 코덱 = 프로파일 인코더, SETUP · PLAY · GET_PARAMETER · TEARDOWN (TCP 인터리브 / UDP, RTP 버전 · PT · 손실 확인), 잘못된 Session 으로 PLAY → 454, 없는 경로 DESCRIBE → 404, 메타데이터 트랙 수신(AI 객체 XML 해석), 프로파일별 첫 프레임 수신 |
 | 이미징 | GetImagingSettings, GetOptions, GetMoveOptions, GetStatus |
 | PTZ | GetNodes, GetConfigurations, GetStatus, GetPresets (PTZ 없는 모델은 건너뜀) |
 | 이벤트 | GetEventProperties, PullPoint 구독/수신/해지 |
@@ -282,6 +316,8 @@ GetHostname, GetNetworkInterfaces, GetNetworkProtocols, GetDNS, GetNTP, GetNetwo
 | --- | --- |
 | 장치가 검색되지 않음 | 네트워크 카드 선택, 방화벽 규칙(설치 시 추가), 카메라의 ONVIF 검색 모드. IP 로 직접 추가 가능 |
 | 상태가 `인증 실패` | 계정 확인 후 **계정 적용**. 로그 창의 응답(NotAuthorized) 확인 |
-| 영상이 안 나옴 | TCP/UDP 전환, 프로파일 변경, 로그 창의 RTSP 항목 확인 |
+| 영상이 안 나옴 | TCP/UDP 전환, 프로파일 변경, 로그 창의 RTSP 항목 확인. RTSP 탭의 **전체 순서 실행** 으로 어느 단계에서 실패하는지 확인 |
+| AI 상자가 안 나옴 | 영상 위 **AI** 버튼, 왼쪽 위 `메타데이터 트랙 없음` 표시(프로파일에 메타데이터 구성 필요), 카메라의 AI 분석 설정 |
+| RTSP UDP 테스트에서 패킷 없음 | PC 방화벽(설치 시 mOnvif 규칙 추가), 카메라와 PC 사이 NAT · 라우터 |
 | 스냅샷 실패 | 로그 창의 HTTP 항목(401 이면 계정) 확인 |
 | 단위 테스트 일부 실패 | 결과 행 더블클릭 → 로그의 응답 확인. `변경/복구` 실패 시 해당 값이 복구됐는지 탭에서 다시 조회 |
