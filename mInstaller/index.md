@@ -1,11 +1,11 @@
 ---
-title: mInstaller 사용자 매뉴얼
-description: MARKIN IP Installer(mInstaller) 사용자 매뉴얼
+title: mInstaller2 사용자 매뉴얼
+description: MARKIN IP Installer(mInstaller2) 사용자 매뉴얼
 ---
 
-# mInstaller 사용자 매뉴얼
+# mInstaller2 사용자 매뉴얼
 
-> **mInstaller (MARKIN IP Installer)** 는 같은 네트워크에 연결된 IP 카메라를 자동으로 검색하고, 네트워크 설정 · 펌웨어 업그레이드 · 유지보수 · 영상 확인을 한 화면에서 처리하는 Windows용 설치 도구입니다.
+> **mInstaller2 (MARKIN IP Installer)** 는 같은 네트워크에 연결된 IP 카메라를 자동으로 검색하고, 네트워크 설정 · 펌웨어 업그레이드 · 유지보수 · 영상 확인을 한 화면에서 처리하는 Windows용 설치 도구입니다.
 
 ## 목차
 {: .no_toc}
@@ -26,9 +26,10 @@ description: MARKIN IP Installer(mInstaller) 사용자 매뉴얼
 
 ### 1.1 설치 및 실행
 
-1. 배포된 `mInstaller-vX.X.exe` 설치 파일을 실행해 설치합니다.
-2. 바탕화면 또는 시작 메뉴에서 **mInstaller**를 실행합니다.
+1. 배포된 `mInstaller2-vX.XX.exe` 설치 파일을 실행해 설치합니다. (기본 설치 위치: `C:\Program Files (x86)\mInstaller2`)
+2. 바탕화면 또는 시작 메뉴에서 **mInstaller2**를 실행합니다.
 3. 프로그램은 한 번에 하나만 실행됩니다. 이미 실행 중이면 "프로그램이 이미 실행 중입니다." 메시지가 표시됩니다.
+4. 설정(검색 포트, 계정, 창 크기 등)은 `C:\mkin\mInstaller2.ini` 에 저장됩니다.
 
 ### 1.2 준비 사항
 
@@ -43,7 +44,7 @@ description: MARKIN IP Installer(mInstaller) 사용자 매뉴얼
 
 ## 2. 화면 구성
 
-![mInstaller 메인 화면](images/main.png)
+![mInstaller2 메인 화면](images/main.png)
 
 | 영역 | 설명 |
 | --- | --- |
@@ -153,7 +154,7 @@ description: MARKIN IP Installer(mInstaller) 사용자 매뉴얼
 
 ### 4.1 초기 비밀번호 (M 장치)
 
-관리자 비밀번호를 아직 정하지 않은 **초기 상태의 M 장치**는 비밀번호를 정하기 전까지 IP 변경, 유지보수, 웹 API를 모두 거부합니다. mInstaller는 이런 장치를 만나면 **초기 비밀번호** 창을 띄웁니다.
+관리자 비밀번호를 아직 정하지 않은 **초기 상태의 M 장치**는 비밀번호를 정하기 전까지 IP 변경, 유지보수, 웹 API를 모두 거부합니다. mInstaller2는 이런 장치를 만나면 **초기 비밀번호** 창을 띄웁니다.
 
 - **검색 중 발견**: 초기 상태 장치를 처음 찾으면 잠시 응답을 모은 뒤 한 번에 창을 띄웁니다.
 - **작업 전 확인**: 선택한 장치 중 초기 상태 장치가 있으면 `선택한 장비 중 N대가 초기 상태입니다` 안내 후 창을 띄우고, 작업은 진행하지 않습니다.
