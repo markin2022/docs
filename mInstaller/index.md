@@ -6,6 +6,8 @@ description: MARKIN IP Installer(mInstaller2) 사용자 매뉴얼
 # mInstaller2 사용자 매뉴얼
 
 > **mInstaller2 (MARKIN IP Installer)** 는 같은 네트워크에 연결된 IP 카메라를 자동으로 검색하고, 네트워크 설정 · 펌웨어 업그레이드 · 유지보수 · 영상 확인을 한 화면에서 처리하는 Windows용 설치 도구입니다.
+>
+> **다운로드:** [mInstaller2 설치 파일 (Google Drive)](https://drive.google.com/drive/folders/1NpoXKIEZiPb3hsfOYzKy8uitqrlO3LEf?usp=sharing)
 
 ## 목차
 {: .no_toc}
@@ -26,7 +28,7 @@ description: MARKIN IP Installer(mInstaller2) 사용자 매뉴얼
 
 ### 1.1 설치 및 실행
 
-1. 배포된 `mInstaller2-vX.XX.exe` 설치 파일을 실행해 설치합니다. (기본 설치 위치: `C:\Program Files (x86)\mInstaller2`)
+1. [다운로드 폴더(Google Drive)](https://drive.google.com/drive/folders/1NpoXKIEZiPb3hsfOYzKy8uitqrlO3LEf?usp=sharing)에서 최신 `mInstaller2-vX.XX.exe` 설치 파일을 내려받아 실행해 설치합니다. (기본 설치 위치: `C:\Program Files (x86)\mInstaller2`)
 2. 바탕화면 또는 시작 메뉴에서 **mInstaller2**를 실행합니다.
 3. 프로그램은 한 번에 하나만 실행됩니다. 이미 실행 중이면 "프로그램이 이미 실행 중입니다." 메시지가 표시됩니다.
 4. 설정(검색 포트, 계정, 창 크기 등)은 `C:\mkin\mInstaller2.ini` 에 저장됩니다.
