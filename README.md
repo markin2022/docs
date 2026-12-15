@@ -15,4 +15,5 @@ MARKIN 제품·도구 사용 설명서 (GitHub Pages)
 
 - [사용자 설명서](mk-series/index.md)
 - [생산 모드 가이드](mk-series/production/index.md)
+- [OEM 프로파일 가이드](mk-series/oem/index.md)
 - [테스트 가이드](mk-series/test/index.md)

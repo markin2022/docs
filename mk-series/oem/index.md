@@ -1,0 +1,596 @@
+---
+title: MK 시리즈 OEM 프로파일 가이드
+description: MK 시리즈 IP 카메라의 OEM 프로파일(제조사·모델명, 기능 끄기, 초기 비밀번호, 설정 기본값) 작성·적용 방법과 설정 기본값 항목별 범위
+---
+
+# MK 시리즈 OEM 프로파일 가이드
+
+{::options toc_levels="2..3" /}
+
+> 이 문서는 **MK 시리즈 IP 카메라**(MK-5535 / MK-3590 / MK-2525)를 고객사(OEM) 제품으로 바꾸는 **OEM 프로파일**을 설명합니다. 대상은 생산·영업·기술 지원 담당자입니다.
+>
+> OEM 프로파일로 바꿀 수 있는 것, 파일을 만드는 방법(장비 화면, 직접 작성), 장비에 올리는 방법, 적용 확인, 그리고 **설정 기본값으로 저장되는 각 값의 범위와 설명**을 다룹니다.
+
+## 목차
+{: .no_toc}
+
+* 목차
+{:toc}
+
+## 0. 개정 이력
+
+| 버전 | 날짜 | 내용 |
+| --- | --- | --- |
+| v1.00 | 2026.12.15 | 최초 작성 |
+
+## 1. OEM 프로파일이란
+
+OEM 프로파일은 같은 하드웨어를 고객사 제품으로 출하할 때 쓰는 **장비별 설정 파일**입니다. 펌웨어는 그대로 두고 파일 하나로 다음을 바꿉니다.
+
+- 제조사·모델명·로그인 화면 문구
+- 고객사 제품에서 쓰지 않는 기능 끄기(오디오, 녹화, MQTT, DDNS 등)
+- 줌/포커스 렌즈 모듈 고정
+- 공장 초기화 후의 초기 비밀번호
+- 공장 초기화 후의 **설정 기본값**(언어, 시간대, 네트워크, 스트림, 이미지 등)
+
+### 1.1 설정이 정해지는 순서
+
+| 단계 | 어디에 | 누가 바꾸나 | 내용 |
+| --- | --- | --- | --- |
+| 모델 프로파일 | 펌웨어 안 | 제조사(펌웨어) | 하드웨어가 가진 기능, 해상도, 렌즈 모듈, 모델 기본값 |
+| **OEM 프로파일** | 장비 데이터 영역 `oem.json` | 생산·영업(웹에서 파일을 올림) | 제조사·모델명, 기능 끄기, 렌즈 모듈, 초기 비밀번호, 설정 기본값 |
+| 사용자 설정 | 장비 설정 파일 | 사용자 | 공장 초기화하면 OEM 설정 기본값으로 돌아감 |
+
+### 1.2 동작 규칙
+
+- OEM 프로파일은 **모델에 있는 기능을 끄기만** 합니다. 모델에 없는 하드웨어를 켤 수는 없습니다.
+- 끈 기능은 웹 메뉴, HTTP API, ONVIF(서비스·이벤트·능력치)에서 모두 사라집니다. VMS에서도 보이지 않습니다.
+- 모델 id(예 `MK-5535`)는 바뀌지 않습니다. 펌웨어 업그레이드 파일은 OEM 모델명과 관계없이 원래 모델로 맞춥니다.
+- OEM 프로파일은 **공장 초기화해도 남고**, 펌웨어 업그레이드로도 지워지지 않습니다.
+- 적용·삭제는 **재부팅 뒤에** 반영됩니다(웹 화면이 알아서 재부팅합니다).
+- **초기 비밀번호와 설정 기본값은 공장 초기화한 설정에만 들어갑니다.** 이미 쓰던 장비에 파일만 올리면 지금 비밀번호와 설정은 그대로입니다.
+- 파일이 깨져 있으면 장비는 파일을 무시하고 모델 기본값으로 동작합니다.
+
+## 2. 바꿀 수 있는 항목
+
+### 2.1 정보 (`information`)
+
+| 항목 | JSON 키 | 범위 | 표시되는 곳 |
+| --- | --- | --- | --- |
+| 제조사 | `information.manufacturer` | 1~64자 | 웹 장치 정보, ONVIF `GetDeviceInformation`, VMS 검색 목록 |
+| 모델명 | `information.model` | 1~64자 | 위와 같음 + OSD 제목 기본값, 장치 검색, UPnP |
+| 로그인 화면 문구 | `information.loginTitle` | 1~64자, 생략하면 모델명 | 로그인 창·초기 비밀번호 설정 창 위 |
+
+### 2.2 하드웨어 기능 (`hardware`)
+
+| 항목 | JSON 키 | 값 | `false`로 하면 |
+| --- | --- | --- | --- |
+| 오디오 | `hardware.audio` | 불리언 | 마이크·스피커, 듣기/말하기, 오디오 메뉴가 사라짐 |
+| 디지털 입력 | `hardware.digitalInput` | 불리언 또는 개수 | DI가 사라짐. 숫자를 주면 그 개수까지만(모델 개수 이하) |
+| 릴레이 출력 | `hardware.relayOutput` | 불리언 또는 개수 | 릴레이·이벤트 동작이 사라짐. 숫자를 주면 그 개수까지만 |
+| 녹화 | `hardware.recording` | 불리언 | 녹화·재생·SD 카드 메뉴가 사라짐 |
+| 렌즈 모듈 | `hardware.lens` | 모듈 id 또는 `none` | 줌/포커스 모듈을 고정. 유지보수 화면의 모듈 선택이 사라짐. 생략하면 장비에서 고른 모듈 |
+
+MK-5535의 모듈 id는 `yt30028`, `yt30017`입니다.
+
+### 2.3 소프트웨어 기능 (`software`)
+
+| 항목 | JSON 키 | 값 | 설명 |
+| --- | --- | --- | --- |
+| 첫 로그인 비밀번호 변경 강제 | `software.forcePasswordChange` | 불리언, 기본 `true` | `false`면 초기 비밀번호로 바로 사용. 빈 비밀번호나 규칙에 맞지 않는 비밀번호는 항상 변경 강제 |
+| 초기 비밀번호 | `software.defaultPassword` | 문자열(비밀번호 규칙) | 공장 초기화 후 `admin` 비밀번호. 생략하면 펌웨어 기본 비밀번호(`1234`)이고 첫 로그인 때 변경 |
+| 줌·포커스 | `software.zoomFocus` | 불리언 | `false`면 전동 렌즈 줌·포커스·PTZ가 사라짐 |
+| MQTT | `software.mqtt` | 불리언 | `false`면 MQTT 메뉴·ONVIF 이벤트 브로커가 사라짐 |
+| ONVIF 인증 선택 | `software.onvifAuthOption` | 불리언 | `false`면 ONVIF 인증이 항상 필수, '인증 필수' 옵션이 숨겨짐 |
+| ONVIF WS-Security | `software.onvifWsSecurity` | 불리언 | `false`면 WS-Security를 끄고 HTTP Digest만 사용 |
+| RTSP 인증 선택 | `software.rtspAuthOption` | 불리언 | `false`면 RTSP 인증이 항상 필수, '인증 필수' 옵션이 숨겨짐 |
+| RTSP Basic 인증 | `software.rtspBasicAuth` | 불리언 | `false`면 Basic을 끄고 Digest만 사용 |
+| DDNS | `software.ddns` | 불리언 | `false`면 DDNS 메뉴가 사라짐 |
+
+- 생략한 항목은 모델 기본값입니다. 바꿀 것만 적어도 됩니다.
+- 불리언은 `true`/`false`, `1`/`0`, `on`/`off`, `yes`/`no` 모두 됩니다.
+- **모르는 키는 거부합니다**(오타 방지). 거부되면 키 이름과 대소문자를 확인합니다.
+- 비밀번호 규칙: 9~16자, 숫자·영문 대문자·영문 소문자·특수문자를 각각 1자 이상, 사용자 이름과 같으면 안 됨, 같은 문자 3번 이상 연속 금지(예 `aaa`, `111`), 키보드 연속 4자 이상 금지(웹 화면이 입력할 때 위반 규칙을 알려 줍니다).
+
+### 2.4 설정 기본값 (`defaults`)
+
+공장 초기화했을 때 장비가 시작하는 설정입니다. 설정 문서 다섯 개에서 다음 키를 바꿀 수 있습니다. 항목별 범위와 설명은 [8장](#8-설정-기본값-항목별-범위와-설명)에 있습니다.
+
+| 설정 문서 | 바꿀 수 있는 키 |
+| --- | --- |
+| `device` (시스템·네트워크·서비스) | `webLanguage`, `dateTime`, `ntp`, `networkInterface`, `gateway`, `dns`, `hostname`, `protocols`, `discoveryMode`, `upnp`, `ipSearch`, `zeroConfiguration`, `onvif`, `rtsp`, `loginSecurity` |
+| `media` (영상·오디오) | `videoEncoders`, `audio`, `osds` |
+| `imaging` (이미지) | 모든 키 |
+| `analytics` (모션 감지) | 모든 키 |
+| `recording` (녹화) | 모든 키 |
+
+- 사용자·비밀번호·인증서는 여기서 바꿀 수 없습니다(초기 비밀번호는 `software.defaultPassword`).
+- 값은 장비 기본값 위에 덮어씁니다(JSON merge-patch). 객체는 합쳐지고, **배열은 통째로 바뀝니다**(예: `videoEncoders`는 모든 스트림을 적어야 합니다).
+- 적용할 때 장비가 값을 실제 설정 형식으로 읽어 보고, 형식이 맞지 않으면 파일 전체를 거부합니다.
+- 키 이름과 값의 형식을 손으로 맞추기는 어렵습니다. **3.1처럼 장비에서 설정을 맞춘 뒤 '현재 설정값을 기본값으로'로 만드는 방법을 권합니다.**
+
+## 3. OEM 파일 만들기
+
+### 3.1 장비 화면에서 만들기 (권장)
+
+시험 장비 한 대에서 원하는 상태를 만들어 파일로 받은 뒤, 같은 모델의 다른 장비에 올립니다.
+
+1. **설정을 맞춥니다.** 시험 장비의 웹 설정 화면에서 출하할 설정(웹 언어, 시간대·NTP, 네트워크, 서비스, 스트림, OSD, 이미지, 모션 감지, 녹화 등)을 원하는 값으로 바꿉니다.
+2. **OEM 창을 엽니다.** 관리자로 로그인 → **설정 › 시스템 › 장치 정보** → **모델명을 더블클릭**합니다. OEM 프로파일 창이 새 창으로 열립니다(브라우저의 팝업 차단을 풀어 둡니다).
+3. **OEM 프로파일 탭**
+   - '기본 프로파일 불러오기'로 모델 그대로의 값에서 시작합니다(이미 적용된 OEM에서 고치려면 '적용 프로파일 불러오기').
+   - 제조사·모델명·로그인 화면 문구를 입력하고, 끌 기능의 체크를 풉니다. 렌즈 모듈을 고정하려면 고릅니다.
+4. **설정 기본값 탭**
+   - **계정**: 초기 비밀번호(admin)를 켜고 입력하면 공장 초기화 후 그 비밀번호가 됩니다. 끄면 펌웨어 기본 비밀번호(`1234`, 첫 로그인 때 변경)입니다. 규칙에 맞지 않으면 바로 경고합니다.
+   - **'현재 설정값을 기본값으로'**를 누릅니다. 1단계에서 맞춘 지금 설정을 설정 기본값으로 가져옵니다.
+   - 아래 **'장비 기본값과 다른 설정'** 목록에 장비 기본값과 다른 항목이 `문서.키`(예 `device.webLanguage`, `imaging.ext`)로 나옵니다. 값 하나짜리 항목은 `기본값 → 새 값`도 함께 보입니다.
+   - 기본값으로 넣지 않을 항목은 **체크를 풉니다.** 체크를 푼 항목은 장비 기본값을 씁니다.
+   - '기본 설정값 불러오기'는 장비 원래 기본값으로, '적용 설정값 불러오기'는 지금 적용된 OEM 기본값으로 되돌립니다.
+5. **PC로 저장**: 두 탭을 합친 OEM 파일을 받습니다. 파일 이름은 `oem_<적용 모델명>(<기본 모델명>)_<제조사>.json`입니다(예 `oem_AC-5000(MK-5535)_ACME.json`).
+   - 이 파일에는 바꾸지 않은 항목도 모두 들어갑니다. 장비에 적용할 때는 장비 기본값과 다른 값만 저장됩니다.
+   - 장비에 이미 저장된 초기 비밀번호는 파일에 들어가지 않습니다. 배포할 파일에는 초기 비밀번호를 화면에서 다시 입력한 뒤 저장합니다.
+6. 이 장비에도 적용하려면 **적용**을 누릅니다(4.2).
+
+> **장비마다 달라야 하는 값에 주의하십시오.** 고정 IP 주소(`device.networkInterface`), 게이트웨이, 호스트 이름처럼 장비마다 다른 값을 기본값에 넣으면, 이 파일을 받는 모든 장비가 같은 값으로 시작합니다. 같은 네트워크에 여러 대를 설치하면 IP가 충돌합니다. 이런 항목은 체크를 풀거나, 1단계에서 DHCP로 둔 상태로 만듭니다. 항목별 주의 사항은 8장의 '주의' 표시를 봅니다.
+
+
+> 초기 비밀번호가 든 OEM 파일에는 비밀번호가 평문으로 들어 있습니다. 배포·보관에 주의합니다. 장비에 올린 뒤에는 암호화해서 저장합니다.
+
+### 3.2 직접 작성하기 (정보·기능만)
+
+```json
+{
+  "information": { "manufacturer": "ACME", "model": "AC-5000" },
+  "hardware": { "audio": false, "lens": "yt30028" },
+  "software": { "defaultPassword": "Acme!cam2026", "mqtt": false, "ddns": false },
+  "defaults": { "device": { "webLanguage": "en", "dateTime": { "timeZone": "GMT0BST,M3.5.0/1,M10.5.0" } } }
+}
+```
+
+- UTF-8로 저장합니다(BOM 있어도 됨). 파일 이름은 자유지만 `.json`(또는 `.xml`)으로 끝나야 합니다. 크기는 64KB 이하입니다.
+- 주석은 쓸 수 없습니다.
+
+XML로도 쓸 수 있습니다. 루트는 `<Oem>`(`<OemTool>`도 허용)이고, 키 이름은 첫 글자를 대문자로 씁니다. 설정 기본값은 `<Defaults>` 안에 JSON으로 넣습니다.
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<Oem>
+  <Information><Manufacturer>ACME</Manufacturer><Model>AC-5000</Model></Information>
+  <Hardware><Audio>0</Audio><Lens>yt30028</Lens></Hardware>
+  <Software><DefaultPassword>Acme!cam2026</DefaultPassword><Mqtt>0</Mqtt><Ddns>0</Ddns></Software>
+  <Defaults><![CDATA[{ "device": { "webLanguage": "en" } }]]></Defaults>
+</Oem>
+```
+
+## 4. 장비에 올리기
+
+### 4.1 펌웨어 업그레이드 화면으로 (여러 대, 생산)
+
+1. 관리자로 로그인 → **설정 › 시스템 › 유지보수 › 펌웨어 업그레이드**.
+2. OEM 파일(`.json`/`.xml`)을 고르고 업그레이드를 누릅니다.
+3. 장비가 파일을 검사하고(형식, 키, 값, 설정 기본값을 실제 설정 형식으로 읽어 봄) 통과하면 저장 후 재부팅합니다. 잘못된 파일은 이유를 보여 주고 아무것도 바꾸지 않습니다.
+
+자동화할 때는 HTTP API로 같은 주소에 올립니다: `POST /api/v1/system/firmware`(본문 첫 글자가 `{` 또는 `<`이면 OEM 파일로 처리). [mInstaller](../../mInstaller/)의 펌웨어 일괄 업그레이드에서도 OEM 파일을 올릴 수 있습니다.
+
+### 4.2 OEM 창으로 (한 대, 조정)
+
+모델명 더블클릭 → OEM 창에서 값을 고친 뒤 버튼을 누릅니다.
+
+| 버튼 | 동작 |
+| --- | --- |
+| 적용 | 두 탭의 값을 저장하고 재부팅. 설정 기본값은 장비 기본값과 다른 값만 저장 |
+| 적용 후 공장 초기화 (체크) | 적용과 함께 설정을 지우고 새 기본값으로 바로 시작(네트워크·사용자 포함) |
+| 삭제 | OEM 프로파일 전체를 지우고 모델 기본으로 재부팅(사용자 설정은 남음) |
+| 공장 초기화 | 설정 초기화. OEM 프로파일은 남고 OEM 초기 비밀번호·설정 기본값으로 시작 |
+| PC로 저장 | 화면 값을 파일로 저장 |
+
+### 4.3 출하 순서 (권장)
+
+1. 펌웨어를 최신으로 올립니다.
+2. OEM 파일을 올립니다(4.1). 장비가 재부팅합니다.
+3. **공장 초기화**합니다. OEM 초기 비밀번호와 설정 기본값은 공장 초기화한 설정에만 들어갑니다.
+4. 5장으로 확인합니다.
+
+생산 라인 전체 순서는 [생산 모드 가이드](../production/)를 봅니다.
+
+## 5. 적용 확인
+
+| 확인 | 방법 | 기대 결과 |
+| --- | --- | --- |
+| 적용 여부 | OEM 창 또는 `GET /api/v1/system/oem` | '적용된 OEM 프로파일이 있습니다' |
+| 제조사·모델명 | 웹 장치 정보, 장치 검색, VMS 검색·장치 정보 | OEM 값 |
+| 끈 기능 | 웹 메뉴(오디오·녹화·MQTT·DDNS·PTZ 등), VMS의 오디오·PTZ·릴레이 | 보이지 않음 |
+| 렌즈 모듈 | 설정 › 시스템 › 유지보수 | 모듈 선택이 없음. 줌 범위가 그 모듈에 맞음 |
+| 인증 옵션 | 설정 › 네트워크 › 서비스 › ONVIF / RTSP | 끈 옵션이 숨겨짐. 비밀번호 없는 RTSP·ONVIF 접속이 거부됨 |
+| 초기 비밀번호 | 공장 초기화 후 첫 접속 | 초기 상태 화면에 OEM 초기 비밀번호 입력 칸. `forcePasswordChange: false`면 그 비밀번호로 바로 로그인 |
+| 설정 기본값 | 공장 초기화 후 각 설정 화면 | OEM 기본값(언어, IP, 스트림, 이미지 등) |
+| 유지 | 펌웨어 업그레이드, 공장 초기화 후 | OEM 프로파일이 남아 있음 |
+
+## 6. 렌즈 모듈을 바꿀 때
+
+OEM 파일로 줌/포커스 모듈이 바뀌면(적용 또는 삭제), 다음 시작 때 줌/포커스 설정(프리셋, 홈, 포커스 설정)이 초기화되고 재부팅 후 렌즈를 초기화합니다. 출하 전에 프리셋을 미리 넣어 두었다면 OEM 파일을 올린 뒤 다시 넣습니다.
+
+## 7. 문제 해결
+
+| 증상 | 원인 · 조치 |
+| --- | --- |
+| `OemInvalid: unknown key "…"` / `unknown section "…"` | 키·구역 이름 오타. 2장의 이름과 대소문자 확인 |
+| `OemInvalid: defaults.<문서>: "…" cannot be set` | 설정 기본값에서 바꿀 수 없는 키(2.4) |
+| `OemInvalid: defaults.<문서>: …` (형식 오류) | 값의 형식이 맞지 않음(문자열 자리에 숫자 등). 8장의 형식 확인. 장비 화면에서 만든 파일을 쓰면 생기지 않음 |
+| `OemInvalid: file too large` | 64KB 이하로 |
+| 모델명 등이 바뀌지 않음 | 재부팅 전이거나 파일이 깨져 무시됨. 다시 올림 |
+| 초기 비밀번호가 적용되지 않음 | 공장 초기화를 하지 않음(4.3). 또는 비밀번호 규칙 위반으로 거부됨 |
+| 설정 기본값이 반영되지 않음 | 공장 초기화를 하지 않음. 또는 바꿀 수 없는 키(2.4) |
+| 여러 장비가 같은 IP로 시작함 | 고정 IP가 설정 기본값에 들어감. `device.networkInterface`를 빼고 다시 만듦(3.1 주의) |
+| 기능을 켰는데 메뉴가 없음 | 모델에 없는 하드웨어. OEM은 끄기만 함 |
+| OEM 창이 열리지 않음 | 관리자가 아니거나 브라우저 팝업 차단 |
+| OEM을 지우고 싶음 | OEM 창 › 삭제. 모델 기본으로 재부팅(사용자 설정은 남음) |
+
+## 8. 설정 기본값 항목별 범위와 설명
+
+`defaults`에 넣을 수 있는 값을 문서별로 정리했습니다. 기본값 열은 OEM 프로파일을 적용하지 않은 **MK-5535**의 공장 기본값입니다(모델마다 다른 값은 표 아래에 따로 적었습니다).
+
+- **범위**는 웹·ONVIF에서 바꿀 때 장비가 검사하는 값입니다. OEM 파일을 올릴 때는 형식만 검사하므로 범위를 지켜 작성합니다.
+- 키 경로의 `[]`는 배열, `[i]`는 배열의 i번째 항목입니다. **배열은 통째로 바뀌므로** 일부 항목만 적으면 나머지가 사라집니다.
+- '저장만 됨'으로 적은 항목은 ONVIF 호환을 위해 값만 보관하고 동작에는 영향이 없습니다.
+- '내부값'으로 적은 항목은 바꾸지 않습니다.
+
+### 8.1 device 문서 (시스템·네트워크·서비스)
+
+#### 8.1.1 device.webLanguage / dateTime / ntp / hostname
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
+|---|---|---|---|---|
+| webLanguage | 문자열 | `ko`, `en`, `ja`, `fr`, `es`, `de`, `zh-CN`, `zh-TW` | `"ko"` | 웹 UI 기본 언어 |
+| dateTime.dateTimeType | 문자열 | `NTP` / `Manual` | `"NTP"` | 시각 동기 방식. Manual이면 NTP를 쓰지 않음(공장 초기화 후 시계는 맞춰지지 않음) |
+| dateTime.daylightSavings | bool | true/false | false | false면 timeZone의 서머타임 규칙 부분을 떼고 표준시만 사용 |
+| dateTime.timeZone | 문자열 | POSIX TZ (63자 이하, 정규식 검사). 웹 목록 예: `KST-9`, `UTC0`, `CET-1CEST,M3.5.0,M10.5.0/3`, `EST5EDT,M3.2.0,M11.1.0` | `"KST-9"` | 시간대 |
+| ntp.fromDHCP | bool | true/false | false | 저장만 됨. DHCP 옵션 42를 쓰지 않으므로 동작에 영향 없음 |
+| ntp.ntpManual[] | 문자열 배열 | 호스트명 또는 IPv4/IPv6. 검사 없음. 웹은 1개만 편집 | `["pool.ntp.org"]` | NTP 서버 목록(비면 pool.ntp.org) |
+| hostname.fromDHCP | bool | true/false | false | true면 호스트명을 설정하지 않음(커널 기본 유지). 웹 설정은 항상 false로 저장 |
+| hostname.name | 문자열 | 웹/ONVIF: 1~63자, 영문·숫자·`-`. OEM/시작 시에는 검사 없음 | `"MK-5535"` (모델 id) | 장비 호스트 이름(DHCP·mDNS에 쓰임). 기본값은 **MAC 등으로 만들지 않고 모델 id 고정**(OEM이 모델명을 바꿔도 `MK-5535`) |
+
+#### 8.1.2 device.networkInterface / gateway / dns  (장치별 값 — 주의)
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
+|---|---|---|---|---|
+| networkInterface.token | 문자열 | `eth0` (리눅스 인터페이스 이름) | `"eth0"` | **내부값, 바꾸지 말 것.** 다른 값이면 네트워크 적용 실패 |
+| networkInterface.enabled | bool | true/false | true | 저장만 됨(코드에서 참조 없음) |
+| networkInterface.mtu | 정수 | 576~9000 (코드), 웹 576~1500 | 1500 | MTU. 범위 밖이면 시작 시 네트워크 설정 전체가 적용되지 않음 |
+| networkInterface.ipv4.enabled | bool | true/false (ipv4·ipv6 둘 다 false 불가) | true | IPv4 사용 |
+| networkInterface.ipv4.dhcp | bool | true/false | true | true: DHCP, false: manual 고정 주소 |
+| networkInterface.ipv4.manual[] | 배열 {address, prefixLength} | address IPv4, prefixLength 1~32. 웹은 1개만 | `[]` | 고정 IPv4 주소. **장치마다 달라야 함 — OEM 기본값에 넣으면 모든 장치가 같은 IP로 뜸** |
+| networkInterface.ipv6.enabled | bool | true/false | true | IPv6 사용 |
+| networkInterface.ipv6.acceptRouterAdvert | bool | true/false | true | 라우터 광고(RA) 수신 |
+| networkInterface.ipv6.dhcp | 문자열 | `Auto` / `Stateful` / `Stateless` / `Off` | `"Auto"` | DHCPv6: Off=사용 안 함, Stateless=DNS 등 정보만, Auto·Stateful=주소 받음 |
+| networkInterface.ipv6.manual[] | 배열 {address, prefixLength} | IPv6, prefixLength 1~128 | `[]` | 고정 IPv6 주소. **장치별 값** |
+| gateway.ipv4Address[] | 문자열 배열 | IPv4 (첫 번째만 사용) | `[]` | 기본 게이트웨이(고정 IP일 때). **현장별 값** |
+| gateway.ipv6Address[] | 문자열 배열 | IPv6 | `[]` | IPv6 기본 게이트웨이 |
+| dns.fromDHCP | bool | true/false | true | DHCP가 준 DNS 사용 |
+| dns.searchDomain[] | 문자열 배열 | 도메인 이름 형식 | `[]` | DNS 검색 도메인 |
+| dns.dnsManual[] | 배열 {type, address} | type `IPv4`/`IPv6`, address 해당 형식 | `[]` | 수동 DNS 서버. **현장별 값** |
+
+#### 8.1.3 device.protocols / discoveryMode / upnp / ipSearch / zeroConfiguration
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
+|---|---|---|---|---|
+| protocols[] | 배열 {name, enabled, port[]} | name은 `HTTP`, `HTTPS`, `RTSP`만. **배열 통째 교체이므로 3개 모두 넣을 것** | HTTP 80 / HTTPS 443 / RTSP 554, 모두 enabled | 서비스 포트 |
+| protocols[].port[] | 정수 배열 | 1~65535 (첫 번째만 사용). 웹 1~65535 | 80 / 443 / 554 | 웹·ONVIF·RTSP 포트. 시작 시 읽음 |
+| protocols[].enabled | bool | true/false | true | **서버를 끄지 않음.** 검색 응답(SSDP/mDNS/장치검색)·ONVIF 보고에서만 빠짐 |
+| discoveryMode | 문자열 | `Discoverable` / `NonDiscoverable` | `"Discoverable"` | ONVIF WS-Discovery 응답 여부 |
+| upnp | bool | true/false | true | UPnP(SSDP) 응답 |
+| ipSearch | bool | true/false | true | 전용 장치 검색 도구 응답(암호화, UDP 10090) |
+| zeroConfiguration | bool | true/false | true | 링크 로컬 주소(169.254.x.x) + mDNS |
+
+#### 8.1.4 device.onvif
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
+|---|---|---|---|---|
+| onvif.enabled | bool | true/false | true | 끄면 SOAP 응답·WS-Discovery 없음 |
+| onvif.requireAuth | bool | true/false. OEM software.onvifAuthOption이 꺼져 있으면 항상 true로 강제 | true | ONVIF 인증 요구(끄면 인증 없이 모든 동작 — 보안상 비권장) |
+| onvif.wsSecurity | bool | true/false. onvifWsSecurity 꺼짐이면 false 강제 | true | WS-Security UsernameToken 허용 |
+| onvif.httpDigest | bool | true/false. requireAuth=true면 wsSecurity·httpDigest 중 하나는 true | true | HTTP Digest 허용 |
+| onvif.timeToleranceSec | 정수 | 0~86400 (0=검사 안 함) | 0 | UsernameToken Created와 장치 시각 허용 차이(초) |
+| onvif.maxClients | 정수 | 2~64 | 16 | 동시 HTTP 클라이언트(재시작 후 적용) |
+| onvif.maxSubscriptions | 정수 | 1~100 | 10 | 이벤트 구독 최대 수 |
+| onvif.subscriptionMaxSec | 정수 | 60~86400 | 600 | 구독 최대 유지 시간(초, 갱신 전) |
+
+#### 8.1.5 device.rtsp
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
+|---|---|---|---|---|
+| rtsp.requireAuth | bool | true/false. OEM rtspAuthOption 꺼짐이면 true 강제 | true | RTSP Digest 인증 요구 |
+| rtsp.rtpPortBase | 정수 | 짝수, 1024~64735 | 22000 | UDP RTP/RTCP 시작 포트(세션당 8개) |
+| rtsp.udp | bool | true/false | true | RTP over UDP(유니캐스트) |
+| rtsp.tcp | bool | true/false | true | RTSP 연결 안 인터리브 |
+| rtsp.http | bool | true/false | true | RTSP over HTTP 터널 |
+| rtsp.websocket | bool | true/false | true | RTSP over WebSocket(**웹 라이브 영상에 필요**) |
+| rtsp.multicast | bool | true/false. udp·tcp·http·websocket·multicast 중 하나 이상 true | false | RTP 멀티캐스트 허용 |
+| rtsp.maxSessions | 정수 | 1~30 | 20 | 동시 RTSP 세션(웹 라이브 포함) |
+| rtsp.sessionTimeoutSec | 정수 | 10~3600 | 60 | 클라이언트 무응답 시 세션 종료(초) |
+| rtsp.rtsps | bool | true/false | false | RTSP over TLS(rtsps://, 웹 인증서) |
+| rtsp.rtspsPort | 정수 | 1~65535, 사용 중인 HTTP/HTTPS/RTSP 포트와 달라야 함 | 322 | RTSPS 포트(RTSP 서버 시작 시 읽음) |
+| rtsp.basicAuth | bool | true/false. OEM rtspBasicAuth 꺼짐이면 false 강제 | false | HTTP Basic 자격 증명도 허용(평문 — RTSPS와 함께) |
+| rtsp.paths | 객체 {프로파일 토큰: 경로} | 키는 기본 스트림 `Profile_1`~`Profile_3`만. 경로 `/`로 시작, 영문·숫자·`-._~/`, 2~64자, 중복 불가, 다른 토큰의 `/<token>`과 겹치면 안 됨 | `{}` | 스트림별 RTSP 주소(예 `"Profile_1": "/live/main"`). 없으면 `/<토큰>` |
+
+#### 8.1.6 device.loginSecurity
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
+|---|---|---|---|---|
+| loginSecurity.autoLogout | bool | true/false | true | 입력 없으면 웹 자동 로그아웃 |
+| loginSecurity.autoLogoutMin | 정수 | 5~1440 (분) | 10 | 자동 로그아웃 시간 |
+| loginSecurity.autoLogoutExceptLive | bool | true/false | false | 라이브 화면에서는 자동 로그아웃 안 함 |
+| loginSecurity.lockout | bool | true/false | true | 연속 로그인 실패 시 계정 잠금 |
+| loginSecurity.maxFailures | 정수 | 5~20 | 5 | 잠금까지 연속 실패 횟수 |
+| loginSecurity.lockMin | 정수 | 5~1440 (분) | 5 | 잠금 시간 |
+
+
+### 8.2 media 문서
+
+media에서 쓸 수 있는 키는 `videoEncoders`, `audio`, `osds` 세 개입니다. 프로파일·영상 소스·오디오 인코더(코덱 PCMU/PCMA)·스피커 음량·프라이버시 마스크는 OEM 기본값으로 바꿀 수 없습니다.
+
+#### 8.2.1 media.videoEncoders[]  (배열 통째 교체 — 스트림 3개 모두, 모든 필드를 넣을 것)
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) [0] / [1] / [2] | 설명 |
+|---|---|---|---|---|
+| videoEncoders[i].token | 문자열 | `VideoEncoderConfig_0`~`_2` 고정 | 같은 값 | **내부값.** 프로파일이 토큰으로 참조. 빠지거나 바뀌면 스트림이 프로파일과 끊어짐 |
+| videoEncoders[i].name | 문자열 | 자유 | `VideoEncoderConfig_0`~`_2` | ONVIF 구성 이름 |
+| videoEncoders[i].useCount | 정수 | — | 0 | **내부값.** 시작 시 다시 계산됨 |
+| videoEncoders[i].encoding | 문자열 | `H264`, `H265`, `JPEG` (모든 스트림). JPEG은 동시에 1개 스트림만 | H264 / H264 / JPEG | 코덱 |
+| videoEncoders[i].resolution.width/height | 정수 | 모델 해상도 목록(아래) 중 하나 | 2592×1944 / 640×480 / 640×480 | 해상도 |
+| videoEncoders[i].rateControl.frameRateLimit | 실수 | 0 초과 ~ maxFps (MK-5535 30, MK-3590·MK-2525 60). 웹 선택지는 fpsList | 30 / 30 / 15 | 최대 프레임률 |
+| videoEncoders[i].rateControl.bitrateLimit | 정수(kbps) | 64~16384 (모든 모델) | 6144 / 1024 / 1024 | 비트레이트 상한. CBR이면 목표값, VBR(CVBR)이면 상한(목표 3/4). JPEG은 펌웨어가 QP를 움직여 이 값 아래로 유지 |
+| videoEncoders[i].rateControl.constantBitRate | bool | true/false | false | true: CBR, false: VBR |
+| videoEncoders[i].govLength | 정수 | 1~120 (H.264/H.265만 검사, JPEG은 무시) | 30 / 30 / 15 | I 프레임 간격(GOP) |
+| videoEncoders[i].profile | 문자열 | H264: `Baseline`/`Main`/`High`, H265: `Main`. **검사 없음**(H264에 다른 값이면 High로 동작) | High / High / Main | 코덱 프로파일. JPEG·H265에서는 무시 |
+| videoEncoders[i].quality | 실수 | 0~10 | 5 / 5 / 7 | 화질. **JPEG에서만 동작**(높을수록 낮은 QP). H.264/H.265는 무시 |
+| videoEncoders[i].guaranteedFrameRate | bool | — | false | 저장만 됨(지원 안 함) |
+| videoEncoders[i].multicast.address.type | 문자열 | `IPv4`/`IPv6` | `"IPv4"` | 멀티캐스트 주소 종류 |
+| videoEncoders[i].multicast.address.address | 문자열 | 빈 값(사용 안 함) 또는 IPv4 224.0.0.0~239.255.255.255 / IPv6 ff00::/8 | `""` | RTP 멀티캐스트 그룹. **같은 값을 여러 장치에 넣으면 같은 그룹으로 송출되어 영상이 섞임** |
+| videoEncoders[i].multicast.port | 정수 | 0(사용 안 함) 또는 짝수 1024~65534 | 0 | 멀티캐스트 포트 |
+| videoEncoders[i].multicast.ttl | 정수 | 1~255 | 1 | 멀티캐스트 TTL |
+| videoEncoders[i].multicast.autoStart | bool | true/false | false | 부팅 시 멀티캐스트 자동 송출 |
+
+공통 제약: H.264/H.265 스트림의 화소율 합(가로×세로×fps)은 220,000,000/s 이하, JPEG 포함 시 둘의 비율 합이 100% 이하(JPEG 한도 ≈ 189.6 M화소/s). 이 제한은 웹·ONVIF에서 바꿀 때만 검사하고 OEM 파일을 올릴 때는 검사하지 않으므로, 넘지 않게 주의합니다.
+
+**모델별 값**
+
+| 모델 | 센서 | 해상도 목록(모든 스트림) | fps 목록 / maxFps | 기본값 [0] / [1] / [2] |
+|---|---|---|---|---|
+| MK-5535 | IMX335 2592×1944 | 2592×1944, 2560×1440, 2304×1296, 2048×1536, 1920×1200, 1920×1080, 1600×1200, 1280×960, 1280×720, 1024×768, 800×600, 704×576, 640×480, 640×360, 352×288, 320×240 | 30,25,20,15,10,5,1 / 30 | H264 2592×1944 30fps 6144k GOP30 / H264 640×480 30fps 1024k GOP30 / JPEG 640×480 15fps 1024k q7 |
+| MK-3590 | IMX900 2048×1536 | 2048×1536, 1920×1200, 1920×1080, 1600×1200, 1280×960, 1280×720, 1024×768, 800×600, 704×576, 640×480, 640×360, 352×288, 320×240 | 60,30,25,20,15,10,5,1 / 60 (WDR 켜면 30까지) | H264 2048×1536 30fps 6144k / H264 640×480 30fps 1024k / JPEG 640×480 15fps 1024k |
+| MK-2525 | SC235 1920×1080 | 1920×1080, 1280×960, 1280×720, 1024×768, 800×600, 704×576, 640×480, 640×360, 352×288, 320×240 | 60,30,25,20,15,10,5,1 / 60 (WDR 켜면 30까지) | H264 1920×1080 30fps 6144k / H264 640×480 30fps 1024k / JPEG 640×480 15fps 1024k |
+
+#### 8.2.2 media.audio
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
+|---|---|---|---|---|
+| audio.inputEnabled | bool | true/false | true | 마이크 입력 → 오디오 스트림(RTSP·녹화) |
+| audio.inputGain | 정수 | 0~100 | 50 | 마이크 게인 |
+| audio.outputEnabled | bool | true/false | true | 스피커(ONVIF/RTSP 백채널, 웹 대화) |
+
+`hardware.audio`를 끈 OEM 프로파일에서는 이 값이 의미가 없습니다.
+
+#### 8.2.3 media.osds[]  (기본값: 빈 배열 — OSD 없음)
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값 | 설명 |
+|---|---|---|---|---|
+| osds[] | 배열 | EN675 최대 8개(초과 시 OSD가 하나도 그려지지 않음) | `[]` | 영상 위 글자 |
+| osds[].token | 문자열 | `OSD_1`, `OSD_2` … 서로 달라야 함 | — | **내부 식별자**(웹·ONVIF에서 수정/삭제에 사용) |
+| osds[].videoSourceConfigurationToken | 문자열 | `VideoSourceConfig_0` | — | 대상 영상 소스(고정) |
+| osds[].type | 문자열 | `Text`만 (Image/Extended 불가) | `Text` | OSD 종류 |
+| osds[].position.type | 문자열 | `UpperLeft` / `UpperRight` / `LowerLeft` / `LowerRight` / `Custom` | `UpperLeft` | 위치. 같은 모서리 항목은 줄을 바꿔 쌓임 |
+| osds[].position.pos.x / y | 실수 | -1~1 (Custom일 때만). x: -1 왼쪽~1 오른쪽, y: 1 위~-1 아래 (글자 왼쪽 위 기준) | 0 / 0 | 사용자 지정 위치 |
+| osds[].textString.type | 문자열 | `Plain` / `Date` / `Time` / `DateAndTime` / `LensStatus`(전동 렌즈 모델만) | `Plain` | 표시 내용. LensStatus는 렌즈가 움직일 때만 "ZOOM IN" 등 표시 |
+| osds[].textString.dateFormat | 문자열 | `yyyy-MM-dd`, `yyyy/MM/dd`, `MM/dd/yyyy`, `dd/MM/yyyy` | `yyyy-MM-dd` | 날짜 형식(Date/DateAndTime) |
+| osds[].textString.timeFormat | 문자열 | `HH:mm:ss`, `hh:mm:ss tt` | `HH:mm:ss` | 시각 형식(Time/DateAndTime) |
+| osds[].textString.fontSize | 정수 | 32~100 | 50 | 글자 크기(영상 짧은 변 1080줄 기준 픽셀 높이) |
+| osds[].textString.fontColor | 객체 {x,y,z,colorspace} | YCbCr 0~255 (colorspace에 RGB가 들어가면 RGB로 해석) | {235,128,128} 흰색 | 글자 색. 웹 색: 흰 235/128/128, 검 16/128/128, 회 128/128/128, 노랑 210/16/146, 빨강 81/90/240, 초록 145/54/34, 파랑 41/240/110 |
+| osds[].textString.fontColorSet | bool | — | true | 내부(ONVIF 클라이언트가 색을 안 준 경우 false) |
+| osds[].textString.background | bool | true/false | false | 글자 배경 표시 |
+| osds[].textString.backgroundColor | 객체 | YCbCr | {16,128,128} 검정 | 배경 색 |
+| osds[].textString.plainText | 문자열 | 64바이트 이하 | `""` | Plain일 때 글자. **장소 이름 등 장치별 글자는 기본값에 부적합** |
+
+
+### 8.3 imaging 문서 (모든 키)
+
+MK-5535, MK-3590, MK-2525의 이미지 기본값은 같습니다. 세 모델 모두 IR 컷, 외부 주야 입력, DC 조리개, 전동 줌/포커스, WDR, 컬러 저조도 기능이 있습니다. 대부분의 값은 영상 처리(ISP) 파라미터로 바로 쓰입니다. 괄호 안의 영문 약어는 ISP 파라미터 이름입니다.
+
+#### 8.3.1 imaging 기본 항목
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
+|---|---|---|---|---|
+| brightness | 실수(정수로 사용) | 0~255 | 100 | 밝기(EBTD) |
+| contrast | 실수 | 0~255 | 64 | 대비(CNTL, WDR 켜짐 시 WCNT) |
+| colorSaturation | 실수 | 0~255 | 180 | 채도(WBSR/WBSG/WBSB에 같은 값) |
+| sharpness | 실수 | 0~255 | 128 | 선명도(SPLV) |
+| irCutFilter | 문자열 | `ON`(주간·컬러), `OFF`(야간·흑백), `AUTO` | `"AUTO"` | 주야 전환. IR 컷 없는 모델은 ON만 |
+| irCutFilterAutoAdjustment.responseTime | 문자열 | `PT<n>S`, n 0~30 (초 단위 형식만 정확히 해석) | `"PT5S"` | 주야 전환 지연(TNDL) |
+| irCutFilterAutoAdjustment.boundaryType | 문자열 | `Common`/`ToOn`/`ToOff` | `"Common"` | 저장만 됨(ONVIF 표시용, 동작 영향 없음) |
+| irCutFilterAutoAdjustment.boundaryOffset | 실수 | -1~1 | 0 | 저장만 됨(동작 영향 없음). 실제 전환 기준은 ext.dnThreshold/dnMargin |
+| backlightCompensation.mode | 문자열 | `OFF`/`ON` | `"OFF"` | 역광 보정: ON이면 AE 측광 창을 화면 중앙 20%로 |
+| backlightCompensation.level | 실수 | — | 0 | 사용 안 함 |
+| wideDynamicRange.mode | 문자열 | `OFF`/`ON` (센서가 WDR 지원 시. 모든 모델 지원) | `"OFF"` | WDR(WDON). 켜면 컬러 저조도 보정 정지, MK-3590/2525는 30fps까지 |
+| wideDynamicRange.level | 실수 | 0~100 → 0~33: LOW, 34~67: MIDDLE, 68~100: HIGH | 50 | WDR 강도(WWTL) |
+| whiteBalance.mode | 문자열 | `AUTO`/`MANUAL` | `"AUTO"` | 화이트 밸런스(WBMD) |
+| whiteBalance.crGain | 실수 | 0~255 (검사 없음, 잘라서 사용) | 0 | MANUAL일 때 R 게인(WBMR) |
+| whiteBalance.cbGain | 실수 | 0~255 (검사 없음) | 0 | MANUAL일 때 B 게인(WBMB) |
+| defogging.mode | 문자열 | `OFF`/`ON`/`AUTO` (검사 없음: OFF가 아닌 값은 켜짐, AUTO가 아니면 수동) | `"OFF"` | 안개 보정(DFON/DFMD) |
+| defogging.level | 실수 | 0~1 (0→약, 0.5→중, 1→강). 웹 0/0.5/1 | 0 | 안개 보정 강도 |
+| noiseReduction.level | 실수 | 0~1 | 0.04 | ONVIF 노이즈 감소 단계. ext.nr3d가 정해져 있으면 ext.nr3d/255로 따라감; ext.nr3d/nr2d가 -1일 때만 이 값에서 만듦(3D=level×255, 2D=25×level²) |
+
+#### 8.3.2 imaging.exposure
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
+|---|---|---|---|---|
+| exposure.mode | 문자열 | `AUTO`/`MANUAL` | `"AUTO"` | 노출 방식 |
+| exposure.priority | 문자열 | `LowNoise`/`FrameRate` | `"LowNoise"` | 저장만 됨(ONVIF 표시, 동작 영향 없음) |
+| exposure.minExposureTime | 실수(µs) | min ≤ max만 검사. 가장 가까운 단계로 맞춤: 33333(1/30), 16667, 8333, 4000, 2000, 1000, 500, 250, 125, 66.7, 33.3(1/30000) | 33.3 | AUTO의 가장 빠른 셔터(ESHN) |
+| exposure.maxExposureTime | 실수(µs) | 위와 같은 단계 | 33333 | AUTO의 가장 느린 셔터(ESHM) |
+| exposure.minGain | 실수 | 0~255 | 0 | 검사만 됨, EN675에서는 사용 안 함 |
+| exposure.maxGain | 실수 | 0~255 (AGC 코드) | 100 | AUTO의 최대 게인(EAGC) |
+| exposure.exposureTime | 실수(µs) | 위 셔터 단계. 약 47 ms 이상은 2~64 프레임 장노출(최대 약 2.1 s). 웹은 1/30~1/30000만 제공 | 33333 | MANUAL 셔터(ESHP) |
+| exposure.gain | 실수 | 0~255 | 0 | MANUAL 게인(EAGC) |
+| exposure.minIris / maxIris / iris | 실수(dB) | 검사 없음 | -20 / 0 / 0 (DC 조리개 모델) | EN675에서는 동작 영향 없음(DC 조리개는 ext.dcIris로 제어) |
+
+#### 8.3.3 imaging.focus
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
+|---|---|---|---|---|
+| focus.autoFocusMode | 문자열 | `AUTO`/`MANUAL` | `"MANUAL"` | ONVIF 포커스 방식. 렌즈 모델에서는 ext.focusMode와 연동(AUTO=2, MANUAL=0/1)하며, 시작 시 ext.focusMode가 우선 |
+| focus.defaultSpeed | 실수 | 0~1 | 1.0 | AF 속도(= ext.afSpeed/255). ext.afSpeed가 정해지면 그 값을 따름 |
+| focus.nearLimit / farLimit | 실수 | — | 0 / 0 | 저장만 됨(ONVIF 값, 동작 영향 없음) |
+| focus.afMode | 문자열 | — | `"OnceAfterMove"` | 저장만 됨(동작 영향 없음) |
+
+#### 8.3.4 imaging.ext (제조사 확장 — 비디오 코어 파라미터)
+
+정수 항목의 **-1은 "설정 안 함"**입니다. 시작할 때 영상 처리부가 쓰고 있는 값(대개 펌웨어 기본값)을 그대로 둡니다. 표의 '코드 기본'은 그때의 값입니다. 범위 밖 값은 웹·ONVIF에서 거부되고, 시작할 때는 범위 안으로 잘립니다.
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 코드 기본(-1일 때) | 설명 (ISP 파라미터) |
+|---|---|---|---|---|---|
+| ext.agcTarget | 정수 | 0~100 (%), -1 | -1 | 60 | 야간(AGC) 밝기 목표, 주간 목표 대비 % (EBTN) |
+| ext.antiSat | 정수 | 0/1, -1 | 0 | 1 | 점광원 포화 억제(ESON) |
+| ext.antiSatLevel | 정수 | 0~20, -1 | 10 | 10 | 포화 억제 강도(ESWT) |
+| ext.antiFlicker | bool | true/false | false | — | AUTO 노출에서 플리커 방지 셔터(ESHT 2) |
+| ext.slowShutter | 정수 | 0=끔, 1=x2, 2=x4, 3=x8, -1 | 0 | 0 | 저속 셔터(DSS, EDSS) |
+| ext.deblur | 정수 | 0=보통, 1=디블러, -1 | -1 | 0 | 1이면 AUTO 노출에서 1/250보다 느려지기 전에 게인부터 올림 |
+| ext.dcIris | 정수 | 0=ELC(조리개 개방), 1=ALC(조리개 제어), -1 | 0 | 0 | DC 조리개 렌즈 제어(EION, AUTO 노출에서만) |
+| ext.wdrMode | 정수 | 0=FRAME WDR, 1=LINE HDR, -1 | 0 | 0 | WDR 방식(WMOD). **앱 시작 시에만 적용**. 현재 센서들은 0으로 고정되어 웹에서 숨김 — 바꾸지 말 것 |
+| ext.wdrLine | 정수 | 0=2페이지, 1=3페이지, -1 | -1 | 0 | LINE HDR 페이지 수(WLMD), 시작 시에만 |
+| ext.wdrDarkTarget | 정수 | 0~511, -1 | -1 | 256 | WDR 어두운 영역 AE 목표(WBTL) |
+| ext.wdrBrightTarget | 정수 | 0~511, -1 | -1 | 256 | WDR 밝은 영역 AE 목표(WBTS) |
+| ext.wdrMidTarget | 정수 | 0~255, -1 | -1 | 90 | WDR 중간 영역 AE 목표(WBTM) |
+| ext.wdrNightDark | 정수 | 0~100 (%), -1 | -1 | 56 | 야간 어두운 영역 목표(주간 대비 %, WBTN) |
+| ext.wdrBrightness | 정수 | 0~255, -1 | -1 | 64 | WDR 전체 밝기(WBTD) |
+| ext.wdrGamma | 정수 | 0~6 = 0.45~0.75(0.05 단위), 7=적응(주/야), 8=기본, -1 | -1 | 2 | WDR 감마(WGMM) |
+| ext.wdrGammaDay | 정수 | 0~6, -1 | -1 | 6 | 적응 감마의 주간 값(WGMD) |
+| ext.wdrGammaNight | 정수 | 0~6, -1 | -1 | 3 | 적응 감마의 야간 값(WGMN) |
+| ext.wdrAgcMode | 정수 | 0=전체 채널, 1=장노출 채널만, -1 | -1 | 1 | WDR AGC 오프셋 적용 대상(WAOM) |
+| ext.wdrAgcOffset | 정수 | 0~255 (0.1 dB), -1 | -1 | 150 | WDR AGC 오프셋(WAOF) |
+| ext.hlc | 정수 | 0/1, -1 | -1 | 0 | 강한 빛 마스크(HLC, BLHO) |
+| ext.hlcLevel | 정수 | 0~20, -1 | -1 | 18 | HLC 기준(BLHT) |
+| ext.hlcColor | 정수 | 0~8 = 흰·노랑·청록·초록·자홍·빨강·파랑·검정·사용자, -1 | -1 | 7 | HLC 마스크 색(BLHC) |
+| ext.awbExtended | bool | true/false | false | — | AUTO 화이트 밸런스 확장 범위(WBMD 1) |
+| ext.awbManualTemp | 정수 | 0=3000K, 1=5000K, 2=8000K, -1 | -1 | 1 | MANUAL 화이트 밸런스 기준 색온도(WBMT) |
+| ext.yellowHue | 정수 | 0~255, -1 | 130 | 128 | 노랑 색상(빨강↔초록, HYRG) |
+| ext.yellowChroma | 정수 | 0~255, -1 | 112 | 128 | 노랑 채도(HYCH) |
+| ext.redHue | 정수 | 0~255, -1 | 128 | 128 | 빨강 색상(노랑↔파랑, HRYB) |
+| ext.redChroma | 정수 | 0~255, -1 | 125 | 128 | 빨강 채도(HRCH) |
+| ext.blueHue | 정수 | 0~255, -1 | 120 | 128 | 파랑 색상(초록↔빨강, HBGR) |
+| ext.blueChroma | 정수 | 0~255, -1 | 130 | 128 | 파랑 채도(HBCH) |
+| ext.greenHue | 정수 | 0~255, -1 | 128 | 128 | 초록 색상(파랑↔노랑, HGBY) |
+| ext.greenChroma | 정수 | 0~255, -1 | 128 | 128 | 초록 채도(HGCH) |
+| ext.highlightSuppression | 정수 | 0/1, -1 | -1 | 1 | 밝은 부분 색 억제(CSHO) |
+| ext.lowlightSuppression | 정수 | 0/1, -1 | -1 | 1 | 저조도 색 억제(CSLO) |
+| ext.shpEdgeBoost | 정수 | 0~255, -1 | 8 | 0 | 윤곽 강조(SPEB) |
+| ext.shpEdgeLimit | 정수 | 0~255, -1 | 0 | 16 | 저조도 윤곽 제한(SPEL) |
+| ext.shpBigEdge | 정수 | 0~255, -1 | 64 | 32 | 큰 윤곽 선명도(SPBE) |
+| ext.shpSmallEdge | 정수 | 0~255, -1 | 200 | 128 | 작은 윤곽 선명도(SPSE) |
+| ext.nr3d | 정수 | 0~255, -1 | 10 | 51 | 3D 노이즈 감소(DN3L). noiseReduction.level과 연동 |
+| ext.nr2d | 정수 | 0~255 (코드), -1 | 2 | 1 | 2D 노이즈 감소(DN2D). 웹 슬라이더 0~255 |
+| ext.nr3dNight | 정수 | 0~255, -1 | 200 | 200 | 야간 3D NR(DN3N) |
+| ext.nr2dNight | 정수 | 0~255, -1 | 96 | 96 | 야간 2D NR(DN2N) |
+| ext.nrAgcLink | 정수 | 0/1, -1 | 1 | 1 | 3D NR을 게인에 따라 올림(DN3I) |
+| ext.nr2dEdge | 정수 | 0~4, -1 | 0 | 0 | 2D NR 윤곽 단계(DN2E) |
+| ext.gamma | 정수 | 0~6 = 0.45~0.75(0.05 단위), 7=적응(주/야), -1 | 1 (0.50) | 2 | 감마(GMML). MK 시리즈는 0~2에서 모델 전용 감마 곡선을 씀 |
+| ext.ace | 정수 | 0=끔, 1=약, 2=중, 3=강, -1 | 0 | 2 | 적응 대비(ACE, ACLV) |
+| ext.dnThreshold | 정수 | 0~20, -1 | -1 | 7 | 자동 주야 전환 기준(AGC, TNAT) |
+| ext.dnMargin | 정수 | 0~20, -1 | -1 | 12 | 자동 주야 전환 여유(TNAM) |
+| ext.dnExtern | bool | true/false (모델 hardware.dayNightExtern 필요 — 모든 모델 있음) | false | — | irCutFilter AUTO를 외부 입력으로 판단(TNMD 3) |
+| ext.dnExtPolarity | 정수 | 0=GPIO Low→주간, 1=High→주간, -1 | -1 | 0 | 외부 주야 입력 극성(TNSW) |
+| ext.dnExtToNight | 정수 | 0~255, -1 | -1 | 110 | 외부 입력 주간→야간 기준(TNNT) |
+| ext.dnExtToDay | 정수 | 0~255, -1 | -1 | 60 | 외부 입력 야간→주간 기준(TNDT) |
+| ext.irLed | 정수 | 0=끔, 1=켬(야간 최대), 2=자동(밝기 조절 LED; 비디오 코어가 지원할 때만), -1 | -1 | 0 | IR LED 모드(TNLO). 최댓값은 장치가 보고(1 또는 2) |
+| ext.irLedReverse | 정수 | 0/1, -1 | -1 | 1 | IR LED 출력 반전(IRSW) |
+| ext.irLedPower | 정수 | 0~255, -1 | -1 | 255 | IR LED 밝기(TNLP) |
+| ext.irLedSat | 정수 | 0~255, -1 | -1 | 5 | IR LED 켜짐 시 채도(TNLS) |
+| ext.focusMode | 정수 | 0=수동, 1=줌 추적, 2=줌 추적+AF(ONVIF AUTO), -1 | -1 | 렌즈 값 | 렌즈 제어기 MF19. -1이면 시작 시 렌즈에서 읽음 |
+| ext.afSpeed | 정수 | 0~255, -1 | -1 | 렌즈 값 | AF 이동 속도(MF25). -1이면 렌즈에서 읽음 |
+| ext.lensLock | bool | true/false | false | — | 줌/포커스 잠금(웹·ONVIF 이동 거부). **true를 기본값에 넣으면 모든 장치의 렌즈가 잠긴 채 출고됨** |
+
+#### 8.3.5 imaging.ext.lowlight (컬러 저조도 보정)
+
+노출 게인이 enterGain을 넘으면 켜지고 exitGain 아래로 내려가면 꺼집니다. WDR이 켜져 있으면 동작하지 않습니다. 켜져 있는 동안 아래 값만큼 화질 설정을 옮깁니다.
+**mode -1(기본)** 이면 나머지 필드는 무시되고 모델 튜닝 값(모든 모델 공통: enterGain 45, exitGain 40, brightness -10, maxGain +50, sharpness +72, nr3d +50, nr2d +8, gamma -1)을 씁니다. **mode를 0/1로 정하면 모든 필드를 함께 넣어야 합니다.** 빠진 필드는 0이 되어 튜닝 값과 달라집니다.
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
+|---|---|---|---|---|
+| ext.lowlight.mode | 정수 | -1=모델 튜닝, 0=끔, 1=켬 (기능 없는 모델은 -1만) | -1 | 사용 여부 |
+| ext.lowlight.enterGain | 정수 | 0~255 | 45 | 이 AE 게인보다 크면 시작 |
+| ext.lowlight.exitGain | 정수 | 0~255, enterGain 이하 | 40 | 이 게인보다 작으면 끝 |
+| ext.lowlight.brightness | 정수 | -128~128 | 0 (mode -1이라 미사용) | 밝기 가감 |
+| ext.lowlight.maxGain | 정수 | 0~255 | 0 | AUTO 최대 게인 증가분 |
+| ext.lowlight.sharpness | 정수 | -128~128 | 0 | 선명도 가감 |
+| ext.lowlight.nr3d | 정수 | -128~128 | 0 | 3D NR 가감 |
+| ext.lowlight.nr2d | 정수 | -25~25 | 0 | 2D NR 가감 |
+| ext.lowlight.gamma | 정수 | -3~3 (단계) | 0 | 감마 단계 이동(모델 전용 곡선 0.45~0.55 구간에서만) |
+
+저조도 보정 중의 윤곽 강조·노이즈 연동 값은 모델 튜닝 값이며 OEM 기본값으로 바꿀 수 없습니다.
+
+
+### 8.4 analytics 문서 (모든 키) — 셀 움직임 감지
+
+구조: `configurations[0]` 하나(토큰 `VideoAnalytics_0`) 안에 모듈 `tt:CellMotionEngine` 하나, 규칙 `tt:CellMotionDetector` 하나. 배열은 통째로 교체되므로 바꿀 때는 전체 구조를 넣어야 합니다. 값의 범위는 검사하지 않습니다.
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
+|---|---|---|---|---|
+| configurations[0].token | 문자열 | `VideoAnalytics_0` | 같음 | **내부값.** 미디어 프로파일·이벤트가 이 토큰으로 참조 |
+| configurations[0].name | 문자열 | 자유 | `"VideoAnalytics"` | ONVIF 구성 이름 |
+| configurations[0].useCount | 정수 | — | 0 | **내부값**(사용 안 함) |
+| …analyticsModules[0].name | 문자열 | 자유 | `"MyCellMotionModule"` | 모듈 이름 |
+| …analyticsModules[0].type | 문자열 | `tt:CellMotionEngine`만 인식 | 같음 | 모듈 종류. 다르면 감도가 기본 70으로 |
+| …analyticsModules[0].parameters.simpleItem `Sensitivity` | 문자열(정수) | 0~100 (장치에서 0~100으로 자름). 웹 0~100 | `"70"` | 감도. 100→블록 임계 3, 50→13, 0→60 (ITST, 32×32 블록 비교) |
+| …analyticsModules[0].parameters.elementItem `Layout` (CellLayout Columns/Rows) | 객체 | EN675 22×18 고정 | Columns 22, Rows 18 | **내부/표시용.** 실제 셀 격자는 하드웨어가 정함(값을 바꿔도 격자 안 바뀜) |
+| …rules[0].name | 문자열 | 자유 | `"MyMotionDetectorRule"` | 규칙 이름(이벤트 Rule 항목에 실림) |
+| …rules[0].type | 문자열 | `tt:CellMotionDetector`만 인식 | 같음 | 규칙 종류 |
+| …rules[0] simpleItem `MinCount` | 문자열(정수) | 1~396 (웹). 검사 없음 | `"5"` | 동시에 움직인 활성 셀이 이 수 이상이면 움직임 |
+| …rules[0] simpleItem `AlarmOnDelay` | 문자열 | ms 정수 또는 xs:duration(`PT…`). 웹 0~10000 ms | `"100"` | 움직임 상태가 이만큼 계속되면 알람 켬 |
+| …rules[0] simpleItem `AlarmOffDelay` | 문자열 | 위와 같음. 웹 0~60000 ms | `"3000"` | 움직임이 없어진 뒤 이만큼 지나면 알람 끔 |
+| …rules[0] simpleItem `ActiveCells` | 문자열(base64) | 아래 설명. 해독 실패 시 **analytics 서비스 시작 실패** | `"0P8A8A=="` (396셀 전부 감지) | 감지 영역 마스크 |
+
+**ActiveCells 형식**: ONVIF tt:CellMotionDetector 표준. 셀 22열×18행 = 396개를 왼쪽 위부터 행 단위로(왼→오, 위→아래) 1비트씩(1=감지, 0=제외, 바이트의 MSB가 먼저) 나열한 비트맵을 PackBits로 압축한 뒤 base64로 인코딩한 문자열입니다. `0P8A8A==` = 바이트 D0 FF 00 F0 = "0xFF를 49번 반복(392셀) + 리터럴 1바이트 0xF0(4셀)" = 전체 396셀 활성. 사람이 직접 쓰기 어려우므로 웹 움직임 감지 화면에서 영역을 그린 뒤 '현재 설정값을 기본값으로'로 가져오는 것이 안전합니다. 촬영 장면에 맞춘 값이므로 장치마다 설치 위치가 다르면 기본값으로 알맞지 않습니다.
+
+
+### 8.5 recording 문서 (모든 키)
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
+|---|---|---|---|---|
+| enabled | bool | true/false | false | 녹화 사용(SD 카드) |
+| mode | 문자열 | `Always`(연속) / `Schedule`(일정 연속) / `Event`(이벤트) | `"Event"` | 녹화 방식 |
+| sourceProfile | 문자열 | `Profile_1`~`Profile_3` (기본 스트림만) | `"Profile_1"` | 녹화할 스트림(스트림 1~3) |
+| triggerFilter | 문자열 | 토픽을 `\|`로 구분. 예: `tns1:RuleEngine/CellMotionDetector/Motion`, `tns1:Device/Trigger/DigitalInput`, `tns1:RuleEngine/FieldDetector/ObjectsInside`, `tns1:RuleEngine/LoiteringDetector/ObjectIsLoitering`, `tns1:RuleEngine/LineDetector/Crossed`, `tns1:RuleEngine/ObjectAppearing`, `tns1:RuleEngine/ObjectsMissing`, `tns1:RuleEngine/mk:ObjectDetector/ObjectDetected`. 검사 없음(빈 값 = 트리거 없음) | `"tns1:RuleEngine/CellMotionDetector/Motion\|tns1:Device/Trigger/DigitalInput"` | Event 모드의 녹화 트리거 |
+| postEventSec | 정수 | 0~600 (초) | 10 | 이벤트 끝난 뒤 계속 녹화하는 시간 |
+| schedule | 문자열 | 빈 값(매시간) 또는 `0`/`1` 168자: 일요일 0시부터 1시간 단위(일·월·…·토 × 24), 장치 현지 시각 | `""` | Schedule 모드의 녹화 시간표 |
+| segmentSec | 정수 | 30~3600 (초) | 300 | 녹화 파일 길이 |
+| overwrite | bool | true/false | true | 가득 차면 가장 오래된 녹화 삭제 |
+| storagePath | 문자열 | `/`로 시작하는 경로 | `"/mnt/sd"` | **내부값 — 바꾸지 말 것.** SD 카드 마운트 위치이며 웹에서는 읽기 전용. 시작 시 고정 |
+| recordAudio | bool | true/false | true | 스트림에 오디오가 있으면 함께 녹화 |
+
+`hardware.recording`을 끈 OEM 프로파일에서는 이 값이 의미가 없습니다.
+
+
+### 8.6 장비마다 달라야 하는 값 (주의)
+
+'현재 설정값을 기본값으로'를 쓰면 이 장비의 값이 그대로 들어갑니다. 아래 항목은 같은 파일을 받는 모든 장비에 같은 값이 들어가 문제가 될 수 있으니, OEM 창의 목록에서 체크를 풀거나 시험 장비를 기본 상태로 둔 뒤 만듭니다.
+
+| 키 | 문제 |
+|---|---|
+| device.networkInterface.ipv4.dhcp=false + ipv4.manual | 공장 초기화한 모든 장치가 같은 고정 IP로 올라와 IP 충돌. 공장 초기화가 "접속 복구" 수단이 아니게 됨 |
+| device.networkInterface.ipv6.manual | 같은 IPv6 주소 충돌 |
+| device.gateway / device.dns.dnsManual / dns.fromDHCP=false | 현장 네트워크 전용 값. 다른 현장에서는 통신 불가 |
+| device.networkInterface.mtu / token | 범위 밖이거나 token이 바뀌면 시작 시 네트워크 적용 전체가 실패 |
+| device.hostname.name | 바꿔 넣으면 모든 장치가 같은 호스트명. mDNS는 충돌 시 `<이름>-<MAC 끝 6자리>`로 피하지만 DHCP/리눅스 호스트명은 그대로 겹침. (기본값 자체도 모델 id로 모든 장치 동일) |
+| device.ntp.ntpManual | 사내 NTP 주소 등 현장 값 |
+| device.protocols 포트 | 장치별은 아니지만 배열 통째 교체 — 하나라도 빠지면 해당 서비스 포트 정보가 없어짐 |
+| device.onvif.requireAuth=false, rtsp.requireAuth=false | 모든 장치가 인증 없이 출고 |
+| media.videoEncoders[].multicast.address/port | 모든 장치가 같은 멀티캐스트 그룹으로 송출 → 영상 혼선 |
+| media.osds[].textString.plainText | 설치 장소 이름 등 장치별 문구 |
+| imaging.ext.lensLock=true | 모든 장치 렌즈 잠김 |
+| imaging.ext.focusMode / afSpeed, focus.* | 렌즈 모듈별 값(-1이면 렌즈에서 읽음). 다른 렌즈 모듈 장치에 복사 부적합 |
+| imaging.whiteBalance MANUAL + crGain/cbGain, exposure MANUAL | 특정 장면(조명)에 맞춘 값 |
+| analytics …ActiveCells | 장면별 감지 영역 |
+| recording.storagePath | 바꾸면 SD 녹화가 동작하지 않음 |
+
+- 시험 장비에서 시험용으로 바꿔 둔 값(녹화 켜짐, 수동 노출·화이트 밸런스, 렌즈 잠금 등)도 그대로 들어갑니다. 파일을 만들기 전에 확인합니다.
+- 이미지 설정을 웹에서 한 번이라도 저장한 장비는 `imaging.ext`의 -1(설정 안 함) 항목이 그때의 실제 값으로 채워집니다. 그래서 `imaging.ext` 전체가 '다른 설정'으로 나옵니다. 같은 모델·같은 렌즈 모듈이면 대개 문제없지만, 이후 펌웨어의 모델 튜닝 변경(컬러 저조도 보정 등)을 따라가지 않습니다.
+- 모든 값은 OEM 파일을 올릴 때 **형식만** 검사합니다. 해상도 목록에 없는 값, 인코더 용량 초과, OSD 9개 이상, 잘못된 `ActiveCells` 같은 범위 오류는 공장 초기화한 뒤에야 영상·OSD·모션 감지 오류로 나타납니다. 손으로 고친 파일은 반드시 시험 장비에서 공장 초기화까지 해 보고 배포합니다.
