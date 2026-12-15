@@ -11,7 +11,7 @@ description: NVR·VMS에서 MK 시리즈 카메라를 ONVIF(Profile S·T·M)로 
 >
 > 각 요청은 SOAP 본문(`<s:Body>` 안)만 보여 줍니다. 봉투(Envelope)와 인증 헤더는 1.4절과 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.3.0에서 실제로 받은 응답입니다(객체 크기·`ImageRef`·회전 90°는 v0.5.0 기준). 카메라 주소는 `192.168.0.100`, 포트는 기본값으로 바꿔 적었고, 읽기 좋게 줄을 나눴습니다.
+> 예시는 MK-5535 펌웨어 v0.3.0에서 실제로 받은 응답입니다(객체 크기·`ImageRef`·회전 90°는 v0.5.0, realm·마스크 수는 v0.7.0 기준). 카메라 주소는 `192.168.0.100`, 포트는 기본값으로 바꿔 적었고, 읽기 좋게 줄을 나눴습니다.
 >
 > 웹 화면이나 스크립트에서 쓰는 JSON API는 [HTTP API](../api/) 문서를 보십시오. ONVIF와 HTTP API는 같은 설정을 다루므로, 어느 쪽에서 바꿔도 결과가 같습니다.
 
@@ -27,6 +27,7 @@ description: NVR·VMS에서 MK 시리즈 카메라를 ONVIF(Profile S·T·M)로 
 | --- | --- | --- |
 | v1.00 | 2026.12.11 | 최초 작성 |
 | v1.01 | 2026.12.12 | 펌웨어 v0.5.0 반영: 회전 90°, 객체 크기 픽셀 단위, 메타데이터·이벤트 `ImageRef`, 제외 영역 안내, 화질·모션 기본값 |
+| v1.02 | 2026.12.15 | 펌웨어 v0.7.0 반영: HTTP Digest·RTSP realm `mkin`, 응답 `Server` 헤더 `mkin`, 프라이버시 마스크 최대 4개, MK-2525·MK-3590 60fps |
 
 ## 1. 기본 정보
 
@@ -96,7 +97,7 @@ HTTP·HTTPS·RTSP 포트는 바꿀 수 있습니다(2.4절 `SetNetworkProtocols`
 | 방식 | 내용 |
 | --- | --- |
 | **WS-UsernameToken** (권장) | SOAP 헤더의 `wsse:UsernameToken`, `PasswordDigest`(SHA-1) |
-| **HTTP Digest** | RFC 7616, `MD5`와 `SHA-256`, `qop=auth`. 처음 요청에 `401`과 `WWW-Authenticate`가 옴 |
+| **HTTP Digest** | RFC 7616, `MD5`와 `SHA-256`, `qop=auth`, realm `mkin`(펌웨어 v0.6.0 이전은 `happytimesoft`). 처음 요청에 `401`과 `WWW-Authenticate`가 옴. 응답의 `Server` 헤더도 `mkin`으로 시작 |
 
 WS-UsernameToken 요청 예 (`GetUsers`):
 
@@ -621,7 +622,7 @@ Profile T·M 클라이언트와 최신 NVR은 Media2를 씁니다. Profile S만 
 
 | 항목 | 내용 |
 | --- | --- |
-| RTSP 인증 | Digest (MD5). 사용자는 ONVIF와 같음. Basic은 웹에서 켤 때만 |
+| RTSP 인증 | Digest (MD5), realm `mkin`. 사용자는 ONVIF와 같음. Basic은 웹에서 켤 때만 |
 | RTSPS | `rtsps://<IP>:322/Profile_1` (GetStreamUri로는 주지 않음. 주소를 직접 쓰십시오) |
 | 주소 유효 기간 | 바뀌지 않음 (재접속·재부팅 후에도 같음) |
 | 코덱 | 영상 H.264 / H.265 / JPEG, 오디오 G.711 μ-law (`PCMU`, 8kHz) |
@@ -686,7 +687,7 @@ curl --digest -u admin:비밀번호 -o snap.jpg http://192.168.0.100/snapshot/Pr
 | --- | --- | --- | --- |
 | `Encoding` | `H264` / `H265` | `H264` / `H265` | `JPEG` |
 | `Resolution` | 2592×1944, 2560×1440, 1920×1080, 1280×720 | 640×480, 640×360, 320×240 | 640×480, 640×360, 320×240 |
-| `FrameRateLimit` | 30, 25, 20, 15, 10, 5, 1 | 30, 25, 20, 15, 10, 5, 1 | 15, 10, 5, 1 |
+| `FrameRateLimit` | 30, 25, 20, 15, 10, 5, 1 (MK-2525·MK-3590은 60도) | 30, 25, 20, 15, 10, 5, 1 (MK-2525·MK-3590은 60도) | 15, 10, 5, 1 |
 | `BitrateLimit` (kbps) | 512~16384 | 64~2048 | 128~4096 |
 | `GovLength` | 1~120 | 1~120 | 없음 |
 | `Profile` | H264: `Baseline` `Main` `High` / H265: `Main` | 같음 | 없음 |
@@ -853,7 +854,7 @@ OSD는 모든 스트림 영상에 함께 그려집니다. 웹 화면에서 만�
 
 ```xml
 <tr2:Options RectangleOnly="true" SingleColorOnly="false">
-  <tr2:MaxMasks>32</tr2:MaxMasks>
+  <tr2:MaxMasks>4</tr2:MaxMasks>
   <tr2:MaxPoints>4</tr2:MaxPoints>
   <tr2:Types>Color</tr2:Types>
   <tr2:Color>
@@ -887,7 +888,7 @@ OSD는 모든 스트림 영상에 함께 그려집니다. 웹 화면에서 만�
 
 | 항목 | 값 범위 |
 | --- | --- |
-| 마스크 수 | 최대 32개 |
+| 마스크 수 | 최대 4개 (ISP 사각형 32개를 AI 영상 객체 박스와 나눠 씀) |
 | `Polygon` | 꼭짓점 4개, 축에 나란한 사각형만. 좌표 -1~1 (OSD와 같음) |
 | `Type` | `Color` |
 | `Color` | YCbCr 3가지: 검정 `16,128,128`, 회색 `128,128,128`, 흰색 `235,128,128` |

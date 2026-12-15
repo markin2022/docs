@@ -11,7 +11,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 >
 > MK 시리즈는 `xxx.cgi?action=...` 형태의 CGI 대신 **JSON REST API**(`/api/v1/...`)를 씁니다. 웹 화면도 이 API만으로 동작하므로, 웹에서 할 수 있는 일은 모두 API로 할 수 있습니다. ONVIF와 같은 기능을 부르므로 웹·API·ONVIF의 설정과 동작이 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
+> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 컬러 저조도 보정·영상에 객체 박스 표시는 v0.7.0), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
 
 ## 목차
 {: .no_toc}
@@ -27,6 +27,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 | v1.01 | 2026.12.10 | 요청·응답 예시와 필드 값 범위 추가 |
 | v1.02 | 2026.12.11 | ONVIF 연동 매뉴얼 링크, 프라이버시 마스크 최대 32개, OSD 글자 크기 32~100, 저속 셔터 x8까지 |
 | v1.03 | 2026.12.12 | 펌웨어 v0.5.0 반영: AI 객체 크기(픽셀)·제외 영역·객체 스냅샷 설정, 객체 스냅샷 API, 이벤트·MQTT `ImageRef`, 회전 90°, 화질·모션 기본값, `wdrMode` LINE HDR 미적용 |
+| v1.04 | 2026.12.15 | 펌웨어 v0.7.0 반영: RTSP Digest realm `mkin`, 컬러 저조도 보정 `ext.lowlight`·`options.lowlight`, 프라이버시 마스크 최대 4개, 영상에 객체 박스 표시 `videoBoxes`·`ai/models.videoBoxes`, MK-2525·MK-3590 60fps |
 
 ## 1. 기본 규칙
 
@@ -166,7 +167,7 @@ r.raise_for_status()
 
 - RTSP 포트를 554에서 바꿨다면 `rtsp://<IP>:<포트>/Profile_1` 형식입니다.
 - 스트림별 경로를 바꿀 수 있습니다(예: `/stream1`, 2.2절 `paths`).
-- RTSP도 **Digest 인증**을 씁니다(realm `happytimesoft`). Basic 인증은 기본으로 꺼져 있습니다.
+- RTSP도 **Digest 인증**을 씁니다(realm `mkin`, 펌웨어 v0.6.0 이전은 `happytimesoft`). Basic 인증은 기본으로 꺼져 있습니다.
 
 **프로파일의 RTSP 주소 조회**
 
@@ -798,7 +799,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 | --- | --- | --- | --- |
 | `encoding` | `H264` / `H265` | `H264` / `H265` | `JPEG` |
 | `resolution` | 2592×1944, 2560×1440, 1920×1080, 1280×720 | 640×480, 640×360, 320×240 | 640×480, 640×360, 320×240 |
-| `rateControl.frameRateLimit` | 30, 25, 20, 15, 10, 5, 1 | 30, 25, 20, 15, 10, 5, 1 | 15, 10, 5, 1 |
+| `rateControl.frameRateLimit` | 30, 25, 20, 15, 10, 5, 1 (MK-2525·MK-3590은 60도) | 30, 25, 20, 15, 10, 5, 1 (MK-2525·MK-3590은 60도) | 15, 10, 5, 1 |
 | `rateControl.bitrateLimit` (kbps) | 512~16384 | 64~2048 | 128~4096 |
 | `rateControl.constantBitRate` | `true` CBR / `false` VBR | 같음 | 같음 |
 | `govLength` | 1~120 | 1~120 | (쓰지 않음) |
@@ -948,6 +949,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
   "sharpness": { "min": 0.0, "max": 255.0 },
   "irCutFilterModes": ["ON", "OFF", "AUTO"],
   "irLedModeMax": 1,
+  "lowlight": true,
   "wdr": false,
   "focus": true,
   "iris": true
@@ -1019,8 +1021,28 @@ ONVIF 항목:
 | `focusMode` | 0~2 | 0 | 0 수동, 2 자동 (`focus.autoFocusMode`와 연동) |
 | `afSpeed` | 0~255 | | AF 속도 (`focus.defaultSpeed`와 연동) |
 | `lensLock` | bool | `false` | 렌즈 잠금 |
+| `lowlight` | 객체 | 아래 표 | 컬러 저조도 보정 (`options.lowlight`가 `true`인 모델) |
 
 정수 항목에 `-1`을 보내면 그 항목은 바꾸지 않습니다.
+
+`ext.lowlight` (컬러 저조도 보정, 웹 **영상 조정 › 저조도** 탭): 노출 게인이 `enterGain`보다 커지면 시작하고 `exitGain`보다 작아지면 멈추며, 그동안 화질 값을 아래만큼 옮깁니다. WDR이 켜져 있으면 동작하지 않습니다. 지금 동작 중인지는 `status`의 `live.lowlight`입니다.
+
+```json
+"lowlight": { "mode": 1, "enterGain": 45, "exitGain": 40, "brightness": -10, "maxGain": 50, "sharpness": 72, "nr3d": 50, "nr2d": 8, "gamma": -1 }
+```
+
+| 필드 | 범위 | 기본값 | 내용 |
+| --- | --- | --- | --- |
+| `mode` | 0 끔 / 1 켬 | 1 | 사용. 끄면 바로 보정을 멈춤 |
+| `enterGain` / `exitGain` | 0~255, `exitGain ≤ enterGain` | 45 / 40 | 시작·해제 게인 |
+| `brightness` | -128~128 | -10 | 밝기 가감 |
+| `maxGain` | 0~255 | 50 | 자동 노출 최대 게인 증가분 |
+| `sharpness` | -128~128 | 72 | 선명도 가감 |
+| `nr3d` / `nr2d` | -128~128 / -25~25 | 50 / 8 | 3D·2D 노이즈 제거 가감 |
+| `gamma` | -3~3 | -1 | 감마 단계 이동 |
+
+- 기본값은 모델 튜닝 값입니다(세 모델 같음). 요청에 `ext.lowlight`가 없거나 `mode`가 -1이면 지금 값을 유지합니다. `mode`를 0/1로 보낼 때는 모든 필드를 함께 보냅니다.
+- 범위를 벗어나면 `400 ext.lowlight.<이름>`, `exitGain`이 `enterGain`보다 크면 `400 ext.lowlight.exitGain above enterGain`, 기능이 없는 모델에 보내면 `400 no color lowlight`입니다.
 
 `status` 응답:
 
@@ -1093,7 +1115,7 @@ ONVIF 항목:
   "dateFormats": ["yyyy-MM-dd", "yyyy/MM/dd", "MM/dd/yyyy", "dd/MM/yyyy"],
   "timeFormats": ["HH:mm:ss", "hh:mm:ss tt"],
   "fontSize": { "min": 32, "max": 100 },
-  "maxMasks": 32,
+  "maxMasks": 4,
   "maskRectangleOnly": true
 }
 ```
@@ -1153,7 +1175,7 @@ ONVIF 항목:
 | `polygon` | 꼭짓점 4개(사각형), 각 x·y -1~1 (가운데 0, 위쪽 +) | |
 | `color` | YCbCr, 각 0~255 | 검정 {16,128,128} |
 | `enabled` | 켜기 | `true` |
-| 개수 | 최대 `osd-options.maxMasks` (MK-5535: 32) | |
+| 개수 | 최대 `osd-options.maxMasks` (4. 마스크와 영상의 객체 박스가 ISP 사각형 32개를 나눠 씀) | |
 
 ## 6. PTZ·입출력·이벤트·AI
 
@@ -1409,6 +1431,7 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 {
   "available": true,
   "snapshots": true,
+  "videoBoxes": true,
   "models": [
     { "name": "OBJECTS", "labels": ["PERSON", "CAR", "MOTORCYCLE", "BICYCLE", "TRUCK", "BUS"] },
     { "name": "FACE", "labels": ["FACE"] }
@@ -1416,7 +1439,7 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 }
 ```
 
-`snapshots`는 객체 스냅샷을 쓸 수 있는지입니다.
+`snapshots`는 객체 스냅샷, `videoBoxes`는 영상에 객체 박스 표시를 쓸 수 있는지입니다.
 
 `PUT /ai/configuration` 요청 (사람 침입·배회 영역 1개, 사람·차 라인 1개, 제외 영역 1개, 객체 스냅샷 켬):
 
@@ -1451,7 +1474,8 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
     { "name": "Tree", "enabled": true,
       "polygon": [ { "x": 0.7, "y": 0.0 }, { "x": 1.0, "y": 0.0 }, { "x": 1.0, "y": 0.3 }, { "x": 0.7, "y": 0.3 } ] }
   ],
-  "snapshots": { "enabled": true, "bestShot": true, "ruleEvents": true, "stream": "VideoEncoderConfig_0" }
+  "snapshots": { "enabled": true, "bestShot": true, "ruleEvents": true, "stream": "VideoEncoderConfig_0" },
+  "videoBoxes": { "enabled": false, "shape": "outline", "color": "", "opacity": 100 }
 }
 ```
 
@@ -1472,7 +1496,8 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
   "regions": [ { "name": "Region1", "...": "요청과 같음" } ],
   "lines": [ { "name": "Line1", "...": "요청과 같음" } ],
   "exclusions": [ { "name": "Tree", "...": "요청과 같음" } ],
-  "snapshots": { "enabled": true, "bestShot": true, "ruleEvents": true, "stream": "VideoEncoderConfig_0" }
+  "snapshots": { "enabled": true, "bestShot": true, "ruleEvents": true, "stream": "VideoEncoderConfig_0" },
+  "videoBoxes": { "enabled": false, "shape": "outline", "color": "", "opacity": 100 }
 }
 ```
 
@@ -1515,6 +1540,10 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 | `snapshots.bestShot` | 객체마다 가장 잘 보인 장면 한 장(나타나고 2초 안의 최선) | `true` |
 | `snapshots.ruleEvents` | 규칙 이벤트(침입·배회·라인 통과·나타남·사라짐)마다 한 장 | `true` |
 | `snapshots.stream` | 원본 스트림: 인코더 설정 토큰(`VideoEncoderConfig_0`~`2` = 스트림 1~3). 빈 값은 스트림 1. JPEG 스트림은 그 프레임을 그대로 잘라 쓰고, H.264/H.265 스트림은 같은 영상에서 잘라 JPEG로 만듦(H.264/H.265가 더 가벼움) | `""` |
+| `videoBoxes.enabled` | 영상에 객체 박스 표시: 감지한 객체 상자를 ISP가 영상 자체에 그림(모든 스트림·녹화·스냅샷에 남음). 표시와 같은 필터(종류·신뢰도·크기·제외 영역)를 거친 객체, 한 번에 최대 28개 | `false` |
+| `videoBoxes.shape` | `outline`(테두리) / `fill`(채움, 객체를 가림). 그 밖의 값은 `outline` | `"outline"` |
+| `videoBoxes.color` | `#rrggbb`. 빈 값은 객체 종류별 색(`classes[].color`). 웹은 빨강·초록·파랑·노랑·청록·자홍·흰색·검정을 고름 | `""` |
+| `videoBoxes.opacity` | `fill`일 때 100 / 50 / 25 (%). 그 사이 값은 가까운 위 단계로 | 100 |
 
 `ai/objects` 응답:
 

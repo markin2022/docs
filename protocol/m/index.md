@@ -22,6 +22,7 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | 버전 | 날짜 | 내용 |
 | --- | --- | --- |
 | v1.00 | 2026.12.09 | 최초 작성 |
+| v1.01 | 2026.12.15 | 펌웨어 v0.7.0 반영: 관리자 비밀번호 복구 요청 `recoveryRequest`·`recoverAccount`, 복구 코드 형식 |
 
 ## 1. 개요
 
@@ -34,7 +35,7 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | 암호화 | AES-256-GCM. 키는 공유 키에서 HKDF-SHA256으로 방향별로 만듦 |
 | 동작 조건 | 웹 설정 › 네트워크 › 포트 · 검색의 "장비 검색 툴"(기본 켜짐)이 켜져 있어야 응답 |
 
-요청은 다섯 가지입니다.
+요청은 일곱 가지입니다.
 
 | op | 하는 일 | 인증 |
 | --- | --- | --- |
@@ -43,6 +44,8 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | `maintenance` | 시계 설정, 공장 초기화, 재부팅 | 관리자 + challenge |
 | `setAccount` | 로그인한 관리자 자신의 이름·비밀번호 변경 (초기 비밀번호 설정 포함) | 관리자 + challenge |
 | `setMac` | MAC 주소 기록 후 재부팅 (생산 모드에서만) | 관리자 + challenge |
+| `recoveryRequest` | 비밀번호 복구 요청 코드 발급 | 없음 |
+| `recoverAccount` | AS센터 복구 코드로 최고관리자 비밀번호 재설정 | 복구 코드 + challenge |
 
 카메라는 형식이 맞지 않거나, 키가 다르거나, 변조·잘린 데이터그램, 평문 요청에는 **아무 응답도 하지 않습니다**. 응답이 없을 때는 먼저 키와 형식을 확인하십시오.
 
@@ -133,7 +136,7 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | `web` | 문자열 | 웹 주소. HTTPS가 켜져 있으면 HTTPS 주소 |
 | `onvif` | 문자열 | `http://<IP>[:포트]/onvif/device_service`. ONVIF가 꺼졌거나 초기 상태면 빈 문자열 |
 | `streams[]` | 배열 | `profile`, `name`, `rtsp`(RTSP 주소. 초기 상태이거나 RTSP가 꺼지면 없음), `snapshot`(스냅샷 주소, 로그인 필요) |
-| `ops` | 배열 | `search` 말고 받는 요청: `setNetwork`, `maintenance`, `setAccount`, 생산 모드면 `setMac` |
+| `ops` | 배열 | `search` 말고 받는 요청: `setNetwork`, `maintenance`, `setAccount`, 생산 모드면 `setMac`, 복구 공개 키가 들어 있는 펌웨어면 `recoveryRequest`·`recoverAccount` |
 | `productionMode` | bool | 생산 모드 |
 | `initialState` | bool | 관리자 비밀번호를 아직 정하지 않은 초기 상태. 이때는 웹과 장치 검색만 동작 |
 | `recording` | 문자열 | `NoStorage` · `Idle` · `Recording` |
@@ -143,7 +146,7 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 
 ### 3.2 설정 요청의 공통 항목
 
-`setNetwork`, `maintenance`, `setAccount`, `setMac`은 아래 항목이 모두 필요합니다.
+`setNetwork`, `maintenance`, `setAccount`, `setMac`은 아래 항목이 모두 필요합니다(`recoverAccount`는 `user`·`pass` 대신 `code`, 3.8).
 
 | 항목 | 내용 |
 | --- | --- |
@@ -235,6 +238,66 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 - `newMac`은 12자리 16진수(콜론·하이픈 허용), 유니캐스트(첫 바이트의 최하위 비트 0), `000000000000`·`ffffffffffff`가 아니어야 합니다. 아니면 `badMac`입니다.
 - 지금 MAC과 같으면 아무것도 하지 않고 `ok`입니다. 바꾸면 응답 2초 뒤 재부팅하고, 재부팅 후 새 MAC으로 동작합니다.
 
+### 3.7 recoveryRequest
+
+최고관리자(`admin`) 비밀번호를 잊었을 때 복구를 시작합니다. 로그인과 challenge가 필요 없습니다.
+
+```json
+{"op": "recoveryRequest", "id": "...", "mac": "aabbccddeeff"}
+```
+
+응답:
+
+```json
+{"op": "recoveryRequest", "id": "...", "mac": "aabbccddeeff", "result": "ok",
+ "request": "XXXXX-XXXXX-...-XXXXX", "validSec": 86400}
+```
+
+| 항목 | 내용 |
+| --- | --- |
+| `request` | **복구 요청 코드**. 고객이 AS센터에 보낼 문자열(약 100자). MAC, 시리얼, 모델, 카메라가 만든 무작위 값(nonce)이 들어 있음 |
+| `validSec` | 요청 코드 유효 시간(초). 86400 = 24시간 |
+| `result` | `ok` 또는 `failed`(복구 기능이 없는 펌웨어 등) |
+
+- 요청 코드는 카메라 메모리에만 있습니다. 카메라가 재부팅하거나 앱이 다시 시작하면 그전 요청 코드는 쓸 수 없습니다.
+- 최근 4개 요청까지 유효합니다. 더 요청하면 가장 오래된 것부터 무효가 됩니다.
+- 요청 코드 발급은 감사 로그에 남습니다.
+
+### 3.8 recoverAccount
+
+AS센터가 서명한 **복구 코드**로 최고관리자 비밀번호를 바꿉니다. 예전 비밀번호는 필요 없습니다. 다른 설정 요청처럼 직전 `search`의 `challenge`가 필요합니다.
+
+```json
+{"op": "recoverAccount", "id": "...", "mac": "aabbccddeeff", "challenge": "...",
+ "code": "<AS센터의 복구 코드>", "newPass": "<새 비밀번호>"}
+```
+
+| result | 뜻 |
+| --- | --- |
+| `ok` | 최고관리자 비밀번호를 `newPass`로 바꿈. 그전에 발급한 요청 코드는 모두 무효 |
+| `badChallenge` | challenge가 없거나 지났거나 이미 씀 (3.2와 같음) |
+| `badCode` | 코드 형식이 틀렸거나, 이 카메라·유효한 요청 코드에 맞는 서명이 아님, 또는 실패가 많아 잠시 거부됨 |
+| `badPassword` | 새 비밀번호가 규칙에 맞지 않음. `detail`에 규칙 이름. 코드는 그대로 유효하므로 다른 비밀번호로 다시 보냄 |
+| `failed` | 카메라 안에서 적용 실패, 복구 기능이 없음 |
+
+- 초기 상태 카메라에서도 됩니다. 성공하면 웹에서 초기 비밀번호를 정한 것과 같습니다.
+- `badCode`는 보낸 IP의 로그인 실패로 셉니다(5절 실패 제한). 60초 안에 5번이면 60초 동안 그 IP의 복구를 거부합니다(응답은 `badCode`).
+- 성공은 감사 로그에 남습니다.
+
+### 3.9 복구 코드 형식
+
+검색 툴은 요청 코드와 복구 코드를 문자열 그대로 보여 주고 받기만 하면 됩니다. 아래는 AS센터 프로그램을 만들 때 필요한 내용입니다.
+
+| 코드 | 바이트 구성 |
+| --- | --- |
+| 요청 코드 | 버전(1) = 1 · 종류(1) = 1 · MAC(6) · nonce(10) · 시리얼 길이(1) · 시리얼 · 모델 길이(1) · 모델 · 검사(2) |
+| 복구 코드 | 버전(1) = 1 · 종류(1) = 2 · 서명 r‖s (64, 빅 엔디언) · 검사(2) |
+
+- 검사 = 앞부분 전체의 SHA-256 앞 2바이트. 잘못 옮겨 적은 코드를 서명 확인 전에 거릅니다.
+- 문자: RFC 4648 base32(`A`–`Z`, `2`–`7`), 패딩 없이 5글자씩 `-`로 묶습니다. 읽을 때는 대소문자·공백·`-`를 무시하고 `0`·`1`·`8`을 `O`·`I`·`B`로 읽습니다. 요청 코드는 약 100자(시리얼이 UUID일 때), 복구 코드는 109자입니다.
+- 서명: ECDSA P-256 / SHA-256. 서명하는 메시지 = ASCII `mkin_cam recovery v1` · `0x00` · MAC(6) · nonce(10) · 동작(1) = `0x01`(최고관리자 비밀번호). Windows CNG(`BCryptSignHash`, P-256)는 바로 r‖s 형식으로 서명합니다.
+- 서명 키(개인 키)는 제조사 AS센터만 가지고 있고, 카메라에는 공개 키만 들어 있습니다. 공개 키가 없는 펌웨어는 `ops`에 두 요청이 없습니다.
+
 ## 4. 검색 툴 구현 순서
 
 1. UDP 소켓을 만들고 `SO_BROADCAST`를 켠 뒤 **아무 포트**(0)에 바인드합니다. 응답은 이 소켓의 포트로 옵니다.
@@ -252,8 +315,9 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | --- | --- |
 | challenge | `search` 응답마다 새로 발급. 2분 안에 한 번만 사용 가능. 녹화한 요청을 다시 보내도 처리하지 않음 |
 | 로그인 | 비밀번호를 정한 Administrator만 인정. 초기 상태에서는 `setAccount`만 공장 비밀번호로 가능 |
-| 실패 제한 | 보낸 IP별로 60초 안에 설정 요청(`setNetwork`·`maintenance`·`setAccount`·`setMac`)의 로그인이 5번 실패하면 그 IP의 로그인을 60초 동안 거부 (`authFailed`). `search`의 로그인 실패는 세지 않음 |
-| 감사 로그 | IP·MAC·계정 변경, 공장 초기화, 재부팅, 시계 설정을 보낸 IP·계정과 함께 남김 |
+| 실패 제한 | 보낸 IP별로 60초 안에 설정 요청(`setNetwork`·`maintenance`·`setAccount`·`setMac`)의 로그인 실패와 `recoverAccount`의 `badCode`가 합해서 5번이면 그 IP를 60초 동안 거부 (`authFailed`, 복구는 `badCode`). `search`의 로그인 실패는 세지 않음 |
+| 감사 로그 | IP·MAC·계정 변경, 공장 초기화, 재부팅, 시계 설정, 복구 요청 코드 발급, 복구 코드로 비밀번호 변경을 보낸 IP·계정과 함께 남김 |
+| 비밀번호 복구 | 복구 코드는 카메라가 내준 nonce 하나에 대한 AS센터 서명이라 그 카메라·그 요청에만 맞고, 성공하면 모든 요청 코드가 무효가 되어 한 번만 쓸 수 있음 |
 | 끄기 | 웹의 "장비 검색 툴"을 끄면 어떤 요청에도 응답하지 않음 |
 
 ## 6. 예제
