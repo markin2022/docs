@@ -24,6 +24,7 @@ description: MK 시리즈 IP 카메라의 OEM 프로파일(제조사·제품명�
 | v1.00 | 2026.12.15 | 최초 작성 |
 | v1.01 | 2026.12.17 | 펌웨어 v0.8.0 반영: 모델 기본 OEM 프로파일(녹화·초기 비밀번호 변경 강제 꺼짐), 설정 기본값에 `ai` 문서(8.6) 추가, 로그인 보안 기본값 꺼짐, OEM 창의 '표시 중' 안내와 적용 불러오기 버튼 상태, 녹화 트리거에 비명 감지 |
 | v1.02 | 2026.12.17 | 펌웨어 v0.9.0 반영: 정보 항목을 제품명(`information.productName`)·하드웨어 모델명(`information.hardwareModel`)으로 바꿈(모델명은 두 값으로 만들어짐, `information.model`은 쓰지 않음), OEM 창은 제품 모델명 더블클릭, PC로 저장 파일 이름, 설정 기본값에 추가된 프로파일 `media.profiles`(8.2.4) |
+| v1.03 | 2026.12.17 | 펌웨어 v0.9.1 반영: 장치 이름 기본값 `information.deviceName`, 모델 기본 OEM 프로파일의 녹화 켬(1.3), MK-2532·MK-5555, 스트림 3 비트레이트 기본값 2048, 최대 게인 기본값 255, `ext.wdrMode` 라인 HDR(MK-2532), 시스템 주파수 50Hz의 프레임률 상한 |
 
 ## 1. OEM 프로파일이란
 
@@ -60,10 +61,10 @@ OEM 프로파일은 같은 하드웨어를 고객사 제품으로 출하할 때 
 
 | 모델 | 기본 OEM 프로파일 |
 | --- | --- |
-| MK-5535 / MK-3590 / MK-2525 | 녹화 꺼짐(`hardware.recording: false`), 첫 로그인 비밀번호 변경 강제 꺼짐(`software.forcePasswordChange: false`) |
+| MK-5535 / MK-3590 / MK-2525 / MK-2532 / MK-5555 | 녹화 켜짐(`hardware.recording: true`, v0.9.1부터. v0.8.0~v0.9.0은 꺼짐), 첫 로그인 비밀번호 변경 강제 꺼짐(`software.forcePasswordChange: false`) |
 
 - 장비에 올린 OEM 파일은 이 기본 OEM 프로파일 **위에 합쳐집니다.** 파일에 적지 않은 항목은 기본 OEM 프로파일 값 그대로입니다.
-- 그래서 녹화를 쓰는 제품은 OEM 파일에 `"hardware": { "recording": true }`를, 첫 로그인 때 비밀번호를 바꾸게 하려면 `"software": { "forcePasswordChange": true }`를 **직접 적어야** 합니다. 기본 OEM 프로파일이 끈 기능은 1.2의 '끄기만' 규칙과 달리 OEM 파일로 다시 켤 수 있습니다(모델 하드웨어에 있는 기능만).
+- 그래서 녹화를 쓰지 않는 제품은 OEM 파일에 `"hardware": { "recording": false }`를, 첫 로그인 때 비밀번호를 바꾸게 하려면 `"software": { "forcePasswordChange": true }`를 **직접 적어야** 합니다. 기본 OEM 프로파일이 끈 기능은 1.2의 '끄기만' 규칙과 달리 OEM 파일로 다시 켤 수 있습니다(모델 하드웨어에 있는 기능만).
 - OEM 창의 '기본 프로파일 불러오기'는 이 기본 OEM 프로파일 값을 불러옵니다.
 
 ## 2. 바꿀 수 있는 항목
@@ -74,11 +75,12 @@ OEM 프로파일은 같은 하드웨어를 고객사 제품으로 출하할 때 
 | --- | --- | --- | --- |
 | 제조사 | `information.manufacturer` | 1~64자 | 웹 장치 정보, ONVIF `GetDeviceInformation`, VMS 검색 목록 |
 | 제품명 | `information.productName` | 1~64자, 적은 그대로 씀(예 `AC-CAM_V100`). 생략하면 `MK-CAM_V100` | 웹 장치 정보, 장치 검색. 제품 모델명의 앞부분 |
-| 하드웨어 모델명 | `information.hardwareModel` | 1~64자. 생략하면 `MK-E5535` 등 | 웹 장치 정보, ONVIF `HardwareId`, 장치 검색 툴의 모델, 장치 이름 기본값. 제품 모델명의 뒷부분 |
+| 하드웨어 모델명 | `information.hardwareModel` | 1~64자. 생략하면 `MK-E5535` 등 | 웹 장치 정보, ONVIF `HardwareId`, 장치 검색 툴의 모델. 제품 모델명의 뒷부분. `deviceName`이 없으면 장치 이름 기본값 |
+| 장치 이름 | `information.deviceName` | 1~64자. 생략하면 하드웨어 모델명 (v0.9.1부터) | 장치 이름 기본값: 웹 왼쪽 위·장치 정보의 이름, 로그인 화면, ONVIF name scope |
 | 로그인 화면 문구 | `information.loginTitle` | 1~64자, 생략하면 장치 이름 | 로그인 창·초기 비밀번호 설정 창 위 |
 
 - 모델명(ONVIF `Model`, scope, UPnP, VMS 검색 목록)은 따로 정하지 않습니다. **제품 모델명 `<제품명> <하드웨어 모델명>`**(예 `AC-CAM_V100 AC-5000`)으로 만들어집니다.
-- 장치 이름(웹 왼쪽 위, ONVIF name scope)의 기본값은 하드웨어 모델명입니다.
+- 장치 이름(웹 왼쪽 위, ONVIF name scope)의 기본값은 `information.deviceName`이고, 없으면 하드웨어 모델명입니다. 장비에서 바꾼 이름은 공장 초기화하면 이 기본값으로 돌아갑니다. OEM 창 정보 탭의 '장치 이름'에 넣습니다(비워 두면 하드웨어 모델명).
 - v0.9.0 전에 만든 파일의 `information.model`은 오류 없이 받아들이지만 쓰지 않으며, 다시 저장하면 빠집니다. 고객사 파일은 `productName`과 `hardwareModel`로 다시 만드십시오.
 
 ### 2.2 하드웨어 기능 (`hardware`)
@@ -88,7 +90,7 @@ OEM 프로파일은 같은 하드웨어를 고객사 제품으로 출하할 때 
 | 오디오 | `hardware.audio` | 불리언 | 마이크·스피커, 듣기/말하기, 오디오 메뉴가 사라짐 |
 | 디지털 입력 | `hardware.digitalInput` | 불리언 또는 개수 | DI가 사라짐. 숫자를 주면 그 개수까지만(모델 개수 이하) |
 | 릴레이 출력 | `hardware.relayOutput` | 불리언 또는 개수 | 릴레이·이벤트 동작이 사라짐. 숫자를 주면 그 개수까지만 |
-| 녹화 | `hardware.recording` | 불리언, 모델 기본 `false`(1.3) | 녹화·재생·SD 카드 메뉴가 사라짐. 녹화를 쓰려면 `true`로 적음 |
+| 녹화 | `hardware.recording` | 불리언, 모델 기본 `true`(1.3) | 녹화·재생·SD 카드 메뉴가 사라짐 |
 | 렌즈 모듈 | `hardware.lens` | 모듈 id 또는 `none` | 줌/포커스 모듈을 고정. 유지보수 화면의 모듈 선택이 사라짐. 생략하면 장비에서 고른 모듈 |
 
 MK-5535의 모듈 id는 `yt30028`, `yt30017`입니다.
@@ -161,7 +163,7 @@ MK-5535의 모듈 id는 `yt30028`, `yt30017`입니다.
 
 ```json
 {
-  "information": { "manufacturer": "ACME", "productName": "AC-CAM_V100", "hardwareModel": "AC-5000" },
+  "information": { "manufacturer": "ACME", "productName": "AC-CAM_V100", "hardwareModel": "AC-5000", "deviceName": "ACME Camera" },
   "hardware": { "audio": false, "lens": "yt30028" },
   "software": { "defaultPassword": "Acme!cam2026", "mqtt": false, "ddns": false },
   "defaults": { "device": { "webLanguage": "en", "dateTime": { "timeZone": "GMT0BST,M3.5.0/1,M10.5.0" } } }
@@ -176,7 +178,7 @@ XML로도 쓸 수 있습니다. 루트는 `<Oem>`(`<OemTool>`도 허용)이고, 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <Oem>
-  <Information><Manufacturer>ACME</Manufacturer><ProductName>AC-CAM_V100</ProductName><HardwareModel>AC-5000</HardwareModel></Information>
+  <Information><Manufacturer>ACME</Manufacturer><ProductName>AC-CAM_V100</ProductName><HardwareModel>AC-5000</HardwareModel><DeviceName>ACME Camera</DeviceName></Information>
   <Hardware><Audio>0</Audio><Lens>yt30028</Lens></Hardware>
   <Software><DefaultPassword>Acme!cam2026</DefaultPassword><Mqtt>0</Mqtt><Ddns>0</Ddns></Software>
   <Defaults><![CDATA[{ "device": { "webLanguage": "en" } }]]></Defaults>
@@ -224,7 +226,7 @@ XML로도 쓸 수 있습니다. 루트는 `<Oem>`(`<OemTool>`도 허용)이고, 
 | 렌즈 모듈 | 설정 › 시스템 › 유지보수 | 모듈 선택이 없음. 줌 범위가 그 모듈에 맞음 |
 | 인증 옵션 | 설정 › 네트워크 › 서비스 › ONVIF / RTSP | 끈 옵션이 숨겨짐. 비밀번호 없는 RTSP·ONVIF 접속이 거부됨 |
 | 초기 비밀번호 | 공장 초기화 후 첫 접속 | `forcePasswordChange: true`면 초기 상태 화면에 OEM 초기 비밀번호 입력 칸. `false`(모델 기본)면 그 비밀번호로 바로 로그인 |
-| 녹화 | 웹 메뉴 | `hardware.recording: true`를 적었으면 녹화 재생·설정 › 녹화 메뉴가 보임. 적지 않으면 모델 기본대로 보이지 않음 |
+| 녹화 | 웹 메뉴 | `hardware.recording: false`를 적었으면 녹화 재생·설정 › 녹화 메뉴가 보이지 않음. 적지 않으면 모델 기본대로 보임 |
 | 설정 기본값 | 공장 초기화 후 각 설정 화면 | OEM 기본값(언어, IP, 스트림, 이미지 등) |
 | 유지 | 펌웨어 업그레이드, 공장 초기화 후 | OEM 프로파일이 남아 있음 |
 
@@ -245,7 +247,7 @@ OEM 파일로 줌/포커스 모듈이 바뀌면(적용 또는 삭제), 다음 �
 | 설정 기본값이 반영되지 않음 | 공장 초기화를 하지 않음. 또는 바꿀 수 없는 키(2.4) |
 | 여러 장비가 같은 IP로 시작함 | 고정 IP가 설정 기본값에 들어감. `device.networkInterface`를 빼고 다시 만듦(3.1 주의) |
 | 기능을 켰는데 메뉴가 없음 | 모델에 없는 하드웨어. OEM은 끄기만 함 |
-| 녹화 메뉴가 없음 | 모델 기본 OEM 프로파일이 녹화를 끔(1.3). OEM 파일에 `hardware.recording: true`를 적어 올림 |
+| 녹화 메뉴가 없음 | OEM 파일에 `hardware.recording: false`가 있거나, 모델 기본이 녹화를 끄던 v0.8.0~v0.9.0 펌웨어. OEM 파일에 `hardware.recording: true`를 적어 올리거나 펌웨어를 업데이트 |
 | 공장 초기화 후 비밀번호 변경 화면이 나오지 않음 | 모델 기본은 변경 강제 꺼짐(1.3). 필요하면 `software.forcePasswordChange: true`를 적어 올림 |
 | OEM 창이 열리지 않음 | 관리자가 아니거나 브라우저 팝업 차단 |
 | OEM을 지우고 싶음 | OEM 창 › 삭제. 모델 기본으로 재부팅(사용자 설정은 남음) |
@@ -351,7 +353,7 @@ OEM 파일로 줌/포커스 모듈이 바뀌면(적용 또는 삭제), 다음 �
 
 ### 8.2 media 문서
 
-media에서 쓸 수 있는 키는 `videoEncoders`, `audio`, `osds`, `profiles` 네 개입니다. 영상 소스·오디오 인코더(코덱 PCMU/PCMA)·스피커 음량·프라이버시 마스크는 OEM 기본값으로 바꿀 수 없습니다.
+media에서 쓸 수 있는 키는 `videoEncoders`, `audio`, `osds`, `profiles` 네 개입니다. 영상 소스(회전·좌우 반전·시스템 주파수)·오디오 인코더(코덱 PCMU/PCMA)·스피커 음량·프라이버시 마스크는 OEM 기본값으로 바꿀 수 없습니다.
 
 #### 8.2.1 media.videoEncoders[]  (배열 통째 교체 — 스트림 3개 모두, 모든 필드를 넣을 것)
 
@@ -362,8 +364,8 @@ media에서 쓸 수 있는 키는 `videoEncoders`, `audio`, `osds`, `profiles` �
 | videoEncoders[i].useCount | 정수 | — | 0 | **내부값.** 시작 시 다시 계산됨 |
 | videoEncoders[i].encoding | 문자열 | `H264`, `H265`, `JPEG` (모든 스트림). JPEG은 동시에 1개 스트림만 | H264 / H264 / JPEG | 코덱 |
 | videoEncoders[i].resolution.width/height | 정수 | 모델 해상도 목록(아래) 중 하나 | 2592×1944 / 640×480 / 640×480 | 해상도 |
-| videoEncoders[i].rateControl.frameRateLimit | 실수 | 0 초과 ~ maxFps (MK-5535 30, MK-3590·MK-2525 60). 웹 선택지는 fpsList | 30 / 30 / 15 | 최대 프레임률 |
-| videoEncoders[i].rateControl.bitrateLimit | 정수(kbps) | 64~16384 (모든 모델) | 6144 / 1024 / 1024 | 비트레이트 상한. CBR이면 목표값, VBR(CVBR)이면 상한(목표 3/4). JPEG은 펌웨어가 QP를 움직여 이 값 아래로 유지 |
+| videoEncoders[i].rateControl.frameRateLimit | 실수 | 0 초과 ~ maxFps (MK-5535·MK-5555 30, MK-3590·MK-2525·MK-2532 60). 장비의 시스템 주파수가 50Hz이면 25 / 50 (시스템 주파수는 OEM 기본값으로 정할 수 없음). 웹 선택지는 fpsList | 30 / 30 / 15 | 최대 프레임률 |
+| videoEncoders[i].rateControl.bitrateLimit | 정수(kbps) | 64~16384 (모든 모델) | 6144 / 1024 / 2048 (v0.9.1 전은 1024) | 비트레이트 상한. CBR이면 목표값, VBR(CVBR)이면 상한(목표 3/4). JPEG은 펌웨어가 QP를 움직여 이 값 아래로 유지 |
 | videoEncoders[i].rateControl.constantBitRate | bool | true/false | false | true: CBR, false: VBR |
 | videoEncoders[i].govLength | 정수 | 1~120 (H.264/H.265만 검사, JPEG은 무시) | 30 / 30 / 15 | I 프레임 간격(GOP) |
 | videoEncoders[i].profile | 문자열 | H264: `Baseline`/`Main`/`High`, H265: `Main`. **검사 없음**(H264에 다른 값이면 High로 동작) | High / High / Main | 코덱 프로파일. JPEG·H265에서는 무시 |
@@ -381,9 +383,11 @@ media에서 쓸 수 있는 키는 `videoEncoders`, `audio`, `osds`, `profiles` �
 
 | 모델 | 센서 | 해상도 목록(모든 스트림) | fps 목록 / maxFps | 기본값 [0] / [1] / [2] |
 |---|---|---|---|---|
-| MK-5535 | IMX335 2592×1944 | 2592×1944, 2560×1440, 2304×1296, 2048×1536, 1920×1200, 1920×1080, 1600×1200, 1280×960, 1280×720, 1024×768, 800×600, 704×576, 640×480, 640×360, 352×288, 320×240 | 30,25,20,15,10,5,1 / 30 | H264 2592×1944 30fps 6144k GOP30 / H264 640×480 30fps 1024k GOP30 / JPEG 640×480 15fps 1024k q7 |
-| MK-3590 | IMX900 2048×1536 | 2048×1536, 1920×1200, 1920×1080, 1600×1200, 1280×960, 1280×720, 1024×768, 800×600, 704×576, 640×480, 640×360, 352×288, 320×240 | 60,30,25,20,15,10,5,1 / 60 (WDR 켜면 30까지) | H264 2048×1536 30fps 6144k / H264 640×480 30fps 1024k / JPEG 640×480 15fps 1024k |
-| MK-2525 | SC235 1920×1080 | 1920×1080, 1280×960, 1280×720, 1024×768, 800×600, 704×576, 640×480, 640×360, 352×288, 320×240 | 60,30,25,20,15,10,5,1 / 60 (WDR 켜면 30까지) | H264 1920×1080 30fps 6144k / H264 640×480 30fps 1024k / JPEG 640×480 15fps 1024k |
+| MK-5535 | IMX335 2592×1944 | 2592×1944, 2560×1440, 2304×1296, 2048×1536, 1920×1200, 1920×1080, 1600×1200, 1280×960, 1280×720, 1024×768, 800×600, 704×576, 640×480, 640×360, 352×288, 320×240 | 30,25,20,15,10,5,1 / 30 | H264 2592×1944 30fps 6144k GOP30 / H264 640×480 30fps 1024k GOP30 / JPEG 640×480 15fps 2048k q7 |
+| MK-3590 | IMX900 2048×1536 | 2048×1536, 1920×1200, 1920×1080, 1600×1200, 1280×960, 1280×720, 1024×768, 800×600, 704×576, 640×480, 640×360, 352×288, 320×240 | 60,30,25,20,15,10,5,1 / 60 (WDR 켜면 30까지) | H264 2048×1536 30fps 6144k / H264 640×480 30fps 1024k / JPEG 640×480 15fps 2048k |
+| MK-2525 | SC235 1920×1080 | 1920×1080, 1280×960, 1280×720, 1024×768, 800×600, 704×576, 640×480, 640×360, 352×288, 320×240 | 60,30,25,20,15,10,5,1 / 60 (WDR 켜면 30까지) | H264 1920×1080 30fps 6144k / H264 640×480 30fps 1024k / JPEG 640×480 15fps 2048k |
+| MK-2532 | IMX832 1920×1080 | MK-2525와 같음 | 60,30,25,20,15,10,5,1 / 60 (WDR 켜면 30까지) | MK-2525와 같음 |
+| MK-5555 | SC535 2592×1944 | MK-5535와 같음 | 30,25,20,15,10,5,1 / 30 | MK-5535와 같음 |
 
 #### 8.2.2 media.audio
 
@@ -432,7 +436,7 @@ media에서 쓸 수 있는 키는 `videoEncoders`, `audio`, `osds`, `profiles` �
 
 ### 8.3 imaging 문서 (모든 키)
 
-MK-5535, MK-3590, MK-2525의 이미지 기본값은 같습니다. 세 모델 모두 IR 컷, 외부 주야 입력, DC 조리개, 전동 줌/포커스, WDR, 컬러 저조도 기능이 있습니다. 대부분의 값은 영상 처리(ISP) 파라미터로 바로 쓰입니다. 괄호 안의 영문 약어는 ISP 파라미터 이름입니다.
+MK-5535, MK-3590, MK-2525, MK-5555의 이미지 기본값은 같습니다. MK-2532는 채도(`colorSaturation`)와 색별 색상·채도(`ext.yellowHue` 등)가 모두 128이고 나머지는 같습니다. 모든 모델이 IR 컷, 외부 주야 입력, DC 조리개, 전동 줌/포커스, WDR, 컬러 저조도 기능이 있습니다. 대부분의 값은 영상 처리(ISP) 파라미터로 바로 쓰입니다. 괄호 안의 영문 약어는 ISP 파라미터 이름입니다.
 
 #### 8.3.1 imaging 기본 항목
 
@@ -466,7 +470,7 @@ MK-5535, MK-3590, MK-2525의 이미지 기본값은 같습니다. 세 모델 모
 | exposure.minExposureTime | 실수(µs) | min ≤ max만 검사. 가장 가까운 단계로 맞춤: 33333(1/30), 16667, 8333, 4000, 2000, 1000, 500, 250, 125, 66.7, 33.3(1/30000) | 33.3 | AUTO의 가장 빠른 셔터(ESHN) |
 | exposure.maxExposureTime | 실수(µs) | 위와 같은 단계 | 33333 | AUTO의 가장 느린 셔터(ESHM) |
 | exposure.minGain | 실수 | 0~255 | 0 | 검사만 됨, EN675에서는 사용 안 함 |
-| exposure.maxGain | 실수 | 0~255 (AGC 코드) | 100 | AUTO의 최대 게인(EAGC) |
+| exposure.maxGain | 실수 | 0~255 (AGC 코드) | 255 (v0.9.1 전은 100) | AUTO의 최대 게인(EAGC). 기본값이 상한이라 컬러 저조도 보정의 최대 게인 증가분은 효과가 없음 |
 | exposure.exposureTime | 실수(µs) | 위 셔터 단계. 약 47 ms 이상은 2~64 프레임 장노출(최대 약 2.1 s). 웹은 1/30~1/30000만 제공 | 33333 | MANUAL 셔터(ESHP) |
 | exposure.gain | 실수 | 0~255 | 0 | MANUAL 게인(EAGC) |
 | exposure.minIris / maxIris / iris | 실수(dB) | 검사 없음 | -20 / 0 / 0 (DC 조리개 모델) | EN675에서는 동작 영향 없음(DC 조리개는 ext.dcIris로 제어) |
@@ -493,8 +497,8 @@ MK-5535, MK-3590, MK-2525의 이미지 기본값은 같습니다. 세 모델 모
 | ext.slowShutter | 정수 | 0=끔, 1=x2, 2=x4, 3=x8, -1 | 0 | 0 | 저속 셔터(DSS, EDSS) |
 | ext.deblur | 정수 | 0=보통, 1=디블러, -1 | -1 | 0 | 1이면 AUTO 노출에서 1/250보다 느려지기 전에 게인부터 올림 |
 | ext.dcIris | 정수 | 0=ELC(조리개 개방), 1=ALC(조리개 제어), -1 | 0 | 0 | DC 조리개 렌즈 제어(EION, AUTO 노출에서만) |
-| ext.wdrMode | 정수 | 0=FRAME WDR, 1=LINE HDR, -1 | 0 | 0 | WDR 방식(WMOD). **앱 시작 시에만 적용**. 현재 센서들은 0으로 고정되어 웹에서 숨김 — 바꾸지 말 것 |
-| ext.wdrLine | 정수 | 0=2페이지, 1=3페이지, -1 | -1 | 0 | LINE HDR 페이지 수(WLMD), 시작 시에만 |
+| ext.wdrMode | 정수 | 0=FRAME WDR, 1=LINE HDR, -1 | 0 | 0 | WDR 방식(WMOD). 1은 라인 HDR을 지원하는 센서(MK-2532)에서만 받고, 다른 모델은 거부. 바뀌면 바로 적용 |
+| ext.wdrLine | 정수 | 0=2프레임, 1=3프레임, -1 | -1 | 0 | LINE HDR 프레임 수(WLMD). 바뀌면 바로 적용 |
 | ext.wdrDarkTarget | 정수 | 0~511, -1 | -1 | 256 | WDR 어두운 영역 AE 목표(WBTL) |
 | ext.wdrBrightTarget | 정수 | 0~511, -1 | -1 | 256 | WDR 밝은 영역 AE 목표(WBTS) |
 | ext.wdrMidTarget | 정수 | 0~255, -1 | -1 | 90 | WDR 중간 영역 AE 목표(WBTM) |
@@ -604,7 +608,7 @@ MK-5535, MK-3590, MK-2525의 이미지 기본값은 같습니다. 세 모델 모
 | storagePath | 문자열 | `/`로 시작하는 경로 | `"/mnt/sd"` | **내부값 — 바꾸지 말 것.** SD 카드 마운트 위치이며 웹에서는 읽기 전용. 시작 시 고정 |
 | recordAudio | bool | true/false | true | 스트림에 오디오가 있으면 함께 녹화 |
 
-`hardware.recording`이 꺼져 있으면(모델 기본, 1.3) 이 값이 의미가 없습니다.
+`hardware.recording`이 꺼져 있으면(1.3) 이 값이 의미가 없습니다.
 
 
 ### 8.6 ai 문서 (모든 키) — AI 객체 감지

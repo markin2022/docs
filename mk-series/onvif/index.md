@@ -30,6 +30,7 @@ description: NVR·VMS에서 MK 시리즈 카메라를 ONVIF(Profile S·T·M)로 
 | v1.02 | 2026.12.15 | 펌웨어 v0.7.0 반영: HTTP Digest·RTSP realm `mkin`, 응답 `Server` 헤더 `mkin`, 프라이버시 마스크 최대 4개, MK-2525·MK-3590 60fps |
 | v1.03 | 2026.12.17 | 펌웨어 v0.8.0 반영: 비명 감지 이벤트 `tns1:RuleEngine/AudioDetector/Class`, AI 규칙의 모션 감지 연동(ONVIF 규칙 밖 설정, 규칙을 바꿔도 유지) |
 | v1.04 | 2026.12.17 | 펌웨어 v0.9.0 반영: `GetDeviceInformation`의 `Model`(제품 모델명)·`HardwareId`(하드웨어 모델명)·`FirmwareVersion`(앞 `v` 없음), hardware·name scope, 추가한 프로파일의 RTSP 주소 |
+| v1.05 | 2026.12.17 | 펌웨어 v0.9.1 반영: 시스템 주파수 50Hz일 때 영상 소스·인코더 프레임레이트(25/50), 인증 실패 감사기록 |
 
 ## 1. 기본 정보
 
@@ -205,7 +206,7 @@ print(onvif("/onvif/media2_service",
 
 | Subcode | 원인 |
 | --- | --- |
-| `ter:NotAuthorized` | 인증 실패, 권한 부족 |
+| `ter:NotAuthorized` | 인증 실패, 권한 부족. 인증 실패는 카메라 감사기록에 `ONVIF sign-in failed`로 남음(같은 IP·사용자의 반복은 10분 단위로 묶음) |
 | `ter:InvalidArgVal` / `ter:NoProfile` | 없는 프로파일 토큰 |
 | `ter:InvalidArgVal` / `ter:NoConfig` | 없는 설정 토큰 |
 | `ter:InvalidArgVal` / `ter:ConfigModify` | 지원하지 않는 값 (예: 그 스트림에 없는 해상도) |
@@ -966,7 +967,7 @@ Profile S 클라이언트용입니다. 프로파일과 설정은 Media2와 같�
 | `GetProfiles` / `GetProfile` | 프로파일 (`Profile_1`~`_3`) |
 | `GetStreamUri` | RTSP 주소 |
 | `GetSnapshotUri` | 스냅샷 주소 |
-| `GetVideoSources` | 영상 소스 (해상도, 프레임레이트, Imaging 값) |
+| `GetVideoSources` | 영상 소스 (해상도, 프레임레이트, Imaging 값). 프레임레이트는 장비의 시스템 주파수 기준: 60Hz 30(60fps 모델 60), 50Hz 25(50). 시스템 주파수는 웹·HTTP API에서 바꿈 |
 | `GetVideoEncoderConfiguration(s)` / `…Options` / `SetVideoEncoderConfiguration` | 인코더 (Media2와 같은 값 범위. JPEG·H.264만 표현 가능) |
 | `GetAudio…` / `GetMetadata…` / `GetVideoAnalytics…` | 오디오, 메타데이터, 분석 설정 |
 

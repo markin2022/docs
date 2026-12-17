@@ -11,7 +11,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 >
 > MK 시리즈는 `xxx.cgi?action=...` 형태의 CGI 대신 **JSON REST API**(`/api/v1/...`)를 씁니다. 웹 화면도 이 API만으로 동작하므로, 웹에서 할 수 있는 일은 모두 API로 할 수 있습니다. ONVIF와 같은 기능을 부르므로 웹·API·ONVIF의 설정과 동작이 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 컬러 저조도 보정·영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예, 장치 정보·`brand`·`deviceName`·프로파일 추가는 v0.9.0), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
+> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 컬러 저조도 보정·영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예, 장치 정보·`brand`·`deviceName`·프로파일 추가는 v0.9.0, `sysFreq`·`lineHdr`는 v0.9.1), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
 
 ## 목차
 {: .no_toc}
@@ -30,6 +30,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 | v1.04 | 2026.12.15 | 펌웨어 v0.7.0 반영: RTSP Digest realm `mkin`, 컬러 저조도 보정 `ext.lowlight`·`options.lowlight`, 프라이버시 마스크 최대 4개, 영상에 객체 박스 표시 `videoBoxes`·`ai/models.videoBoxes`, MK-2525·MK-3590 60fps |
 | v1.05 | 2026.12.17 | 펌웨어 v0.8.0 반영: 오디오 파일 `/audio/clips`·`/audio/play`·`/audio/stop`, 오디오 감지 `/audio-detection`, 비명 감지 이벤트 `tns1:RuleEngine/AudioDetector/Class`, 이벤트 동작 `audioActions`, AI 규칙 모션 감지 연동 `*Motion`, 로그인 보안 기본값 꺼짐, 공장 초기화 `event`에 오디오 감지·오디오 파일 포함 |
 | v1.06 | 2026.12.17 | 펌웨어 v0.9.0 반영: 장치 정보 필드(제품명 `MK-CAM_V100`, 하드웨어 모델명 `MK-E5535`, 펌웨어 버전 앞 `v` 없음), `/capabilities`의 `deviceName`, 장치 이름 기본값, 프로파일 추가·삭제와 추가 프로파일의 RTSP 주소(5.1) |
+| v1.07 | 2026.12.17 | 펌웨어 v0.9.1 반영: 영상 소스 `sysFreq`(시스템 주파수 50/60Hz)와 `/capabilities`의 fps 값, `imaging/options`의 `lineHdr`와 `wdrMode` 라인 HDR(MK-2532), 감사기록 반복 집계 |
 
 ## 1. 기본 규칙
 
@@ -574,6 +575,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 
 - `model`은 모델 id(`MK-5535`)로, 펌웨어 파일·백업 파일과 맞출 때 씁니다. `brand.modelName`은 제품 모델명(`<제품명> <하드웨어 모델명>`)입니다.
 - `deviceName`은 웹 화면 왼쪽 위에 표시하는 장치 이름입니다(4.2의 `name`, v0.9.0부터).
+- `video.fps`와 `video.streams[].maxFps`는 지금 시스템 주파수(5.3 `sysFreq`) 기준입니다(v0.9.1부터). 50Hz이면 30 → 25, 60 → 50으로 바뀝니다.
 
 ### 4.2 장치 정보
 
@@ -878,6 +880,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
     "bounds": { "x": 0, "y": 0, "width": 2592, "height": 1944 },
     "rotate": { "mode": "OFF", "degree": 0 },
     "mirror": false,
+    "sysFreq": 60,
     "useCount": 3
   }
 ]
@@ -890,6 +893,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 | `rotate.mode` | `OFF` / `ON` / `AUTO` | `OFF` |
 | `rotate.degree` | `mode`가 `ON`일 때 `0`, `90`(시계 방향, 세로 영상) 또는 `180`. 90°는 H.264/H.265 스트림만 돌아가고 JPEG 스트림은 가로 그대로 나감. 90°일 때 스트림 해상도는 돌아간 크기(예 1080×1920)로 보임 | 0 |
 | `mirror` | `true` 좌우 반전 | `false` |
+| `sysFreq` | 시스템 주파수 `60`(센서 30/60fps) 또는 `50`(25/50fps). 첫 영상 소스만 적용. 바꾸면 스트림 프레임레이트를 새 범위로 옮기고(30 ↔ 25, 60 ↔ 50, 최대값 초과는 최대값) GOP가 1초였으면 함께 바꾼 뒤 스트림을 다시 시작함. v0.9.1부터 | `60` |
 | `sourceToken`, `bounds` | 바꿀 수 없음 | |
 
 ### 5.4 오디오
@@ -986,10 +990,13 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
   "irLedModeMax": 1,
   "lowlight": true,
   "wdr": false,
+  "lineHdr": false,
   "focus": true,
   "iris": true
 }
 ```
+
+`lineHdr`는 WDR이 켜진 상태에서 라인 HDR을 고를 수 있는 센서(MK-2532)일 때 `true`입니다(v0.9.1부터). `false`이면 `ext.wdrMode` 1은 거부됩니다.
 
 ONVIF 항목:
 
@@ -1025,7 +1032,7 @@ ONVIF 항목:
 | `dcIris` | 0~1 | 0 | DC 아이리스 |
 | `hlc` / `hlcLevel` / `hlcColor` | 0~1 / 0~20 / 0~8 | 0 / 18 / 7 | 강한 빛 가리기(HLC) |
 | `highlightSuppression` / `lowlightSuppression` | 0~1 | 1 / 1 | 밝은·어두운 부분 억제 |
-| `wdrMode` / `wdrLine` | 0~1 | 0 | WDR 방식. 현재 모든 모델이 FRAME WDR(0)로 동작하며 1(LINE HDR)은 적용되지 않음 |
+| `wdrMode` / `wdrLine` | 0~1 | 0 | WDR 방식(0 FRAME WDR, 1 LINE HDR)과 LINE HDR 프레임 수(0 2프레임, 1 3프레임). 1은 `options.lineHdr`가 `true`인 센서(MK-2532)만 받고 바로 적용됨. 다른 모델은 FRAME WDR |
 | `wdrDarkTarget` / `wdrBrightTarget` | 0~511 | 256 | WDR 어두운·밝은 목표 |
 | `wdrMidTarget` | 0~255 | 90 | WDR 중간 목표 |
 | `wdrNightDark` | 0~100 | 56 | 야간 WDR 어두운 정도 |
@@ -2302,6 +2309,8 @@ curl -k --digest -u admin:<비밀번호> --data-binary @MK-5535_v0.2.0.mkfw -H '
 ```
 
 `/auditlog/download`는 같은 내용을 CSV 파일로 돌려줍니다.
+
+같은 `who`의 같은 내용이 되풀이되는 기록(웹·ONVIF 로그인 실패, 거부된 요청, RTSP 스트림 시작·종료)은 첫 건만 바로 남고, 이후 10분 동안의 반복은 `"<내용> - repeated 12 times, 10:01:05 to 10:10:58"` 한 줄로 남습니다(v0.9.1부터). RTSP는 `RTSP stream started: Profile_1 (TCP)` / `RTSP stream ended: ...`, ONVIF 인증 실패는 `ONVIF sign-in failed (<동작>)`입니다.
 
 ## 9. ONVIF
 
