@@ -22,6 +22,7 @@ description: MK 시리즈 IP 카메라의 OEM 프로파일(제조사·모델명,
 | 버전 | 날짜 | 내용 |
 | --- | --- | --- |
 | v1.00 | 2026.12.15 | 최초 작성 |
+| v1.01 | 2026.12.17 | 펌웨어 v0.8.0 반영: 모델 기본 OEM 프로파일(녹화·초기 비밀번호 변경 강제 꺼짐), 설정 기본값에 `ai` 문서(8.6) 추가, 로그인 보안 기본값 꺼짐, OEM 창의 '표시 중' 안내와 적용 불러오기 버튼 상태, 녹화 트리거에 비명 감지 |
 
 ## 1. OEM 프로파일이란
 
@@ -38,6 +39,7 @@ OEM 프로파일은 같은 하드웨어를 고객사 제품으로 출하할 때 
 | 단계 | 어디에 | 누가 바꾸나 | 내용 |
 | --- | --- | --- | --- |
 | 모델 프로파일 | 펌웨어 안 | 제조사(펌웨어) | 하드웨어가 가진 기능, 해상도, 렌즈 모듈, 모델 기본값 |
+| 모델 기본 OEM 프로파일 | 펌웨어 안 | 제조사(펌웨어) | 장비에 OEM 파일이 없을 때 쓰는 OEM 프로파일(아래 1.3) |
 | **OEM 프로파일** | 장비 데이터 영역 `oem.json` | 생산·영업(웹에서 파일을 올림) | 제조사·모델명, 기능 끄기, 렌즈 모듈, 초기 비밀번호, 설정 기본값 |
 | 사용자 설정 | 장비 설정 파일 | 사용자 | 공장 초기화하면 OEM 설정 기본값으로 돌아감 |
 
@@ -50,6 +52,18 @@ OEM 프로파일은 같은 하드웨어를 고객사 제품으로 출하할 때 
 - 적용·삭제는 **재부팅 뒤에** 반영됩니다(웹 화면이 알아서 재부팅합니다).
 - **초기 비밀번호와 설정 기본값은 공장 초기화한 설정에만 들어갑니다.** 이미 쓰던 장비에 파일만 올리면 지금 비밀번호와 설정은 그대로입니다.
 - 파일이 깨져 있으면 장비는 파일을 무시하고 모델 기본값으로 동작합니다.
+
+### 1.3 모델 기본 OEM 프로파일
+
+모든 모델은 펌웨어 안에 **기본 OEM 프로파일**을 가지고 출하됩니다. 장비에 OEM 파일이 없으면 이 프로파일이 적용됩니다(OEM 창과 `GET /api/v1/system/oem`의 적용 여부는 '적용된 OEM 프로파일 없음').
+
+| 모델 | 기본 OEM 프로파일 |
+| --- | --- |
+| MK-5535 / MK-3590 / MK-2525 | 녹화 꺼짐(`hardware.recording: false`), 첫 로그인 비밀번호 변경 강제 꺼짐(`software.forcePasswordChange: false`) |
+
+- 장비에 올린 OEM 파일은 이 기본 OEM 프로파일 **위에 합쳐집니다.** 파일에 적지 않은 항목은 기본 OEM 프로파일 값 그대로입니다.
+- 그래서 녹화를 쓰는 제품은 OEM 파일에 `"hardware": { "recording": true }`를, 첫 로그인 때 비밀번호를 바꾸게 하려면 `"software": { "forcePasswordChange": true }`를 **직접 적어야** 합니다. 기본 OEM 프로파일이 끈 기능은 1.2의 '끄기만' 규칙과 달리 OEM 파일로 다시 켤 수 있습니다(모델 하드웨어에 있는 기능만).
+- OEM 창의 '기본 프로파일 불러오기'는 이 기본 OEM 프로파일 값을 불러옵니다.
 
 ## 2. 바꿀 수 있는 항목
 
@@ -68,7 +82,7 @@ OEM 프로파일은 같은 하드웨어를 고객사 제품으로 출하할 때 
 | 오디오 | `hardware.audio` | 불리언 | 마이크·스피커, 듣기/말하기, 오디오 메뉴가 사라짐 |
 | 디지털 입력 | `hardware.digitalInput` | 불리언 또는 개수 | DI가 사라짐. 숫자를 주면 그 개수까지만(모델 개수 이하) |
 | 릴레이 출력 | `hardware.relayOutput` | 불리언 또는 개수 | 릴레이·이벤트 동작이 사라짐. 숫자를 주면 그 개수까지만 |
-| 녹화 | `hardware.recording` | 불리언 | 녹화·재생·SD 카드 메뉴가 사라짐 |
+| 녹화 | `hardware.recording` | 불리언, 모델 기본 `false`(1.3) | 녹화·재생·SD 카드 메뉴가 사라짐. 녹화를 쓰려면 `true`로 적음 |
 | 렌즈 모듈 | `hardware.lens` | 모듈 id 또는 `none` | 줌/포커스 모듈을 고정. 유지보수 화면의 모듈 선택이 사라짐. 생략하면 장비에서 고른 모듈 |
 
 MK-5535의 모듈 id는 `yt30028`, `yt30017`입니다.
@@ -77,8 +91,8 @@ MK-5535의 모듈 id는 `yt30028`, `yt30017`입니다.
 
 | 항목 | JSON 키 | 값 | 설명 |
 | --- | --- | --- | --- |
-| 첫 로그인 비밀번호 변경 강제 | `software.forcePasswordChange` | 불리언, 기본 `true` | `false`면 초기 비밀번호로 바로 사용. 빈 비밀번호나 규칙에 맞지 않는 비밀번호는 항상 변경 강제 |
-| 초기 비밀번호 | `software.defaultPassword` | 문자열(비밀번호 규칙) | 공장 초기화 후 `admin` 비밀번호. 생략하면 펌웨어 기본 비밀번호(`1234`)이고 첫 로그인 때 변경 |
+| 첫 로그인 비밀번호 변경 강제 | `software.forcePasswordChange` | 불리언, 모델 기본 `false`(1.3) | `true`면 공장 초기화 후 첫 로그인 때 '초기 비밀번호 변경' 화면이 나오고, 비밀번호를 정하기 전에는 웹·장치 검색 외의 서비스(RTSP, ONVIF 등)가 꺼져 있음. `false`면 초기 비밀번호(규칙에 맞지 않는 `1234` 포함)로 바로 사용. 빈 비밀번호는 항상 변경 강제 |
+| 초기 비밀번호 | `software.defaultPassword` | 문자열(비밀번호 규칙) | 공장 초기화 후 `admin` 비밀번호. 생략하면 펌웨어 기본 비밀번호(`1234`) |
 | 줌·포커스 | `software.zoomFocus` | 불리언 | `false`면 전동 렌즈 줌·포커스·PTZ가 사라짐 |
 | MQTT | `software.mqtt` | 불리언 | `false`면 MQTT 메뉴·ONVIF 이벤트 브로커가 사라짐 |
 | ONVIF 인증 선택 | `software.onvifAuthOption` | 불리언 | `false`면 ONVIF 인증이 항상 필수, '인증 필수' 옵션이 숨겨짐 |
@@ -94,7 +108,7 @@ MK-5535의 모듈 id는 `yt30028`, `yt30017`입니다.
 
 ### 2.4 설정 기본값 (`defaults`)
 
-공장 초기화했을 때 장비가 시작하는 설정입니다. 설정 문서 다섯 개에서 다음 키를 바꿀 수 있습니다. 항목별 범위와 설명은 [8장](#8-설정-기본값-항목별-범위와-설명)에 있습니다.
+공장 초기화했을 때 장비가 시작하는 설정입니다. 설정 문서 여섯 개에서 다음 키를 바꿀 수 있습니다. 항목별 범위와 설명은 [8장](#8-설정-기본값-항목별-범위와-설명)에 있습니다.
 
 | 설정 문서 | 바꿀 수 있는 키 |
 | --- | --- |
@@ -102,6 +116,7 @@ MK-5535의 모듈 id는 `yt30028`, `yt30017`입니다.
 | `media` (영상·오디오) | `videoEncoders`, `audio`, `osds` |
 | `imaging` (이미지) | 모든 키 |
 | `analytics` (모션 감지) | 모든 키 |
+| `ai` (AI 객체 감지) | 모든 키 |
 | `recording` (녹화) | 모든 키 |
 
 - 사용자·비밀번호·인증서는 여기서 바꿀 수 없습니다(초기 비밀번호는 `software.defaultPassword`).
@@ -115,17 +130,17 @@ MK-5535의 모듈 id는 `yt30028`, `yt30017`입니다.
 
 시험 장비 한 대에서 원하는 상태를 만들어 파일로 받은 뒤, 같은 모델의 다른 장비에 올립니다.
 
-1. **설정을 맞춥니다.** 시험 장비의 웹 설정 화면에서 출하할 설정(웹 언어, 시간대·NTP, 네트워크, 서비스, 스트림, OSD, 이미지, 모션 감지, 녹화 등)을 원하는 값으로 바꿉니다.
+1. **설정을 맞춥니다.** 시험 장비의 웹 설정 화면에서 출하할 설정(웹 언어, 시간대·NTP, 네트워크, 서비스, 스트림, OSD, 이미지, 모션 감지, AI 객체 감지, 녹화 등)을 원하는 값으로 바꿉니다.
 2. **OEM 창을 엽니다.** 관리자로 로그인 → **설정 › 시스템 › 장치 정보** → **모델명을 더블클릭**합니다. OEM 프로파일 창이 새 창으로 열립니다(브라우저의 팝업 차단을 풀어 둡니다).
 3. **OEM 프로파일 탭**
-   - '기본 프로파일 불러오기'로 모델 그대로의 값에서 시작합니다(이미 적용된 OEM에서 고치려면 '적용 프로파일 불러오기').
+   - '기본 프로파일 불러오기'로 모델 기본 OEM 프로파일(1.3)에서 시작합니다(이미 적용된 OEM에서 고치려면 '적용 프로파일 불러오기'). 버튼 옆에 지금 탭에 보이는 값이 '표시 중: 기본 프로파일' / '표시 중: 적용 프로파일'로 나옵니다. 적용된 OEM 파일이 없으면 '적용 프로파일 불러오기'는 누를 수 없습니다.
    - 제조사·모델명·로그인 화면 문구를 입력하고, 끌 기능의 체크를 풉니다. 렌즈 모듈을 고정하려면 고릅니다.
 4. **설정 기본값 탭**
-   - **계정**: 초기 비밀번호(admin)를 켜고 입력하면 공장 초기화 후 그 비밀번호가 됩니다. 끄면 펌웨어 기본 비밀번호(`1234`, 첫 로그인 때 변경)입니다. 규칙에 맞지 않으면 바로 경고합니다.
+   - **계정**: 초기 비밀번호(admin)를 켜고 입력하면 공장 초기화 후 그 비밀번호가 됩니다. 끄면 펌웨어 기본 비밀번호(`1234`)입니다. 첫 로그인 때 바꾸게 할지는 OEM 프로파일 탭의 '첫 로그인 비밀번호 변경 강제'로 정합니다. 규칙에 맞지 않으면 바로 경고합니다.
    - **'현재 설정값을 기본값으로'**를 누릅니다. 1단계에서 맞춘 지금 설정을 설정 기본값으로 가져옵니다.
    - 아래 **'장비 기본값과 다른 설정'** 목록에 장비 기본값과 다른 항목이 `문서.키`(예 `device.webLanguage`, `imaging.ext`)로 나옵니다. 값 하나짜리 항목은 `기본값 → 새 값`도 함께 보입니다.
    - 기본값으로 넣지 않을 항목은 **체크를 풉니다.** 체크를 푼 항목은 장비 기본값을 씁니다.
-   - '기본 설정값 불러오기'는 장비 원래 기본값으로, '적용 설정값 불러오기'는 지금 적용된 OEM 기본값으로 되돌립니다.
+   - '기본 설정값 불러오기'는 장비 원래 기본값으로, '적용 설정값 불러오기'는 지금 적용된 OEM 기본값으로 되돌립니다. 적용된 OEM 파일에 설정 기본값이 없으면 '적용 설정값 불러오기'는 누를 수 없습니다. 버튼 옆에 '표시 중: 기본 설정값' / '적용 설정값' / '현재 설정값'이 나옵니다.
 5. **PC로 저장**: 두 탭을 합친 OEM 파일을 받습니다. 파일 이름은 `oem_<적용 모델명>(<기본 모델명>)_<제조사>.json`입니다(예 `oem_AC-5000(MK-5535)_ACME.json`).
    - 이 파일에는 바꾸지 않은 항목도 모두 들어갑니다. 장비에 적용할 때는 장비 기본값과 다른 값만 저장됩니다.
    - 장비에 이미 저장된 초기 비밀번호는 파일에 들어가지 않습니다. 배포할 파일에는 초기 비밀번호를 화면에서 다시 입력한 뒤 저장합니다.
@@ -202,7 +217,8 @@ XML로도 쓸 수 있습니다. 루트는 `<Oem>`(`<OemTool>`도 허용)이고, 
 | 끈 기능 | 웹 메뉴(오디오·녹화·MQTT·DDNS·PTZ 등), VMS의 오디오·PTZ·릴레이 | 보이지 않음 |
 | 렌즈 모듈 | 설정 › 시스템 › 유지보수 | 모듈 선택이 없음. 줌 범위가 그 모듈에 맞음 |
 | 인증 옵션 | 설정 › 네트워크 › 서비스 › ONVIF / RTSP | 끈 옵션이 숨겨짐. 비밀번호 없는 RTSP·ONVIF 접속이 거부됨 |
-| 초기 비밀번호 | 공장 초기화 후 첫 접속 | 초기 상태 화면에 OEM 초기 비밀번호 입력 칸. `forcePasswordChange: false`면 그 비밀번호로 바로 로그인 |
+| 초기 비밀번호 | 공장 초기화 후 첫 접속 | `forcePasswordChange: true`면 초기 상태 화면에 OEM 초기 비밀번호 입력 칸. `false`(모델 기본)면 그 비밀번호로 바로 로그인 |
+| 녹화 | 웹 메뉴 | `hardware.recording: true`를 적었으면 녹화 재생·설정 › 녹화 메뉴가 보임. 적지 않으면 모델 기본대로 보이지 않음 |
 | 설정 기본값 | 공장 초기화 후 각 설정 화면 | OEM 기본값(언어, IP, 스트림, 이미지 등) |
 | 유지 | 펌웨어 업그레이드, 공장 초기화 후 | OEM 프로파일이 남아 있음 |
 
@@ -223,6 +239,8 @@ OEM 파일로 줌/포커스 모듈이 바뀌면(적용 또는 삭제), 다음 �
 | 설정 기본값이 반영되지 않음 | 공장 초기화를 하지 않음. 또는 바꿀 수 없는 키(2.4) |
 | 여러 장비가 같은 IP로 시작함 | 고정 IP가 설정 기본값에 들어감. `device.networkInterface`를 빼고 다시 만듦(3.1 주의) |
 | 기능을 켰는데 메뉴가 없음 | 모델에 없는 하드웨어. OEM은 끄기만 함 |
+| 녹화 메뉴가 없음 | 모델 기본 OEM 프로파일이 녹화를 끔(1.3). OEM 파일에 `hardware.recording: true`를 적어 올림 |
+| 공장 초기화 후 비밀번호 변경 화면이 나오지 않음 | 모델 기본은 변경 강제 꺼짐(1.3). 필요하면 `software.forcePasswordChange: true`를 적어 올림 |
 | OEM 창이 열리지 않음 | 관리자가 아니거나 브라우저 팝업 차단 |
 | OEM을 지우고 싶음 | OEM 창 › 삭제. 모델 기본으로 재부팅(사용자 설정은 남음) |
 
@@ -317,10 +335,10 @@ OEM 파일로 줌/포커스 모듈이 바뀌면(적용 또는 삭제), 다음 �
 
 | 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
 |---|---|---|---|---|
-| loginSecurity.autoLogout | bool | true/false | true | 입력 없으면 웹 자동 로그아웃 |
+| loginSecurity.autoLogout | bool | true/false | false | 입력 없으면 웹 자동 로그아웃 |
 | loginSecurity.autoLogoutMin | 정수 | 5~1440 (분) | 10 | 자동 로그아웃 시간 |
 | loginSecurity.autoLogoutExceptLive | bool | true/false | false | 라이브 화면에서는 자동 로그아웃 안 함 |
-| loginSecurity.lockout | bool | true/false | true | 연속 로그인 실패 시 계정 잠금 |
+| loginSecurity.lockout | bool | true/false | false | 연속 로그인 실패 시 계정 잠금 |
 | loginSecurity.maxFailures | 정수 | 5~20 | 5 | 잠금까지 연속 실패 횟수 |
 | loginSecurity.lockMin | 정수 | 5~1440 (분) | 5 | 잠금 시간 |
 
@@ -558,7 +576,7 @@ MK-5535, MK-3590, MK-2525의 이미지 기본값은 같습니다. 세 모델 모
 | enabled | bool | true/false | false | 녹화 사용(SD 카드) |
 | mode | 문자열 | `Always`(연속) / `Schedule`(일정 연속) / `Event`(이벤트) | `"Event"` | 녹화 방식 |
 | sourceProfile | 문자열 | `Profile_1`~`Profile_3` (기본 스트림만) | `"Profile_1"` | 녹화할 스트림(스트림 1~3) |
-| triggerFilter | 문자열 | 토픽을 `\|`로 구분. 예: `tns1:RuleEngine/CellMotionDetector/Motion`, `tns1:Device/Trigger/DigitalInput`, `tns1:RuleEngine/FieldDetector/ObjectsInside`, `tns1:RuleEngine/LoiteringDetector/ObjectIsLoitering`, `tns1:RuleEngine/LineDetector/Crossed`, `tns1:RuleEngine/ObjectAppearing`, `tns1:RuleEngine/ObjectsMissing`, `tns1:RuleEngine/mk:ObjectDetector/ObjectDetected`. 검사 없음(빈 값 = 트리거 없음) | `"tns1:RuleEngine/CellMotionDetector/Motion\|tns1:Device/Trigger/DigitalInput"` | Event 모드의 녹화 트리거 |
+| triggerFilter | 문자열 | 토픽을 `\|`로 구분. 예: `tns1:RuleEngine/CellMotionDetector/Motion`, `tns1:Device/Trigger/DigitalInput`, `tns1:RuleEngine/FieldDetector/ObjectsInside`, `tns1:RuleEngine/LoiteringDetector/ObjectIsLoitering`, `tns1:RuleEngine/LineDetector/Crossed`, `tns1:RuleEngine/ObjectAppearing`, `tns1:RuleEngine/ObjectsMissing`, `tns1:RuleEngine/mk:ObjectDetector/ObjectDetected`, `tns1:RuleEngine/AudioDetector/Class`(비명 감지). 검사 없음(빈 값 = 트리거 없음) | `"tns1:RuleEngine/CellMotionDetector/Motion\|tns1:Device/Trigger/DigitalInput"` | Event 모드의 녹화 트리거 |
 | postEventSec | 정수 | 0~600 (초) | 10 | 이벤트 끝난 뒤 계속 녹화하는 시간 |
 | schedule | 문자열 | 빈 값(매시간) 또는 `0`/`1` 168자: 일요일 0시부터 1시간 단위(일·월·…·토 × 24), 장치 현지 시각 | `""` | Schedule 모드의 녹화 시간표 |
 | segmentSec | 정수 | 30~3600 (초) | 300 | 녹화 파일 길이 |
@@ -566,10 +584,37 @@ MK-5535, MK-3590, MK-2525의 이미지 기본값은 같습니다. 세 모델 모
 | storagePath | 문자열 | `/`로 시작하는 경로 | `"/mnt/sd"` | **내부값 — 바꾸지 말 것.** SD 카드 마운트 위치이며 웹에서는 읽기 전용. 시작 시 고정 |
 | recordAudio | bool | true/false | true | 스트림에 오디오가 있으면 함께 녹화 |
 
-`hardware.recording`을 끈 OEM 프로파일에서는 이 값이 의미가 없습니다.
+`hardware.recording`이 꺼져 있으면(모델 기본, 1.3) 이 값이 의미가 없습니다.
 
 
-### 8.6 장비마다 달라야 하는 값 (주의)
+### 8.6 ai 문서 (모든 키) — AI 객체 감지
+
+좌표는 영상 크기에 대한 비율(0~1, 왼쪽 위가 0, y는 아래로)입니다. 배열(`classes`, `regions`, `lines`, `exclusions`)은 통째로 바뀝니다.
+
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
+|---|---|---|---|---|
+| enabled | bool | true/false | false | AI 객체 감지 사용 |
+| model | 문자열 | 장비의 모델 이름 | `"OBJECTS"` | 감지 모델 |
+| fps | 정수 | 5~15 | 10 | 분석 프레임레이트 |
+| speed | 정수 | 1~7 | 7 | NPU 속도(높을수록 빠르고 전력을 더 씀) |
+| minObjectWidth / minObjectHeight | 정수 | 0 또는 32~영상의 절반 (픽셀) | 0 | 최소 객체 크기. 0이면 1920×1080 기준 64×64를 해상도에 맞춘 값 |
+| maxObjectWidth / maxObjectHeight | 정수 | 위와 같음 | 0 | 최대 객체 크기. 0이면 1920×1080 기준 512×512를 해상도에 맞춘 값 |
+| classes[].label | 문자열 | 모델 라벨(예 `PERSON`) | 모델의 모든 라벨 | 객체 종류 |
+| classes[].enabled / threshold / color | bool / 정수 / 문자열 | — / 10~90 (%) / `#rrggbb` 또는 빈 값 | true / 50 / 종류별 기본 색 | 종류 사용, 최소 신뢰도, 표시 색 |
+| regions[] (최대 4) | 객체 | `name`, `enabled`, `polygon`(점 3~8개), `classes`(빈 값 = 켠 모든 종류), `intrusion`, `appearance`, `disappearance`, `loitering`, `loiteringSec`(5~600), `intrusionMotion`·`appearanceMotion`·`disappearanceMotion`·`loiteringMotion`(모션 감지 연동) | `[]` | 영역 규칙 |
+| lines[] (최대 4) | 객체 | `name`, `enabled`, `a`·`b`(점), `classes`, `entering`, `exiting`, `enteringMotion`·`exitingMotion` | `[]` | 선 규칙 |
+| exclusions[] (최대 4) | 객체 | `name`, `enabled`, `polygon` | `[]` | 제외 영역 |
+| snapshots.enabled / bestShot / ruleEvents | bool | true/false | false / true / true | 객체 스냅샷, 베스트샷, 규칙 이벤트 스냅샷 |
+| snapshots.stream | 문자열 | 비디오 인코더 구성 토큰, 빈 값 = 첫 스트림 | `""` | 스냅샷을 잘라 낼 스트림 |
+| videoBoxes.enabled | bool | true/false | false | 영상에 객체 박스 표시 |
+| videoBoxes.shape | 문자열 | `outline` / `fill` | `"outline"` | 테두리 / 채움(객체 가림) |
+| videoBoxes.color | 문자열 | `#rrggbb` 또는 빈 값(종류별 색) | `""` | 박스 색 |
+| videoBoxes.opacity | 정수 | 100 / 50 / 25 | 100 | 채움 불투명도 |
+| onvifModuleName / onvifModuleListed | 문자열 / bool | — | `"ObjectDetection"` / true | **내부값.** ONVIF 분석 모듈 이름과 목록 표시 |
+
+- 영역·선은 설치 장면에 맞춘 값이므로 장비마다 설치 위치가 다르면 기본값으로 알맞지 않습니다(8.7).
+
+### 8.7 장비마다 달라야 하는 값 (주의)
 
 '현재 설정값을 기본값으로'를 쓰면 이 장비의 값이 그대로 들어갑니다. 아래 항목은 같은 파일을 받는 모든 장비에 같은 값이 들어가 문제가 될 수 있으니, OEM 창의 목록에서 체크를 풀거나 시험 장비를 기본 상태로 둔 뒤 만듭니다.
 
@@ -589,6 +634,7 @@ MK-5535, MK-3590, MK-2525의 이미지 기본값은 같습니다. 세 모델 모
 | imaging.ext.focusMode / afSpeed, focus.* | 렌즈 모듈별 값(-1이면 렌즈에서 읽음). 다른 렌즈 모듈 장치에 복사 부적합 |
 | imaging.whiteBalance MANUAL + crGain/cbGain, exposure MANUAL | 특정 장면(조명)에 맞춘 값 |
 | analytics …ActiveCells | 장면별 감지 영역 |
+| ai.regions / lines / exclusions | 장면별 규칙·제외 영역 |
 | recording.storagePath | 바꾸면 SD 녹화가 동작하지 않음 |
 
 - 시험 장비에서 시험용으로 바꿔 둔 값(녹화 켜짐, 수동 노출·화이트 밸런스, 렌즈 잠금 등)도 그대로 들어갑니다. 파일을 만들기 전에 확인합니다.

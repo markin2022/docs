@@ -28,6 +28,7 @@ description: NVR·VMS에서 MK 시리즈 카메라를 ONVIF(Profile S·T·M)로 
 | v1.00 | 2026.12.11 | 최초 작성 |
 | v1.01 | 2026.12.12 | 펌웨어 v0.5.0 반영: 회전 90°, 객체 크기 픽셀 단위, 메타데이터·이벤트 `ImageRef`, 제외 영역 안내, 화질·모션 기본값 |
 | v1.02 | 2026.12.15 | 펌웨어 v0.7.0 반영: HTTP Digest·RTSP realm `mkin`, 응답 `Server` 헤더 `mkin`, 프라이버시 마스크 최대 4개, MK-2525·MK-3590 60fps |
+| v1.03 | 2026.12.17 | 펌웨어 v0.8.0 반영: 비명 감지 이벤트 `tns1:RuleEngine/AudioDetector/Class`, AI 규칙의 모션 감지 연동(ONVIF 규칙 밖 설정, 규칙을 바꿔도 유지) |
 
 ## 1. 기본 정보
 
@@ -132,7 +133,7 @@ WS-UsernameToken 요청 예 (`GetUsers`):
 | Created | UTC. 웹의 ONVIF 설정에서 "시각 오차 허용"을 켜면 카메라 시계와 그 이상 차이 나는 요청을 거부합니다. 연동 전에 `GetSystemDateAndTime`으로 시계 차이를 구해 `Created`에 반영하십시오 |
 | 인증 없이 되는 요청 | `GetSystemDateAndTime`, `GetServices`, `GetCapabilities`, `GetServiceCapabilities`, `GetWsdlUrl`, `GetHostname`, `GetEndpointReference` 등 ONVIF 규격이 정한 요청 |
 | 인증 방식 제한 | 웹의 **설정 → 네트워크 → 서비스 → ONVIF**에서 WS-UsernameToken, HTTP Digest를 각각 끌 수 있습니다 |
-| 로그인 잠금 | 비밀번호를 여러 번 틀리면 웹·RTSP와 함께 잠깁니다([HTTP API 4.4절](../api/#44-로그인-보안)) |
+| 로그인 잠금 | 웹의 로그인 실패 제한(기본 꺼짐)은 웹 API에만 적용되며 ONVIF·RTSP 요청은 잠그지 않습니다([HTTP API 4.4절](../api/#44-로그인-보안)) |
 
 Python 예 (표준 라이브러리만 사용):
 
@@ -1147,6 +1148,7 @@ WDR, Defog, DNR, 주야간 전환 시간 같은 세부 설정은 ONVIF 항목에
 | `tns1:RuleEngine/ObjectAppearing` | 같음 | `ObjectId`, `ImageRef` | 순간 (AI 나타남) |
 | `tns1:RuleEngine/ObjectsMissing` | 같음 | `ObjectId`, `ImageRef` | 순간 (AI 사라짐) |
 | `tns1:RuleEngine/mk:ObjectDetector/ObjectDetected` | `VideoSourceConfigurationToken` | `IsDetected` (감지된 종류) | 상태 (AI 객체 있음) |
+| `tns1:RuleEngine/AudioDetector/Class` | `AudioSource` (오디오 소스 토큰), `Rule` (`ScreamDetector`) | `Class` (`tt:StringList`, `scream`), `Score` (`tt:FloatList`, 0~1), `Loudness` (dBFS) | 순간 (비명 감지, 마이크가 있는 모델) |
 | `tns1:VideoSource/GlobalSceneChange/ImagingService` | `Source` | `State` (bool) | 상태 (화면 가림·급변) |
 | `tns1:VideoSource/SignalLoss` | `Source` | `State` (bool) | 상태 (영상 신호 없음) |
 | `tns1:VideoSource/DayNightVision` | `VideoSourceToken` | `State` (bool, `true`=야간) | 상태 |
@@ -1160,6 +1162,9 @@ WDR, Defog, DNR, 주야간 전환 시간 같은 세부 설정은 ONVIF 항목에
 | `tns1:PTZController/PTZPresets/PresetReached` | `PTZConfigurationToken` | `PresetToken` | 순간 |
 
 `mk:`가 붙은 토픽은 MK 시리즈 확장입니다(`xmlns:mk`는 `GetEventProperties` 응답에 있음). 표준 토픽만 다루는 NVR은 무시해도 됩니다.
+
+- 비명 감지 이벤트는 ONVIF Analytics 규격 Annex H.1의 오디오 분류 이벤트 형식입니다. 웹 **설정 › 이벤트 › 오디오 감지**나 [HTTP API 6.6절](../api/#66-오디오-감지-비명)에서 켭니다(ONVIF 분석 규칙으로는 설정하지 않음). 마이크가 꺼져 있으면 오지 않습니다.
+- AI 규칙 이벤트에 '모션 감지 연동'을 켜면(웹 **설정 › 이벤트 › AI 객체 감지**의 규칙 이벤트 표), 그 이벤트가 날 때 `CellMotionDetector/Motion`과 `VideoSource/MotionAlarm`도 `true`가 됩니다. 영역 침입·배회는 이어지는 동안, 나타남·사라짐·라인 통과는 3초 동안입니다. 모션 이벤트만 받는 NVR에서 AI 이벤트로 녹화할 때 씁니다.
 
 ### 6.2 Pull-point 구독
 
@@ -1633,6 +1638,8 @@ MQTT 토픽은 ONVIF 규격(Core 9.12)의 `onvif-ej` 형식입니다. `<TopicPre
 | `tt:FieldDetector` | AI 영역: 침입·나타남·사라짐·배회 | 영역 4개 (`LoiteringDetector` 포함) |
 | `tt:LoiteringDetector` | AI 영역: 배회만 | |
 | `tt:LineDetector` | AI 라인 통과 | 4 |
+
+- AI 규칙의 모션 감지 연동(6.1절)은 ONVIF 규칙 파라미터에 없습니다. `ModifyRules`로 규칙을 바꿔도 **같은 이름의 규칙**이면 연동 설정이 그대로 남고, 새 이름의 규칙은 꺼진 상태로 만들어집니다.
 
 **CreateRules** (AI 영역 "Gate": 사람·차 침입, 10초 배회):
 

@@ -11,7 +11,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 >
 > MK 시리즈는 `xxx.cgi?action=...` 형태의 CGI 대신 **JSON REST API**(`/api/v1/...`)를 씁니다. 웹 화면도 이 API만으로 동작하므로, 웹에서 할 수 있는 일은 모두 API로 할 수 있습니다. ONVIF와 같은 기능을 부르므로 웹·API·ONVIF의 설정과 동작이 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 컬러 저조도 보정·영상에 객체 박스 표시는 v0.7.0), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
+> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 컬러 저조도 보정·영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
 
 ## 목차
 {: .no_toc}
@@ -28,6 +28,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 | v1.02 | 2026.12.11 | ONVIF 연동 매뉴얼 링크, 프라이버시 마스크 최대 32개, OSD 글자 크기 32~100, 저속 셔터 x8까지 |
 | v1.03 | 2026.12.12 | 펌웨어 v0.5.0 반영: AI 객체 크기(픽셀)·제외 영역·객체 스냅샷 설정, 객체 스냅샷 API, 이벤트·MQTT `ImageRef`, 회전 90°, 화질·모션 기본값, `wdrMode` LINE HDR 미적용 |
 | v1.04 | 2026.12.15 | 펌웨어 v0.7.0 반영: RTSP Digest realm `mkin`, 컬러 저조도 보정 `ext.lowlight`·`options.lowlight`, 프라이버시 마스크 최대 4개, 영상에 객체 박스 표시 `videoBoxes`·`ai/models.videoBoxes`, MK-2525·MK-3590 60fps |
+| v1.05 | 2026.12.17 | 펌웨어 v0.8.0 반영: 오디오 파일 `/audio/clips`·`/audio/play`·`/audio/stop`, 오디오 감지 `/audio-detection`, 비명 감지 이벤트 `tns1:RuleEngine/AudioDetector/Class`, 이벤트 동작 `audioActions`, AI 규칙 모션 감지 연동 `*Motion`, 로그인 보안 기본값 꺼짐, 공장 초기화 `event`에 오디오 감지·오디오 파일 포함 |
 
 ## 1. 기본 규칙
 
@@ -78,8 +79,8 @@ WWW-Authenticate: Digest realm="mkin_cam", qop="auth", algorithm=MD5, nonce="000
 
 | 상황 | 응답 |
 | --- | --- |
-| 공장 초기 상태(초기 비밀번호 변경 전) | `/session`, `/capabilities`, `PUT /session/password` 말고는 `403 PasswordChangeRequired` |
-| 로그인 연속 실패 (기본 5회) | 그 계정을 잠시 막음: `403 LoginLocked`, `Retry-After` 헤더에 남은 초 |
+| 공장 초기 상태(초기 비밀번호 변경 전, OEM 프로파일로 변경 강제를 켠 제품만) | `/session`, `/capabilities`, `PUT /session/password` 말고는 `403 PasswordChangeRequired` |
+| 로그인 연속 실패 (로그인 실패 제한을 켰을 때, 기본 5회) | 그 계정을 잠시 막음: `403 LoginLocked`, `Retry-After` 헤더에 남은 초 |
 
 ### 1.3 메서드
 
@@ -668,19 +669,22 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 응답:
 
 ```json
-{ "autoLogout": true, "autoLogoutMin": 10, "autoLogoutExceptLive": false, "lockout": true, "maxFailures": 5, "lockMin": 5 }
+{ "autoLogout": false, "autoLogoutMin": 10, "autoLogoutExceptLive": false, "lockout": false, "maxFailures": 5, "lockMin": 5 }
 ```
 
 | 필드 | 형식 | 값 범위 | 기본값 |
 | --- | --- | --- | --- |
-| `autoLogout` | bool | 웹 화면 자동 로그아웃 | `true` |
+| `autoLogout` | bool | 웹 화면 자동 로그아웃 | `false` |
 | `autoLogoutMin` | int | 5~1440 (분) | 10 |
 | `autoLogoutExceptLive` | bool | 라이브 화면에서는 자동 로그아웃 안 함 | `false` |
-| `lockout` | bool | 로그인 실패가 이어지면 계정을 잠시 막음 | `true` |
+| `lockout` | bool | 로그인 실패가 이어지면 계정을 잠시 막음 | `false` |
 | `maxFailures` | int | 5~20 (연속 실패 횟수) | 5 |
 | `lockMin` | int | 5~1440 (막는 시간, 분) | 5 |
 
 범위를 벗어나면 `400 {"error":{"code":"InvalidArgVal","message":"maxFailures: 5..20"}}`처럼 응답합니다.
+
+- 잠금은 웹 API만 해당합니다(ONVIF·RTSP·장치 검색은 아님).
+- 장치 검색 툴(mInstaller)이 보내는 요청(스냅샷, 로그, 재부팅 등)은 User-Agent에 장치 검색 공유 키로 만든 서명(`mk-installer/<64 hex>`)이 붙습니다. 서명이 맞는 요청의 로그인 실패는 횟수에 들어가지 않고, 잠금으로 거부되지 않으며, 감사기록에도 남지 않습니다. 서명 방법은 [M 프로토콜 5.1절](../../protocol/m/#51-인스톨러의-httprtsp-요청-서명)을 봅니다.
 
 ### 4.5 ONVIF 설정
 
@@ -894,6 +898,8 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 | `outputEnabled` | 스피커 켜기 (양방향 오디오) | `true` |
 | `outputLevel` | 0~100 (스피커 볼륨) | 50 |
 | `hasInput`, `hasOutput`, `stats` | 조회 전용 | |
+
+오디오 감지(6.6)는 `inputEnabled`, 오디오 파일 재생(6.7)은 `outputEnabled`가 켜져 있어야 동작합니다.
 
 ### 5.5 영상 조정 (ISP)
 
@@ -1268,6 +1274,7 @@ MK-5535의 이벤트 토픽:
 | `tns1:RuleEngine/ObjectAppearing` | 순간 | `ObjectId`, `ImageRef` | AI 영역에 나타남 |
 | `tns1:RuleEngine/ObjectsMissing` | 순간 | `ObjectId`, `ImageRef` | AI 영역에서 사라짐 |
 | `tns1:RuleEngine/mk:ObjectDetector/ObjectDetected` | 상태 | `IsDetected` | AI 객체가 화면에 있음 |
+| `tns1:RuleEngine/AudioDetector/Class` | 순간 | `Class`(`scream`), `Score`(0~1), `Loudness`(dBFS) | 비명 감지 (마이크가 있는 모델. 소스 `AudioSource`, `Rule` = `ScreamDetector`) |
 | `tns1:VideoSource/SignalLoss` | 상태 | `State` | 영상 신호 끊김 |
 | `tns1:VideoSource/DayNightVision` | 상태 | `State` | 주간·야간 전환 |
 | `tns1:Device/Trigger/DigitalInput` | 상태 | `LogicalState` | 디지털 입력 |
@@ -1382,19 +1389,22 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 | 릴레이 `delayTime` | xs:duration, 0 이상 (예: `PT1S`, `PT0.5S`). `Monostable`일 때 켜져 있는 시간 | `PT1S` |
 | `state` | `active`(켜기) / `inactive`(끄기) | |
 
-### 6.4 이벤트 → 릴레이 동작
+### 6.4 이벤트 동작 (릴레이·오디오 재생)
 
 | 요청 | 권한 |
 | --- | --- |
 | `GET /api/v1/actions` | User |
 | `PUT /api/v1/actions` | Operator |
 
-요청 (모션이 감지되면 릴레이를 5초 켜기):
+요청 (모션이 감지되면 릴레이를 5초 켜기, 비명이 감지되면 오디오 파일 `clip1`을 두 번 재생):
 
 ```json
 {
   "relayActions": [
     { "name": "Motion relay", "enabled": true, "triggerFilter": "tns1:RuleEngine/CellMotionDetector/Motion", "relayToken": "RelayOutput_0", "holdSec": 5 }
+  ],
+  "audioActions": [
+    { "name": "Warning", "enabled": true, "triggerFilter": "tns1:RuleEngine/AudioDetector/Class", "clipId": "clip1", "repeat": 2, "intervalSec": 10 }
   ]
 }
 ```
@@ -1403,12 +1413,19 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 
 | 필드 | 값 범위 | 기본값 |
 | --- | --- | --- |
-| `relayActions` | 최대 4개 | `[]` |
+| `relayActions` | 릴레이 동작, 최대 4개 (릴레이가 있는 모델) | `[]` |
+| `audioActions` | 오디오 재생 동작, 최대 4개 (스피커가 있는 모델. 없는 모델에 넣으면 `ActionNotSupported`) | `[]` |
 | `name` | 1~32바이트 | |
 | `enabled` | 켜기 | `true` |
 | `triggerFilter` | 이벤트 토픽(6.2절), 여러 개는 `\|`로 구분. 켜져 있으면 비울 수 없음 | |
-| `relayToken` | 있는 릴레이 토큰 (`RelayOutput_0`) | |
-| `holdSec` | 0~3600. 0이면 이벤트가 이어지는 동안만 켬 | 0 |
+| `relayToken` | (릴레이) 있는 릴레이 토큰 (`RelayOutput_0`) | |
+| `holdSec` | (릴레이) 0~3600. 0이면 이벤트가 이어지는 동안만 켬 | 0 |
+| `clipId` | (오디오) 오디오 파일 `id` (6.7절). 없는 파일이면 `400` | |
+| `repeat` | (오디오) 1~10 (재생 횟수) | 1 |
+| `intervalSec` | (오디오) 0~3600. 마지막 재생이 끝나고 이 시간 안에는 다시 재생하지 않음 | 10 |
+
+- 오디오 동작은 트리거 이벤트가 **시작될 때** 한 번 재생합니다. 이미 소리가 재생 중이면 끊지 않고 건너뜁니다.
+- 동작이 쓰는 오디오 파일은 지울 수 없습니다(`400 used by the event action <이름>`).
 
 ### 6.5 AI·모션
 
@@ -1459,7 +1476,8 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
       "polygon": [ { "x": 0.1, "y": 0.1 }, { "x": 0.9, "y": 0.1 }, { "x": 0.9, "y": 0.9 }, { "x": 0.1, "y": 0.9 } ],
       "classes": ["PERSON"],
       "intrusion": true, "appearance": false, "disappearance": false,
-      "loitering": true, "loiteringSec": 30
+      "loitering": true, "loiteringSec": 30,
+      "intrusionMotion": true, "appearanceMotion": false, "disappearanceMotion": false, "loiteringMotion": false
     }
   ],
   "lines": [
@@ -1467,7 +1485,8 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
       "name": "Line1", "enabled": true,
       "a": { "x": 0.2, "y": 0.5 }, "b": { "x": 0.8, "y": 0.5 },
       "classes": ["PERSON", "CAR"],
-      "entering": true, "exiting": false
+      "entering": true, "exiting": false,
+      "enteringMotion": false, "exitingMotion": false
     }
   ],
   "exclusions": [
@@ -1525,6 +1544,7 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 | `regions[].disappearance` | 사라짐: 영역 안의 객체가 사라지면 `ObjectsMissing` | `false` |
 | `regions[].loitering` | 배회: 영역에 `loiteringSec` 이상 머물면 `ObjectIsLoitering` | `false` |
 | `regions[].loiteringSec` | 5~600 (초. 범위 밖 값은 끝값으로 저장) | 30 |
+| `regions[].intrusionMotion`, `appearanceMotion`, `disappearanceMotion`, `loiteringMotion` | 모션 감지 연동: 그 이벤트가 나면 모션 이벤트(`CellMotionDetector/Motion`, `VideoSource/MotionAlarm`)도 켬. 침입·배회는 이어지는 동안, 나타남·사라짐은 3초 | `false` |
 | `lines` | 최대 4개 | `[]` |
 | `lines[].name` | 1~32바이트, 영역·라인 모두에서 겹치면 안 됨 | |
 | `lines[].enabled` | 규칙 켜기 | `false` |
@@ -1532,6 +1552,7 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 | `lines[].classes` | 감지할 종류. 빈 목록은 켜진 종류 전부 | `[]` |
 | `lines[].entering` | A에서 B를 보고 섰을 때 오른쪽으로 넘어가면 통과 | `true` |
 | `lines[].exiting` | 왼쪽으로 넘어가면 통과 | `true` |
+| `lines[].enteringMotion`, `exitingMotion` | 모션 감지 연동: 그 방향으로 통과하면 모션 이벤트를 3초 켬 | `false` |
 | `exclusions` | 제외 영역, 최대 4개. 상자 중심이 안에 있는 객체는 감지하지 않은 것으로 봄(표시·이벤트·스냅샷 없음). 나무·깃발처럼 오검출이 나는 곳을 덮음 | `[]` |
 | `exclusions[].name` | 1~32바이트, 제외 영역끼리 겹치면 안 됨 | |
 | `exclusions[].enabled` | 켜기 | `true` |
@@ -1686,6 +1707,91 @@ def active_cells(grid):            # grid[row][col] = 0/1, 18 x 22
 
 print(active_cells([[1] * 22 for _ in range(18)]))   # 모든 칸
 ```
+
+### 6.6 오디오 감지 (비명)
+
+마이크가 있는 모델만 있습니다(없으면 `404 NotSupported`).
+
+| 요청 | 권한 |
+| --- | --- |
+| `GET /api/v1/audio-detection` | User |
+| `PUT /api/v1/audio-detection` | Operator (응답은 GET과 같은 형식) |
+
+응답:
+
+```json
+{
+  "enabled": true, "sensitivity": 50, "microphone": true,
+  "state": { "receiving": true, "levelDb": -52.3, "noiseDb": -58.1, "score": 0.0, "active": false,
+             "detections": 3, "lastUtcMs": 1797654321000, "lastScore": 0.82, "lastLoudness": -18.4 }
+}
+```
+
+요청 예:
+
+```json
+{ "enabled": true, "sensitivity": 60 }
+```
+
+| 필드 | 값 범위 | 기본값 |
+| --- | --- | --- |
+| `enabled` | 비명 감지 켜기 | `false` |
+| `sensitivity` | 0~100. 높을수록 작거나 먼 비명도 감지하지만 오경보가 늘어남 | 50 |
+| `microphone` | (조회 전용) 마이크가 켜져 있는지(5.4절 `inputEnabled`). 꺼져 있으면 감지하지 않음 | |
+| `state.receiving` | 최근 2초 안에 마이크 소리를 받았는지 | |
+| `state.levelDb`, `noiseDb` | 지금 소리 크기와 배경 소음 (dBFS) | |
+| `state.score` | 최근 약 0.5초 동안 비명과 비슷한 정도 (0~1) | |
+| `state.active` | 지금 비명이 감지되고 있는지 | |
+| `state.detections`, `lastUtcMs`, `lastScore`, `lastLoudness` | 시작 뒤 감지 횟수, 마지막 감지 시각(UTC ms, 0 = 없음)·점수·크기 | |
+
+비명을 감지하면 6.2절의 `tns1:RuleEngine/AudioDetector/Class` 이벤트가 납니다. 녹화 트리거(3.4절), 이벤트 동작(6.4절), MQTT에 같은 토픽으로 씁니다.
+
+### 6.7 오디오 파일 (스피커 재생)
+
+스피커가 있는 모델만 있습니다(없으면 `404 NoEntity`).
+
+| 요청 | 권한 | 설명 |
+| --- | --- | --- |
+| `GET /api/v1/audio/clips` | User | 파일 목록과 재생 상태 |
+| `POST /api/v1/audio/clips?name=<이름>` | Operator | 파일 올리기. 본문은 WAV 파일 그대로 (`Content-Type: audio/wav`), 응답은 새 파일 `{id, name, durationMs}` |
+| `PUT /api/v1/audio/clips/{id}` | Operator | 이름 바꾸기 `{"name": "..."}` |
+| `DELETE /api/v1/audio/clips/{id}` | Operator | 지우기 (이벤트 동작이 쓰는 파일은 거부) |
+| `GET /api/v1/audio/clips/{id}/wav` | User | 파일을 8 kHz 16비트 WAV로 받기 (미리 듣기) |
+| `POST /api/v1/audio/clips/{id}/play` | Operator | 카메라 스피커로 재생 `{"repeat": 1}` |
+| `POST /api/v1/audio/play` | Operator | 연동용 재생 `{"clip": "<id 또는 이름>", "repeat": 1}` |
+| `POST /api/v1/audio/stop` | Operator | 재생 멈춤 |
+
+`GET /audio/clips` 응답 (재생·정지 요청의 응답도 같은 형식):
+
+```json
+{
+  "clips": [ { "id": "clip1", "name": "Warning", "durationMs": 3200 }, { "id": "clip2", "name": "Doorbell", "durationMs": 1500 } ],
+  "playing": { "id": "clip1", "name": "Warning", "by": "web admin", "repeat": 2, "round": 1, "positionMs": 1280, "durationMs": 3200 },
+  "lastError": "",
+  "usedMs": 4700,
+  "limits": { "maxClips": 16, "maxClipSeconds": 60, "maxTotalSeconds": 300, "maxRepeat": 10, "maxName": 40 }
+}
+```
+
+올리기 예:
+
+```bash
+curl -k --digest -u admin:<비밀번호> -H "Content-Type: audio/wav" \
+     --data-binary @warning.wav "https://<IP>/api/v1/audio/clips?name=Warning"
+```
+
+| 항목 | 값 |
+| --- | --- |
+| 파일 형식 | WAV, 8000 Hz, 모노, 16비트 PCM 또는 G.711(μ-law / A-law). **변환하지 않으므로** 다른 형식은 `400 InvalidArgVal`(예: `WAV file: sample rate must be 8000 Hz (file: 44100 Hz)`) |
+| 크기 | 파일 4MB까지(넘으면 `413 TooLarge`), 한 파일 0.1~60초, 최대 16개, 합계 300초 |
+| 이름 | 1~40자, 제어 문자 불가, 다른 파일과 겹치면 안 됨 |
+| `id` | 장치가 정함 (`clip1`, `clip2` …) |
+| `playing` | 재생 중이면 파일·요청자(`by`: `web <사용자>`, `api <사용자>`, `action <동작 이름>`)·반복 회차·위치, 아니면 `null` |
+| `lastError` | 마지막 재생의 스피커 오류 (없으면 빈 문자열) |
+
+- 한 번에 한 파일만 재생합니다. 재생 요청은 재생 중인 소리를 바꿉니다(이벤트 동작은 재생 중이면 건너뜀). 반복 사이에는 0.5초 쉽니다.
+- 스피커가 꺼져 있으면(5.4절 `outputEnabled`) 재생 요청은 `404 ActionNotSupported` (`the speaker is off`)입니다.
+- 파일은 장치에 저장되어 재부팅해도 남고, 공장 초기화 `event`에서 지워집니다.
 
 ## 7. 네트워크·시간
 
@@ -2068,9 +2174,9 @@ print(active_cells([[1] * 22 for _ in range(18)]))   # 모든 칸
 
 | 필드 | 값 범위 |
 | --- | --- |
-| `categories` | `network`(네트워크) / `users`(사용자) / `system`(시스템) / `media`(영상·오디오) / `imaging`(영상 조정) / `ptz` / `recording`(녹화) / `event`(이벤트·AI). 생략하거나 빈 목록은 **전부** |
+| `categories` | `network`(네트워크) / `users`(사용자) / `system`(시스템) / `media`(영상·오디오) / `imaging`(영상 조정) / `ptz` / `recording`(녹화) / `event`(이벤트·AI·오디오 감지·오디오 파일). 생략하거나 빈 목록은 **전부** |
 
-> ⚠️ `network`를 초기화하면 IP가 DHCP로 돌아가고, `users`를 초기화하면 초기 비밀번호를 다시 정해야 합니다.
+> ⚠️ `network`를 초기화하면 IP가 DHCP로 돌아가고, `users`를 초기화하면 admin 비밀번호가 공장 비밀번호(OEM 초기 비밀번호 또는 `1234`)로 돌아갑니다. OEM 프로파일로 변경 강제를 켠 제품은 초기 비밀번호를 다시 정해야 합니다.
 
 ### 8.3 펌웨어
 

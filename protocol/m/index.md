@@ -23,6 +23,7 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | --- | --- | --- |
 | v1.00 | 2026.12.09 | 최초 작성 |
 | v1.01 | 2026.12.15 | 펌웨어 v0.7.0 반영: 관리자 비밀번호 복구 요청 `recoveryRequest`·`recoverAccount`, 복구 코드 형식 |
+| v1.02 | 2026.12.17 | 펌웨어 v0.8.0 반영: 생산 모드 전환 `enterProductionMode`(3.7), 설정 요청의 로그인 실패를 세지 않음(복구 코드 실패만 제한), 인스톨러 HTTP·RTSP 요청 서명(5.1) |
 
 ## 1. 개요
 
@@ -35,7 +36,7 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | 암호화 | AES-256-GCM. 키는 공유 키에서 HKDF-SHA256으로 방향별로 만듦 |
 | 동작 조건 | 웹 설정 › 네트워크 › 포트 · 검색의 "장비 검색 툴"(기본 켜짐)이 켜져 있어야 응답 |
 
-요청은 일곱 가지입니다.
+요청은 여덟 가지입니다.
 
 | op | 하는 일 | 인증 |
 | --- | --- | --- |
@@ -44,6 +45,7 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | `maintenance` | 시계 설정, 공장 초기화, 재부팅 | 관리자 + challenge |
 | `setAccount` | 로그인한 관리자 자신의 이름·비밀번호 변경 (초기 비밀번호 설정 포함) | 관리자 + challenge |
 | `setMac` | MAC 주소 기록 후 재부팅 (생산 모드에서만) | 관리자 + challenge |
+| `enterProductionMode` | 설정을 모두 지우고 생산 모드로 재부팅 (생산 모드가 아닐 때만) | 관리자 + challenge |
 | `recoveryRequest` | 비밀번호 복구 요청 코드 발급 | 없음 |
 | `recoverAccount` | AS센터 복구 코드로 최고관리자 비밀번호 재설정 | 복구 코드 + challenge |
 
@@ -99,7 +101,7 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 ```
 
 - `user`, `pass`는 선택입니다. 넣으면 관리자 로그인이 맞는지 `admin`으로 알려 줍니다.
-- `search`의 로그인 실패는 실패 횟수(5절)에 세지 않습니다. 틀린 비밀번호로 검색을 반복해도 PC가 잠기지 않습니다. 다만 설정 요청 실패로 이미 거부 중인 IP에서 보내면 비밀번호가 맞아도 `admin`은 `false`입니다.
+- 로그인 실패는 세지 않습니다(5절). 틀린 비밀번호로 검색을 반복해도 PC가 잠기지 않습니다.
 
 **응답**
 
@@ -116,7 +118,7 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | 항목 | 내용 |
 | --- | --- |
 | `challenge` | 16진수 32자. 이 카메라에 설정 요청을 보낼 때 넣는 값. **2분 안에 한 번만** 쓸 수 있음 |
-| `admin` | `user`·`pass`가 비밀번호를 정한 Administrator 계정과 맞으면 `true` |
+| `admin` | `user`·`pass`가 Administrator 계정과 맞으면 `true`. 초기 상태(공장 비밀번호를 아직 바꿔야 하는 상태)면 `false` |
 | `device` | 장치 정보 (아래 표) |
 
 **`device`**
@@ -136,9 +138,9 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | `web` | 문자열 | 웹 주소. HTTPS가 켜져 있으면 HTTPS 주소 |
 | `onvif` | 문자열 | `http://<IP>[:포트]/onvif/device_service`. ONVIF가 꺼졌거나 초기 상태면 빈 문자열 |
 | `streams[]` | 배열 | `profile`, `name`, `rtsp`(RTSP 주소. 초기 상태이거나 RTSP가 꺼지면 없음), `snapshot`(스냅샷 주소, 로그인 필요) |
-| `ops` | 배열 | `search` 말고 받는 요청: `setNetwork`, `maintenance`, `setAccount`, 생산 모드면 `setMac`, 복구 공개 키가 들어 있는 펌웨어면 `recoveryRequest`·`recoverAccount` |
+| `ops` | 배열 | `search` 말고 받는 요청: `setNetwork`, `maintenance`, `setAccount`, 생산 모드면 `setMac`, 생산 모드가 아니면 `enterProductionMode`, 복구 공개 키가 들어 있는 펌웨어면 `recoveryRequest`·`recoverAccount` |
 | `productionMode` | bool | 생산 모드 |
-| `initialState` | bool | 관리자 비밀번호를 아직 정하지 않은 초기 상태. 이때는 웹과 장치 검색만 동작 |
+| `initialState` | bool | 관리자 비밀번호를 아직 정하지 않은 초기 상태. 이때는 웹과 장치 검색만 동작. OEM 프로파일로 초기 비밀번호 변경 강제를 켠 제품만 해당하며, 기본 출하 제품은 공장 비밀번호(`1234`)로 바로 쓰므로 `false` |
 | `recording` | 문자열 | `NoStorage` · `Idle` · `Recording` |
 | `uptimeSec` | 정수 | 가동 시간(초) |
 
@@ -146,14 +148,14 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 
 ### 3.2 설정 요청의 공통 항목
 
-`setNetwork`, `maintenance`, `setAccount`, `setMac`은 아래 항목이 모두 필요합니다(`recoverAccount`는 `user`·`pass` 대신 `code`, 3.8).
+`setNetwork`, `maintenance`, `setAccount`, `setMac`, `enterProductionMode`는 아래 항목이 모두 필요합니다(`recoverAccount`는 `user`·`pass` 대신 `code`, 3.9).
 
 | 항목 | 내용 |
 | --- | --- |
 | `op`, `id` | 요청 이름, 툴이 정한 값 |
 | `mac` | 대상 카메라 MAC. `aabbccddeeff`, `AA:BB:..`, `AA-BB-..` 모두 됨 |
 | `challenge` | 대상 카메라의 최근 `search` 응답에서 받은 값 |
-| `user`, `pass` | 비밀번호를 정한 Administrator 계정 |
+| `user`, `pass` | Administrator 계정 (초기 상태에서는 `setAccount`만 공장 비밀번호로 가능) |
 
 - `mac`이 다른 카메라는 응답하지 않습니다. 브로드캐스트로 보내도 대상 카메라만 처리합니다.
 - 응답에는 `op`, `id`, `mac`, `result`가 들어 있습니다. 모든 요청에 공통인 결과는 아래와 같습니다.
@@ -162,7 +164,7 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | --- | --- |
 | `ok` | 성공 |
 | `badChallenge` | challenge가 없거나, 2분이 지났거나, 이미 썼거나, 다른 카메라의 것 |
-| `authFailed` | 사용자가 없음, Administrator가 아님, 비밀번호 틀림, 아직 비밀번호를 정하지 않음(초기 상태), 실패가 많아 잠시 거부됨 |
+| `authFailed` | 사용자가 없음, Administrator가 아님, 비밀번호 틀림, 아직 비밀번호를 정하지 않음(초기 상태) |
 | `failed` | 카메라 안에서 적용 실패 |
 
 `badChallenge`나 `authFailed`를 받았다면 다시 `search`해서 새 challenge를 받은 뒤 보내십시오. challenge는 결과와 상관없이 한 번 쓰면 없어집니다.
@@ -238,7 +240,20 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 - `newMac`은 12자리 16진수(콜론·하이픈 허용), 유니캐스트(첫 바이트의 최하위 비트 0), `000000000000`·`ffffffffffff`가 아니어야 합니다. 아니면 `badMac`입니다.
 - 지금 MAC과 같으면 아무것도 하지 않고 `ok`입니다. 바꾸면 응답 2초 뒤 재부팅하고, 재부팅 후 새 MAC으로 동작합니다.
 
-### 3.7 recoveryRequest
+### 3.7 enterProductionMode
+
+생산 라인에서 이미 출하 초기화한 카메라를 다시 **생산 모드**로 되돌립니다([생산 모드 가이드](../../mk-series/production/)).
+
+```json
+{"op": "enterProductionMode", "id": "...", "mac": "...", "challenge": "...", "user": "admin", "pass": "..."}
+```
+
+- 생산 모드가 아닌 카메라만 `device.ops`에 이 요청이 있습니다. 이미 생산 모드면 아무것도 하지 않고 `ok`입니다.
+- 성공하면 응답 2초 뒤 **네트워크를 포함한 모든 설정을 지우고**(전체 공장 초기화와 같음) 재부팅합니다. 다시 시작하면 생산 모드입니다: 관리자는 `admin`/공장 비밀번호이고, `setMac`을 다시 쓸 수 있습니다.
+- 감사기록 등 로그는 지우지 않습니다(생산 모드가 끝나는 출하 초기화 때 지워짐). 요청은 감사기록에 남습니다.
+- 결과는 3.2의 공통 결과(`ok`·`authFailed`·`badChallenge`·`failed`)입니다.
+
+### 3.8 recoveryRequest
 
 최고관리자(`admin`) 비밀번호를 잊었을 때 복구를 시작합니다. 로그인과 challenge가 필요 없습니다.
 
@@ -263,7 +278,7 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 - 최근 4개 요청까지 유효합니다. 더 요청하면 가장 오래된 것부터 무효가 됩니다.
 - 요청 코드 발급은 감사 로그에 남습니다.
 
-### 3.8 recoverAccount
+### 3.9 recoverAccount
 
 AS센터가 서명한 **복구 코드**로 최고관리자 비밀번호를 바꿉니다. 예전 비밀번호는 필요 없습니다. 다른 설정 요청처럼 직전 `search`의 `challenge`가 필요합니다.
 
@@ -281,10 +296,10 @@ AS센터가 서명한 **복구 코드**로 최고관리자 비밀번호를 바�
 | `failed` | 카메라 안에서 적용 실패, 복구 기능이 없음 |
 
 - 초기 상태 카메라에서도 됩니다. 성공하면 웹에서 초기 비밀번호를 정한 것과 같습니다.
-- `badCode`는 보낸 IP의 로그인 실패로 셉니다(5절 실패 제한). 60초 안에 5번이면 60초 동안 그 IP의 복구를 거부합니다(응답은 `badCode`).
+- `badCode`는 보낸 IP별로 셉니다(5절 실패 제한). 60초 안에 5번이면 60초 동안 그 IP의 복구를 거부합니다(응답은 `badCode`).
 - 성공은 감사 로그에 남습니다.
 
-### 3.9 복구 코드 형식
+### 3.10 복구 코드 형식
 
 검색 툴은 요청 코드와 복구 코드를 문자열 그대로 보여 주고 받기만 하면 됩니다. 아래는 AS센터 프로그램을 만들 때 필요한 내용입니다.
 
@@ -303,7 +318,7 @@ AS센터가 서명한 **복구 코드**로 최고관리자 비밀번호를 바�
 1. UDP 소켓을 만들고 `SO_BROADCAST`를 켠 뒤 **아무 포트**(0)에 바인드합니다. 응답은 이 소켓의 포트로 옵니다.
 2. `search` 요청을 만들어 요청 키로 암호화한 뒤 `255.255.255.255:10090`(카드가 여러 개면 카드별 브로드캐스트 주소)로 보냅니다.
 3. 2초 정도 응답을 모읍니다. 응답 키로 복호화되지 않는 것은 버리고, `op` = `search`, `id`가 같은 것만 받습니다. `device.mac`으로 중복을 없앱니다.
-4. 목록에 모델, MAC, IP/프리픽스/게이트웨이, DHCP 여부, 펌웨어, 웹 주소, 초기 상태, 녹화 상태를 표시합니다. `initialState`가 `true`인 카메라는 "비밀번호 설정 필요"로 표시하고 `setAccount`로 초기 비밀번호를 정하게 합니다.
+4. 목록에 모델, MAC, IP/프리픽스/게이트웨이, DHCP 여부, 펌웨어, 웹 주소, 초기 상태, 녹화 상태를 표시합니다. `initialState`가 `true`인 카메라는 "비밀번호 설정 필요"로 표시하고 `setAccount`로 초기 비밀번호를 정하게 합니다. `productionMode`가 `true`인 카메라는 생산 모드로 표시합니다.
 5. 설정을 바꿀 때는 **바로 직전에 그 카메라만 다시 search**해서 새 challenge를 받고, 설정 요청을 같은 방식으로 보낸 뒤 `op`·`id`가 같은 응답을 기다립니다(3초 정도).
 6. 결과를 보여 주고, `setNetwork` 뒤에는 다시 검색해서 바뀐 주소를 확인합니다.
 
@@ -314,11 +329,26 @@ AS센터가 서명한 **복구 코드**로 최고관리자 비밀번호를 바�
 | 항목 | 동작 |
 | --- | --- |
 | challenge | `search` 응답마다 새로 발급. 2분 안에 한 번만 사용 가능. 녹화한 요청을 다시 보내도 처리하지 않음 |
-| 로그인 | 비밀번호를 정한 Administrator만 인정. 초기 상태에서는 `setAccount`만 공장 비밀번호로 가능 |
-| 실패 제한 | 보낸 IP별로 60초 안에 설정 요청(`setNetwork`·`maintenance`·`setAccount`·`setMac`)의 로그인 실패와 `recoverAccount`의 `badCode`가 합해서 5번이면 그 IP를 60초 동안 거부 (`authFailed`, 복구는 `badCode`). `search`의 로그인 실패는 세지 않음 |
-| 감사 로그 | IP·MAC·계정 변경, 공장 초기화, 재부팅, 시계 설정, 복구 요청 코드 발급, 복구 코드로 비밀번호 변경을 보낸 IP·계정과 함께 남김 |
+| 로그인 | Administrator만 인정. 초기 상태에서는 `setAccount`만 공장 비밀번호로 가능 |
+| 실패 제한 | 로그인 실패는 세지 않음: 검색 툴은 잠기지 않고, 웹의 로그인 실패 제한(계정 잠금)에도 들어가지 않음. `recoverAccount`의 `badCode`만 보낸 IP별로 60초 안에 5번이면 그 IP의 복구를 60초 동안 거부 |
+| 감사 로그 | IP·MAC·계정 변경, 공장 초기화, 재부팅, 시계 설정, 생산 모드 전환, 복구 요청 코드 발급, 복구 코드로 비밀번호 변경을 보낸 IP·계정과 함께 남김 |
 | 비밀번호 복구 | 복구 코드는 카메라가 내준 nonce 하나에 대한 AS센터 서명이라 그 카메라·그 요청에만 맞고, 성공하면 모든 요청 코드가 무효가 되어 한 번만 쓸 수 있음 |
 | 끄기 | 웹의 "장비 검색 툴"을 끄면 어떤 요청에도 응답하지 않음 |
+
+### 5.1 인스톨러의 HTTP·RTSP 요청 서명
+
+검색 툴이 카메라의 웹 API(스냅샷, 로그, 재부팅 등)와 RTSP(미리보기)에 직접 요청할 때는 User-Agent에 서명을 붙입니다. 카메라는 서명이 맞는 웹 API 요청의 로그인 실패를 웹의 로그인 실패 제한에 세지 않고, 잠금으로 거부하지도 않으며, 감사기록에도 남기지 않습니다. 사용자가 툴에 비밀번호를 잘못 넣어도 그 계정이 웹에서 잠기지 않게 하려는 것입니다.
+
+| 항목 | 값 |
+| --- | --- |
+| 형식 | User-Agent에 ` mk-installer/<64자 16진수 소문자>`를 덧붙임 |
+| 키 | HKDF-SHA256(공유 키, salt `mkin_cam/devsearch`, info `v1 installer`), 32바이트 |
+| 서명 | HMAC-SHA256(키, 바인딩) |
+| 바인딩 (HTTP) | `http:` + 그 요청 `Authorization: Digest` 헤더의 `nonce` 값 |
+| 바인딩 (RTSP) | `rtsp:` + 카메라 MAC(`aabbccddeeff`). RTSP 클라이언트(ffmpeg 등)는 nonce를 받기 전에 User-Agent를 정하기 때문 |
+
+- 공유 키는 툴에도 들어 있으므로 서명은 "이 요청이 검색 툴에서 왔다"는 표시일 뿐이고, 요청 자체에는 여전히 올바른 계정이 필요합니다.
+- RTSP는 지금 로그인 실패를 세지 않으므로 카메라가 서명을 확인하지 않습니다.
 
 ## 6. 예제
 
@@ -471,7 +501,8 @@ static class MProtocol
 | --- | --- |
 | 응답이 하나도 없음 | 공유 키가 맞는지, 헤더 8바이트(`MKDS 01 01 00 00`)와 AAD, HKDF salt·info 문자열, 요청 키로 암호화했는지. PC 방화벽이 툴 포트 수신을 막지 않는지. 카메라의 "장비 검색 툴"이 켜져 있는지 |
 | 같은 서브넷 카메라만 안 보임 | 같은 서브넷이면 PC 주소로 유니캐스트 응답이 오므로 방화벽에서 툴 프로그램의 UDP 수신 허용 |
-| `admin`이 계속 `false` | Administrator 계정인지, 초기 상태(`initialState`)가 아닌지, 설정 요청 로그인 실패가 많아 60초 거부 중이 아닌지 |
+| `admin`이 계속 `false` | Administrator 계정인지, 비밀번호가 맞는지, 초기 상태(`initialState`)가 아닌지 |
+| `enterProductionMode`가 `ops`에 없음 | 이미 생산 모드이거나 v0.8.0보다 오래된 펌웨어 |
 | `badChallenge` | 설정 요청 직전에 그 카메라를 다시 search 했는지. 같은 challenge를 두 번 쓰지 않았는지 |
 | 설정 요청에 응답 없음 | `mac`이 대상 카메라의 MAC인지 |
 | MI-IP 카메라가 안 보임 | MI-IP 시리즈는 [F 프로토콜](../f/)만 지원. 두 종류를 함께 찾으려면 두 프로토콜로 함께 검색 |
