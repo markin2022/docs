@@ -24,6 +24,7 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | v1.00 | 2026.12.09 | 최초 작성 |
 | v1.01 | 2026.12.15 | 펌웨어 v0.7.0 반영: 관리자 비밀번호 복구 요청 `recoveryRequest`·`recoverAccount`, 복구 코드 형식 |
 | v1.02 | 2026.12.17 | 펌웨어 v0.8.0 반영: 생산 모드 전환 `enterProductionMode`(3.7), 설정 요청의 로그인 실패를 세지 않음(복구 코드 실패만 제한), 인스톨러 HTTP·RTSP 요청 서명(5.1) |
+| v1.03 | 2026.12.17 | 펌웨어 v0.9.0 반영: 검색 응답 `model`은 하드웨어 모델명, `productName` 예, `firmwareVersion` 앞 `v` 없음 |
 
 ## 1. 개요
 
@@ -126,9 +127,9 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | 항목 | 형식 | 내용 |
 | --- | --- | --- |
 | `manufacturer` | 문자열 | 제조사 |
-| `model` | 문자열 | 모델 (예: `MK-5535`) |
-| `productName`, `hardwareModel`, `serialNumber` | 문자열 | 제품 이름, 하드웨어 ID, 일련번호 |
-| `firmwareVersion` | 문자열 | 펌웨어 버전 (예: `v0.1.0-f8cae1d`) |
+| `model` | 문자열 | 검색 도구에 보여 줄 모델명. MK 시리즈 v0.9.0부터 하드웨어 모델명 (예: `MK-E5535`, `hardwareModel`과 같음). 이전 펌웨어는 모델 (예: `MK-5535`) |
+| `productName`, `hardwareModel`, `serialNumber` | 문자열 | 제품명 (예: `MK-CAM_V100`), 하드웨어 모델명 (예: `MK-E5535`), 일련번호 |
+| `firmwareVersion` | 문자열 | 펌웨어 버전 (예: `0.9.0-37a29fe`. v0.9.0부터 앞에 `v` 없음, 이전은 `v0.8.0-ef3aba7`) |
 | `hostname` | 문자열 | 호스트 이름 |
 | `mac` | 문자열 | `aabbccddeeff` (콜론 없는 소문자 12자리) |
 | `ipv4.dhcp` | bool | DHCP 사용 |

@@ -11,7 +11,7 @@ description: NVR·VMS에서 MK 시리즈 카메라를 ONVIF(Profile S·T·M)로 
 >
 > 각 요청은 SOAP 본문(`<s:Body>` 안)만 보여 줍니다. 봉투(Envelope)와 인증 헤더는 1.4절과 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.3.0에서 실제로 받은 응답입니다(객체 크기·`ImageRef`·회전 90°는 v0.5.0, realm·마스크 수는 v0.7.0 기준). 카메라 주소는 `192.168.0.100`, 포트는 기본값으로 바꿔 적었고, 읽기 좋게 줄을 나눴습니다.
+> 예시는 MK-5535 펌웨어 v0.3.0에서 실제로 받은 응답입니다(객체 크기·`ImageRef`·회전 90°는 v0.5.0, realm·마스크 수는 v0.7.0, 장치 정보·scope는 v0.9.0 기준). 카메라 주소는 `192.168.0.100`, 포트는 기본값으로 바꿔 적었고, 읽기 좋게 줄을 나눴습니다.
 >
 > 웹 화면이나 스크립트에서 쓰는 JSON API는 [HTTP API](../api/) 문서를 보십시오. ONVIF와 HTTP API는 같은 설정을 다루므로, 어느 쪽에서 바꿔도 결과가 같습니다.
 
@@ -29,6 +29,7 @@ description: NVR·VMS에서 MK 시리즈 카메라를 ONVIF(Profile S·T·M)로 
 | v1.01 | 2026.12.12 | 펌웨어 v0.5.0 반영: 회전 90°, 객체 크기 픽셀 단위, 메타데이터·이벤트 `ImageRef`, 제외 영역 안내, 화질·모션 기본값 |
 | v1.02 | 2026.12.15 | 펌웨어 v0.7.0 반영: HTTP Digest·RTSP realm `mkin`, 응답 `Server` 헤더 `mkin`, 프라이버시 마스크 최대 4개, MK-2525·MK-3590 60fps |
 | v1.03 | 2026.12.17 | 펌웨어 v0.8.0 반영: 비명 감지 이벤트 `tns1:RuleEngine/AudioDetector/Class`, AI 규칙의 모션 감지 연동(ONVIF 규칙 밖 설정, 규칙을 바꿔도 유지) |
+| v1.04 | 2026.12.17 | 펌웨어 v0.9.0 반영: `GetDeviceInformation`의 `Model`(제품 모델명)·`HardwareId`(하드웨어 모델명)·`FirmwareVersion`(앞 `v` 없음), hardware·name scope, 추가한 프로파일의 RTSP 주소 |
 
 ## 1. 기본 정보
 
@@ -82,8 +83,8 @@ HTTP·HTTPS·RTSP 포트는 바꿀 수 있습니다(2.4절 `SetNetworkProtocols`
 | `onvif://www.onvif.org/Profile/Streaming` | Profile S |
 | `onvif://www.onvif.org/Profile/T` | Profile T |
 | `onvif://www.onvif.org/Profile/M` | Profile M |
-| `onvif://www.onvif.org/hardware/MK-5535` | 모델 |
-| `onvif://www.onvif.org/name/MK-5535` | 장치 이름 (바꿀 수 있음) |
+| `onvif://www.onvif.org/hardware/MK-CAM_V100%20MK-E5535` | 모델 (제품 모델명, 공백은 `%20`) |
+| `onvif://www.onvif.org/name/MK-E5535` | 장치 이름 (바꿀 수 있음, 기본값은 하드웨어 모델명) |
 | `onvif://www.onvif.org/type/video_encoder` 등 | 장치 종류 |
 | `onvif://www.onvif.org/location/country/korea` | 설치 위치 (바꿀 수 있음) |
 
@@ -241,18 +242,20 @@ NVR·VMS에서 카메라를 등록할 때 보통 다음 순서로 부릅니다.
 
 ```xml
 <tds:GetDeviceInformationResponse>
-  <tds:Manufacturer>MarkIn</tds:Manufacturer>
-  <tds:Model>MK-5535</tds:Model>
-  <tds:FirmwareVersion>v0.3.0</tds:FirmwareVersion>
+  <tds:Manufacturer>MARKIN</tds:Manufacturer>
+  <tds:Model>MK-CAM_V100 MK-E5535</tds:Model>
+  <tds:FirmwareVersion>0.9.0-37a29fe</tds:FirmwareVersion>
   <tds:SerialNumber>0ceee012-8308-4093-8dce-1b34375f50b9</tds:SerialNumber>
-  <tds:HardwareId>MI-5A33</tds:HardwareId>
+  <tds:HardwareId>MK-E5535</tds:HardwareId>
 </tds:GetDeviceInformationResponse>
 ```
 
 | 필드 | 내용 |
 | --- | --- |
 | `SerialNumber` | 장치 고유 UUID. 공장 초기화해도 바뀌지 않음. NVR에서 장치를 구분할 때 쓰십시오 |
-| `HardwareId` | 보드 종류 |
+| `Model` | 제품 모델명 `<제품명> <하드웨어 모델명>` (v0.9.0부터. 이전은 `MK-5535`) |
+| `FirmwareVersion` | `<major>.<minor>.<patch>-<커밋 7자리>` (v0.9.0부터 앞에 `v` 없음) |
+| `HardwareId` | 하드웨어 모델명 `MK-E<모델 번호>` (v0.9.0부터. 이전은 보드 이름 `MI-5A33`) |
 
 **GetServices** (`IncludeCapability`를 `true`로 하면 서비스별 능력치도 옴)
 
@@ -626,6 +629,7 @@ Profile T·M 클라이언트와 최신 NVR은 Media2를 씁니다. Profile S만 
 | RTSP 인증 | Digest (MD5), realm `mkin`. 사용자는 ONVIF와 같음. Basic은 웹에서 켤 때만 |
 | RTSPS | `rtsps://<IP>:322/Profile_1` (GetStreamUri로는 주지 않음. 주소를 직접 쓰십시오) |
 | 주소 유효 기간 | 바뀌지 않음 (재접속·재부팅 후에도 같음) |
+| 추가한 프로파일 | `CreateProfile`이나 웹에서 추가한 프로파일은 `rtsp://<IP>/<프로파일 이름>` (v0.9.0부터). 이름을 경로로 쓸 수 없거나 다른 주소와 겹치면 `rtsp://<IP>/<토큰>`. 토큰 주소는 항상 받음 |
 | 코덱 | 영상 H.264 / H.265 / JPEG, 오디오 G.711 μ-law (`PCMU`, 8kHz) |
 | 메타데이터 | `Profile_1`에 메타데이터 트랙 (`application/vnd.onvif.metadata`, 6.5절) |
 | 오디오 백채널 | RTSP `Require: www.onvif.org/ver20/backchannel`로 카메라 스피커에 소리 보내기 (Profile T) |

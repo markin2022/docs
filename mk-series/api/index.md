@@ -11,7 +11,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 >
 > MK 시리즈는 `xxx.cgi?action=...` 형태의 CGI 대신 **JSON REST API**(`/api/v1/...`)를 씁니다. 웹 화면도 이 API만으로 동작하므로, 웹에서 할 수 있는 일은 모두 API로 할 수 있습니다. ONVIF와 같은 기능을 부르므로 웹·API·ONVIF의 설정과 동작이 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 컬러 저조도 보정·영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
+> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 컬러 저조도 보정·영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예, 장치 정보·`brand`·`deviceName`·프로파일 추가는 v0.9.0), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
 
 ## 목차
 {: .no_toc}
@@ -29,6 +29,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 | v1.03 | 2026.12.12 | 펌웨어 v0.5.0 반영: AI 객체 크기(픽셀)·제외 영역·객체 스냅샷 설정, 객체 스냅샷 API, 이벤트·MQTT `ImageRef`, 회전 90°, 화질·모션 기본값, `wdrMode` LINE HDR 미적용 |
 | v1.04 | 2026.12.15 | 펌웨어 v0.7.0 반영: RTSP Digest realm `mkin`, 컬러 저조도 보정 `ext.lowlight`·`options.lowlight`, 프라이버시 마스크 최대 4개, 영상에 객체 박스 표시 `videoBoxes`·`ai/models.videoBoxes`, MK-2525·MK-3590 60fps |
 | v1.05 | 2026.12.17 | 펌웨어 v0.8.0 반영: 오디오 파일 `/audio/clips`·`/audio/play`·`/audio/stop`, 오디오 감지 `/audio-detection`, 비명 감지 이벤트 `tns1:RuleEngine/AudioDetector/Class`, 이벤트 동작 `audioActions`, AI 규칙 모션 감지 연동 `*Motion`, 로그인 보안 기본값 꺼짐, 공장 초기화 `event`에 오디오 감지·오디오 파일 포함 |
+| v1.06 | 2026.12.17 | 펌웨어 v0.9.0 반영: 장치 정보 필드(제품명 `MK-CAM_V100`, 하드웨어 모델명 `MK-E5535`, 펌웨어 버전 앞 `v` 없음), `/capabilities`의 `deviceName`, 장치 이름 기본값, 프로파일 추가·삭제와 추가 프로파일의 RTSP 주소(5.1) |
 
 ## 1. 기본 규칙
 
@@ -202,7 +203,7 @@ r.raise_for_status()
 | 필드 | 내용 |
 | --- | --- |
 | `rtsp` | 요청한 호스트 이름과 RTSP 포트로 만든 주소 |
-| `rtspPath` | 스트림 경로 (바꾼 경로가 있으면 그 값) |
+| `rtspPath` | 스트림 경로 (바꾼 경로가 있으면 그 값, 추가한 프로파일은 `/<이름>`) |
 | `websocket` | RTSP over WebSocket 경로 |
 | `video` | 이 프로파일의 영상 인코더 설정 (5.2절) |
 
@@ -542,7 +543,8 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 ```json
 {
   "model": "MK-5535",
-  "brand": { "manufacturer": "MarkIn", "modelName": "MK-5535" },
+  "deviceName": "MK-E5535",
+  "brand": { "manufacturer": "MARKIN", "modelName": "MK-CAM_V100 MK-E5535" },
   "onvifProfiles": ["S", "T", "M"],
   "hardware": {
     "audioIn": true, "audioOut": true,
@@ -570,6 +572,9 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 
 `menu`가 `false`인 기능의 API는 그 모델에서 쓸 수 없습니다(`404 ActionNotSupported`).
 
+- `model`은 모델 id(`MK-5535`)로, 펌웨어 파일·백업 파일과 맞출 때 씁니다. `brand.modelName`은 제품 모델명(`<제품명> <하드웨어 모델명>`)입니다.
+- `deviceName`은 웹 화면 왼쪽 위에 표시하는 장치 이름입니다(4.2의 `name`, v0.9.0부터).
+
 ### 4.2 장치 정보
 
 | 요청 | 권한 |
@@ -581,13 +586,13 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 
 ```json
 {
-  "manufacturer": "MarkIn",
-  "model": "MK-5535",
-  "name": "MK-5535",
-  "productName": "MK-5535_V100",
-  "productModel": "MK-5535_V100 MI-5A33",
-  "hardwareId": "MI-5A33",
-  "firmwareVersion": "v0.2.0-d6c8ca9",
+  "manufacturer": "MARKIN",
+  "model": "MK-CAM_V100 MK-E5535",
+  "name": "MK-E5535",
+  "productName": "MK-CAM_V100",
+  "productModel": "MK-CAM_V100 MK-E5535",
+  "hardwareId": "MK-E5535",
+  "firmwareVersion": "0.9.0-37a29fe",
   "firmwareHash": "",
   "serialNumber": "92e4bb90-62ab-4347-....-............",
   "macAddress": "18:66:96:xx:xx:xx",
@@ -604,7 +609,17 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 
 | 필드 | 값 범위 |
 | --- | --- |
-| `name` | 앞뒤 공백 제거 후 64바이트 이하, 제어 문자 금지. 빈 값은 모델 이름. ONVIF 장치 이름(name scope)과 같음 |
+| `name` | 앞뒤 공백 제거 후 64바이트 이하, 제어 문자 금지. 빈 값이면 하드웨어 모델명(`MK-E5535`)으로 돌아감. ONVIF 장치 이름(name scope)과 같고, 웹 로그인 화면 위(OEM 로그인 화면 문구가 없을 때)와 화면 왼쪽 위에 표시됨 |
+
+응답 필드 (v0.9.0):
+
+| 필드 | 내용 |
+| --- | --- |
+| `model`, `productModel` | 제품 모델명 `<제품명> <하드웨어 모델명>`. ONVIF `Model`과 같음 |
+| `productName` | 제품명. 모든 모델 `MK-CAM_V100` (OEM 프로파일로 바꿀 수 있음) |
+| `hardwareId` | 하드웨어 모델명 `MK-E<모델 번호>`. ONVIF `HardwareId`와 같음 |
+| `firmwareVersion` | `<major>.<minor>.<patch>-<커밋 7자리>`. v0.9.0부터 앞에 `v`가 없음(웹은 붙여서 표시). 이전 펌웨어는 `v0.8.0-ef3aba7`처럼 `v`가 붙음 |
+| `firmwareHash` | 실행 중인 앱 이미지의 SHA-512. 개발용 장비(NFS 실행)는 빈 값 |
 
 ### 4.3 사용자 관리
 
@@ -718,6 +733,8 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 | --- | --- | --- |
 | `GET /api/v1/media/profiles` | User | 프로파일 목록 |
 | `GET /api/v1/media/profiles/{프로파일}` | User | 프로파일 하나 |
+| `POST /api/v1/media/profiles` | Operator | 프로파일 추가 (모두 8개까지) |
+| `DELETE /api/v1/media/profiles/{프로파일}` | Operator | 추가한 프로파일 삭제 |
 
 응답 (`Profile_1`):
 
@@ -741,6 +758,18 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 ```
 
 `fixed: true`인 기본 프로파일 3개는 지울 수 없습니다. ONVIF 클라이언트가 만든 프로파일도 목록에 나옵니다.
+
+프로파일 추가 요청 예 (웹의 설정 › 영상 › 스트림 '추가된 프로파일'과 같음. 응답은 만든 프로파일):
+
+```json
+{ "name": "Rec4NVR",
+  "configurations": { "videoSource": "VideoSourceConfig_0", "videoEncoder": "VideoEncoderConfig_0",
+                      "audioSource": "AudioSourceConfig_0", "audioEncoder": "AudioEncoderConfig_0", "metadata": "MetadataConfig_0" } }
+```
+
+- 토큰은 장비가 `Profile_4`처럼 빈 번호로 정합니다. `configurations`에 없는 구성은 비어 있습니다(웹은 고른 스트림의 기본 프로파일 구성을 그대로 넣음).
+- 추가한 프로파일의 RTSP 주소는 `rtsp://<IP>/<이름>`입니다(v0.9.0부터, `/<토큰>`도 받음). 이름에 경로로 쓸 수 없는 글자가 있거나 다른 스트림 주소와 겹치면 `/<토큰>`만 씁니다. 실제 주소는 `GET /api/v1/media/profiles/{프로파일}/stream`의 `rtspPath`로 확인하십시오.
+- 장치에 없는 스트림을 쓰는 추가 프로파일(다른 모델의 OEM 파일에서 온 것 등)은 시작할 때 지워집니다.
 
 ### 5.2 영상 인코더
 
