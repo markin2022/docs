@@ -17,15 +17,6 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 * 목차
 {:toc}
 
-## 0. 개정 이력
-
-| 버전 | 날짜 | 내용 |
-| --- | --- | --- |
-| v1.00 | 2026.12.09 | 최초 작성 |
-| v1.01 | 2026.12.15 | 펌웨어 v0.7.0 반영: 관리자 비밀번호 복구 요청 `recoveryRequest`·`recoverAccount`, 복구 코드 형식 |
-| v1.02 | 2026.12.17 | 펌웨어 v0.8.0 반영: 생산 모드 전환 `enterProductionMode`(3.7), 설정 요청의 로그인 실패를 세지 않음(복구 코드 실패만 제한), 인스톨러 HTTP·RTSP 요청 서명(5.1) |
-| v1.03 | 2026.12.17 | 펌웨어 v0.9.0 반영: 검색 응답 `model`은 하드웨어 모델명, `productName` 예, `firmwareVersion` 앞 `v` 없음 |
-
 ## 1. 개요
 
 | 항목 | 내용 |
@@ -129,7 +120,7 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | `manufacturer` | 문자열 | 제조사 |
 | `model` | 문자열 | 검색 도구에 보여 줄 모델명. MK 시리즈 v0.9.0부터 하드웨어 모델명 (예: `MK-E5535`, `hardwareModel`과 같음). 이전 펌웨어는 모델 (예: `MK-5535`) |
 | `productName`, `hardwareModel`, `serialNumber` | 문자열 | 제품명 (예: `MK-CAM_V100`), 하드웨어 모델명 (예: `MK-E5535`), 일련번호 |
-| `firmwareVersion` | 문자열 | 펌웨어 버전 (예: `0.9.0-37a29fe`. v0.9.0부터 앞에 `v` 없음, 이전은 `v0.8.0-ef3aba7`) |
+| `firmwareVersion` | 문자열 | 펌웨어 버전 (예: `0.9.2-9acac4a`. v0.9.0부터 앞에 `v` 없음, 이전은 `v0.8.0-ef3aba7`) |
 | `hostname` | 문자열 | 호스트 이름 |
 | `mac` | 문자열 | `aabbccddeeff` (콜론 없는 소문자 12자리) |
 | `ipv4.dhcp` | bool | DHCP 사용 |
@@ -507,3 +498,13 @@ static class MProtocol
 | `badChallenge` | 설정 요청 직전에 그 카메라를 다시 search 했는지. 같은 challenge를 두 번 쓰지 않았는지 |
 | 설정 요청에 응답 없음 | `mac`이 대상 카메라의 MAC인지 |
 | MI-IP 카메라가 안 보임 | MI-IP 시리즈는 [F 프로토콜](../f/)만 지원. 두 종류를 함께 찾으려면 두 프로토콜로 함께 검색 |
+
+## 개정 이력
+
+| 버전 | 날짜 | 내용 |
+| --- | --- | --- |
+| v1.00 | 2026.12.09 | 최초 작성 |
+| v1.01 | 2026.12.15 | 펌웨어 v0.7.0 반영: 관리자 비밀번호 복구 요청 `recoveryRequest`·`recoverAccount`, 복구 코드 형식 |
+| v1.02 | 2026.12.17 | 펌웨어 v0.8.0 반영: 생산 모드 전환 `enterProductionMode`(3.7), 설정 요청의 로그인 실패를 세지 않음(복구 코드 실패만 제한), 인스톨러 HTTP·RTSP 요청 서명(5.1) |
+| v1.03 | 2026.12.17 | 펌웨어 v0.9.0 반영: 검색 응답 `model`은 하드웨어 모델명, `productName` 예, `firmwareVersion` 앞 `v` 없음 |
+| v1.04 | 2026.12.18 | 펌웨어 v0.9.2 기준 예시, 개정 이력을 문서 끝으로 옮김 |

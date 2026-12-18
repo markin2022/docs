@@ -37,4 +37,5 @@ MARKIN 제품과 도구의 사용 설명서입니다.
 | [ONVIF 연동 매뉴얼](mk-series/onvif/) | NVR·VMS 연동: Profile S·T·M 서비스, 영상·PTZ·이벤트·AI 분석 요청과 응답 예시 |
 | [생산 모드 가이드](mk-series/production/) | 생산 모드, MAC 주소 기록, 펌웨어·OEM 적용, 출하 초기화 |
 | [OEM 프로파일 가이드](mk-series/oem/) | 고객사 제조사·모델명, 기능 끄기, 초기 비밀번호, 설정 기본값(항목별 범위·설명) |
+| [화질 튜닝 가이드](mk-series/tuning/) | 이미지 설정(노출·역광·색상·화질·주야간·저조도) 항목별 효과와 상황별 조정 방법 |
 | [테스트 가이드](mk-series/test/) | MQTT · IPv6 · 802.1X · DDNS 시험 환경 구성과 시험 절차 |

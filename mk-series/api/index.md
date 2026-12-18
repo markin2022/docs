@@ -11,26 +11,13 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 >
 > MK 시리즈는 `xxx.cgi?action=...` 형태의 CGI 대신 **JSON REST API**(`/api/v1/...`)를 씁니다. 웹 화면도 이 API만으로 동작하므로, 웹에서 할 수 있는 일은 모두 API로 할 수 있습니다. ONVIF와 같은 기능을 부르므로 웹·API·ONVIF의 설정과 동작이 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 컬러 저조도 보정·영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예, 장치 정보·`brand`·`deviceName`·프로파일 추가는 v0.9.0, `sysFreq`·`lineHdr`는 v0.9.1), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
+> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예, 장치 정보·`brand`·`deviceName`·프로파일 추가는 v0.9.0, `sysFreq`·`lineHdr`는 v0.9.1, 영상 조정 `ext`·`options`·`status`는 v0.9.2), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
 
 ## 목차
 {: .no_toc}
 
 * 목차
 {:toc}
-
-## 0. 개정 이력
-
-| 버전 | 날짜 | 내용 |
-| --- | --- | --- |
-| v1.00 | 2026.12.09 | 최초 작성 |
-| v1.01 | 2026.12.10 | 요청·응답 예시와 필드 값 범위 추가 |
-| v1.02 | 2026.12.11 | ONVIF 연동 매뉴얼 링크, 프라이버시 마스크 최대 32개, OSD 글자 크기 32~100, 저속 셔터 x8까지 |
-| v1.03 | 2026.12.12 | 펌웨어 v0.5.0 반영: AI 객체 크기(픽셀)·제외 영역·객체 스냅샷 설정, 객체 스냅샷 API, 이벤트·MQTT `ImageRef`, 회전 90°, 화질·모션 기본값, `wdrMode` LINE HDR 미적용 |
-| v1.04 | 2026.12.15 | 펌웨어 v0.7.0 반영: RTSP Digest realm `mkin`, 컬러 저조도 보정 `ext.lowlight`·`options.lowlight`, 프라이버시 마스크 최대 4개, 영상에 객체 박스 표시 `videoBoxes`·`ai/models.videoBoxes`, MK-2525·MK-3590 60fps |
-| v1.05 | 2026.12.17 | 펌웨어 v0.8.0 반영: 오디오 파일 `/audio/clips`·`/audio/play`·`/audio/stop`, 오디오 감지 `/audio-detection`, 비명 감지 이벤트 `tns1:RuleEngine/AudioDetector/Class`, 이벤트 동작 `audioActions`, AI 규칙 모션 감지 연동 `*Motion`, 로그인 보안 기본값 꺼짐, 공장 초기화 `event`에 오디오 감지·오디오 파일 포함 |
-| v1.06 | 2026.12.17 | 펌웨어 v0.9.0 반영: 장치 정보 필드(제품명 `MK-CAM_V100`, 하드웨어 모델명 `MK-E5535`, 펌웨어 버전 앞 `v` 없음), `/capabilities`의 `deviceName`, 장치 이름 기본값, 프로파일 추가·삭제와 추가 프로파일의 RTSP 주소(5.1) |
-| v1.07 | 2026.12.17 | 펌웨어 v0.9.1 반영: 영상 소스 `sysFreq`(시스템 주파수 50/60Hz)와 `/capabilities`의 fps 값, `imaging/options`의 `lineHdr`와 `wdrMode` 라인 HDR(MK-2532), 감사기록 반복 집계 |
 
 ## 1. 기본 규칙
 
@@ -959,7 +946,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
   "exposure": {
     "mode": "AUTO", "priority": "LowNoise",
     "exposureTime": 33333.0, "minExposureTime": 33.3, "maxExposureTime": 33333.0,
-    "gain": 0.0, "minGain": 0.0, "maxGain": 100.0,
+    "gain": 0.0, "minGain": 0.0, "maxGain": 255.0,
     "iris": 0.0, "minIris": -20.0, "maxIris": 0.0
   },
   "whiteBalance": { "mode": "AUTO", "crGain": 0.0, "cbGain": 0.0 },
@@ -988,15 +975,25 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
   "sharpness": { "min": 0.0, "max": 255.0 },
   "irCutFilterModes": ["ON", "OFF", "AUTO"],
   "irLedModeMax": 1,
-  "lowlight": true,
-  "wdr": false,
+  "wdr": true,
   "lineHdr": false,
+  "agcRange": true,
+  "agcMax": 240,
+  "shpBand": true,
   "focus": true,
   "iris": true
 }
 ```
 
 `lineHdr`는 WDR이 켜진 상태에서 라인 HDR을 고를 수 있는 센서(MK-2532)일 때 `true`입니다(v0.9.1부터). `false`이면 `ext.wdrMode` 1은 거부됩니다.
+
+| `options` 필드 (v0.9.2) | 내용 |
+| --- | --- |
+| `agcRange` | 센서의 게인 위치 최대값을 알아 채도·밝기 구간(`ext.lowAgc*`, `lowSat*`, `lowBrt*`)을 쓸 수 있으면 `true` (현재 모든 모델) |
+| `agcMax` | 센서의 자동 노출 최대 게인(AGC 코드). 저조도 구간 %를 게인 값으로 바꿀 때 씀: 게인 = % × `agcMax` / 100. IMX335 240, SC235 260, IMX900 572, IMX832 291, SC535 247 |
+| `shpBand` | 영상 처리부가 구간별 샤프니스(`ext.shpBigMid` 등)를 지원하면 `true` (현재 모든 모델). `false`이면 그 값은 저장만 되고 중간·최대 지점 선명도는 50 / 0 %, 0 / 0 %로 고정 |
+
+v0.9.1까지 있던 `options.lowlight`는 없어졌습니다.
 
 ONVIF 항목:
 
@@ -1020,80 +1017,74 @@ ONVIF 항목:
 | `focus.autoFocusMode` | `AUTO` / `MANUAL` | `MANUAL` |
 | `focus.defaultSpeed` | 0~1 (AF 속도) | 1 |
 
-`ext` (제조사 확장, 웹 **영상 조정** 화면의 세부 항목). 정수 값이며, 범위를 벗어나면 `400 ext.<이름>`입니다.
+`ext` (제조사 확장, 웹 **영상 조정** 화면의 세부 항목). 정수 값이며, 범위를 벗어나면 `400 ext.<이름>`입니다. 기본값은 MK-5535의 공장 기본값(`GET /imaging/defaults`)이고, 모델마다 다를 수 있습니다. 괄호 안은 영상 처리부 파라미터 이름(웹에서 값에 마우스를 올리면 보이는 이름)입니다. 항목별 효과와 조정 방법은 [화질 튜닝 가이드](../tuning/)를 보십시오.
 
 | 필드 | 범위 | 기본값 | 내용 |
 | --- | --- | --- | --- |
-| `agcTarget` | 0~100 | 60 | 자동 노출 목표 밝기 |
-| `slowShutter` | 0~3 | 0 | 저조도 저속 셔터: 0 끔, 1 x2, 2 x4, 3 x8 |
-| `antiFlicker` | bool | `false` | 형광등 깜빡임 방지 |
-| `antiSat` / `antiSatLevel` | 0~1 / 0~20 | 1 / 10 | 과포화 억제 |
-| `deblur` | 0~1 | 0 | 움직임 흐림 줄이기 |
-| `dcIris` | 0~1 | 0 | DC 아이리스 |
-| `hlc` / `hlcLevel` / `hlcColor` | 0~1 / 0~20 / 0~8 | 0 / 18 / 7 | 강한 빛 가리기(HLC) |
-| `highlightSuppression` / `lowlightSuppression` | 0~1 | 1 / 1 | 밝은·어두운 부분 억제 |
-| `wdrMode` / `wdrLine` | 0~1 | 0 | WDR 방식(0 FRAME WDR, 1 LINE HDR)과 LINE HDR 프레임 수(0 2프레임, 1 3프레임). 1은 `options.lineHdr`가 `true`인 센서(MK-2532)만 받고 바로 적용됨. 다른 모델은 FRAME WDR |
-| `wdrDarkTarget` / `wdrBrightTarget` | 0~511 | 256 | WDR 어두운·밝은 목표 |
-| `wdrMidTarget` | 0~255 | 90 | WDR 중간 목표 |
-| `wdrNightDark` | 0~100 | 56 | 야간 WDR 어두운 정도 |
-| `wdrBrightness` | 0~255 | 64 | WDR 밝기 |
-| `wdrGamma` | 0~8 | 2 | WDR 감마 |
-| `wdrGammaDay` / `wdrGammaNight` | 0~6 | 6 / 3 | 주간·야간 WDR 감마 |
-| `wdrAgcMode` / `wdrAgcOffset` | 0~1 / 0~255 | 1 / 150 | WDR 게인 연동 |
-| `gamma` | 0~7 | 2 | 감마 |
-| `ace` | 0~3 | 2 | 명암 보정(ACE) |
-| `awbManualTemp` | 0~2 | 1 | 수동 화이트밸런스 색온도 |
-| `awbExtended` | bool | `false` | 화이트밸런스 확장 범위 |
-| `yellowHue` `redHue` `blueHue` `greenHue` | 0~255 | 128 | 색별 색상 |
-| `yellowChroma` `redChroma` `blueChroma` `greenChroma` | 0~255 | 128 | 색별 채도 |
-| `shpEdgeBoost` / `shpEdgeLimit` | 0~255 | 0 / 16 | 선명도 경계 강조·한계 |
-| `shpBigEdge` / `shpSmallEdge` | 0~255 | 32 / 128 | 큰·작은 경계 선명도 |
-| `nr3d` / `nr2d` | 0~255 | 51 / 1 | 주간 3D·2D 노이즈 제거 |
-| `nr3dNight` / `nr2dNight` | 0~255 | 200 / 96 | 야간 3D·2D 노이즈 제거 |
-| `nr2dEdge` | 0~4 | 0 | 2D 노이즈 제거 경계 보존 |
-| `nrAgcLink` | 0~1 | 1 | 노이즈 제거를 게인에 연동 |
-| `dnThreshold` / `dnMargin` | 0~20 | 7 / 12 | 주야 전환 기준·여유 |
-| `dnExtern` | bool | `false` | 외부 주야 입력 사용 (입력이 있는 모델만) |
-| `dnExtPolarity` | 0~1 | 0 | 외부 입력 극성 |
-| `dnExtToNight` / `dnExtToDay` | 0~255 | 110 / 60 | 외부 입력 전환 기준 |
-| `irLed` | 0~`options.irLedModeMax` (최대 2) | 0 | IR LED 모드 |
-| `irLedReverse` | 0~1 | 1 | IR LED 제어 반전 |
-| `irLedPower` | 0~255 | 255 | IR LED 세기 |
-| `irLedSat` | 0~255 | 5 | IR 켜짐 때 채도 |
-| `focusMode` | 0~2 | 0 | 0 수동, 2 자동 (`focus.autoFocusMode`와 연동) |
-| `afSpeed` | 0~255 | | AF 속도 (`focus.defaultSpeed`와 연동) |
+| `antiFlicker` | bool | `false` | 플리커 방지 셔터 (웹 셔터 모드 '플리커 방지', ESHT 2) |
+| `slowShutter` | 0~3 | 0 | 저속 셔터(DSS): 0 끔, 1 x2, 2 x4, 3 x8 (EDSS) |
+| `deblur` | 0~1 | 0 | 1이면 셔터를 1/250보다 느리게 하기 전에 게인부터 올림 (ESHD) |
+| `dcIris` | 0~1 | 0 | DC 아이리스: 0 ELC(열어 둠), 1 ALC(아이리스로 조절) (EION) |
+| `antiSat` / `antiSatLevel` | 0~1 / 0~20 | 0 / 10 | 스팟 포화 억제와 강도 (ESON / ESWT) |
+| `wdrMode` / `wdrLine` | 0~1 | 0 / 0 | WDR 방식(0 FRAME WDR, 1 LINE HDR)과 LINE HDR 프레임 수(0 2프레임, 1 3프레임). 1은 `options.lineHdr`가 `true`인 센서(MK-2532)만 받고 바로 적용됨. 다른 모델은 FRAME WDR (WMOD / WLMD) |
+| `wdrBrightness` | 0~255 | 64 | WDR 전체 밝기 (WBTD) |
+| `wdrDarkTarget` / `wdrMidTarget` / `wdrBrightTarget` | 0~511 / 0~255 / 0~511 | 142 / 90 / 255 | WDR 어두운·중간·밝은 영역 목표 (WBTL / WBTM / WBTS) |
+| `wdrNightDark` | 0~100 | 56 | 야간 어두운 영역 목표, 주간 대비 % (WBTN) |
+| `wdrGamma` | 0~8 | 7 | WDR 감마: 0~6 = 0.45~0.75(0.05 단위), 7 적응형, 8 기본 (WGMM) |
+| `wdrGammaDay` / `wdrGammaNight` | 0~6 | 2 / 2 | 적응형 WDR 감마의 주간·야간 값 (WGMD / WGMN) |
+| `wdrAgcMode` / `wdrAgcOffset` | 0~1 / 0~255 | 1 / 150 | WDR 게인 오프셋 대상(0 모든 채널, 1 장노출 채널만)과 크기(0.1 dB) (WAOM / WAOF) |
+| `hlc` / `hlcLevel` / `hlcColor` | 0~1 / 0~20 / 0~8 | 0 / 18 / 7 | 강한 빛 마스크(HLC), 임계값, 색(흰·노랑·청록·초록·자홍·빨강·파랑·검정·사용자) (BLHO / BLHT / BLHC) |
+| `awbExtended` | bool | `false` | 자동 화이트밸런스 확장 범위 (웹 '자동 (확장 범위)', WBMD 1) |
+| `awbManualTemp` | 0~2 | 1 | 수동 화이트밸런스 색온도: 0 3000K, 1 5000K, 2 8000K (WBMT) |
+| `redHue` `yellowHue` `greenHue` `blueHue` | 0~255 | 128 / 130 / 128 / 120 | 색별 색상 (HRYB / HYRG / HGBY / HBGR) |
+| `redChroma` `yellowChroma` `greenChroma` `blueChroma` | 0~255 | 125 / 112 / 128 / 130 | 색별 채도 (HRCH / HYCH / HGCH / HBCH) |
+| `highlightSuppression` / `highlightSupLevel` | 0~1 / 0~255 | 1 / 100 | 밝은 영역 색 억제와 임계값 (CSHO / CSHT) |
+| `edgeSuppression` / `edgeSuppressionWdr` | 0~40 | 2 / 20 | 경계 색 억제, WDR 꺼짐·켜짐 (CSEN / CSEW) |
+| `lowlightSuppression` | 0~1 | 1 | 저조도 색 억제 (CSLO) |
+| `shpEdgeBoost` | 0~255 | 8 | 엣지 강조 (SPEB) |
+| `shpBigEdge` / `shpSmallEdge` | 0~255 | 64 / 200 | 큰·작은 엣지 선명도 (SPBE / SPSE) |
+| `shpEdgeLimit` | 0~255 | 0 | 윤곽 강조 문턱값: 이보다 작은 밝기 변화는 강조하지 않음 (SPEL) |
+| `gamma` | 0~7 | 1 | 감마: 0~6 = 0.45~0.75(0.05 단위), 7 적응형 (GMML) |
+| `gammaDay` / `gammaNight` | 0~6 | 2 / 2 | 적응형 감마의 주간·야간 값 (GMMD / GMMN) |
+| `ace` / `aceStrength` | 0~3 / 0~255 | 0 / 50 | ACE: 0 끔, 1 낮음, 2 중간, 3 높음과 강도 (ACLV / ACWT) |
+| `aceBrightness` | 0~64 | 40 | ACE·디포그 밝기 (ACBT) |
+| `nr3d` / `nr2d` | 0~255 | 10 / 2 | 3D·2D DNR (DN3L / DN2D). `noiseReduction.level`과 연동 |
+| `nr2dEdge` | 0~4 | 0 | 2D DNR 엣지 레벨 (DN2E) |
+| `shpAgcLow` / `shpAgcMid` / `shpAgcHigh` | 0~99 | 30 / 60 / 80 | 저조도 구간의 시작·중간·최대 지점, 센서 최대 게인 대비 % (SPAL / SPAM / SPAH) |
+| `shpBigMid` / `shpBigHigh` | 0~255 | 80 / 60 | 중간·최대 지점의 큰 엣지 선명도, `shpBigEdge` 대비 % (SPBM / SPBH). `options.shpBand`일 때 |
+| `shpSmallMid` / `shpSmallHigh` | 0~255 | 20 / 10 | 중간·최대 지점의 작은 엣지 선명도, `shpSmallEdge` 대비 % (SPSM / SPSH). `options.shpBand`일 때 |
+| `nr3dNight` / `nr2dNight` | 0~255 | 200 / 96 | 저조도 3D·2D DNR: 저조도 구간을 지나며 이 값까지 올라감 (DN3N / DN2N) |
+| `nrAgcLink` | 0~1 | 1 | 게인 연동 3D DNR: 3D DNR 강도도 게인에 따라 단계적으로 올림 (DN3I) |
+| `lowAgcStart` / `lowAgcMid` / `lowAgcMax` | 0~100 | 40 / 70 / 90 | 채도·밝기 구간의 시작·중간·최대 지점, 센서 최대 게인 대비 % (WBDA / WBDB / WBDC). `options.agcRange`일 때 |
+| `lowSatMid` / `lowSatMax` | 0~255 | 179 / 77 | 중간·최대 지점의 채도 (256 = 100 %) (WBDV / WBDW) |
+| `lowBrtMid` / `lowBrtMax` | 0~255 | 128 / 64 | 중간·최대 지점의 밝기 목표 배율 (128 = ×1) (EBMD / EBMX) |
+| `agcTarget` | 0~100 | 60 | 저조도 밝기: 게인이 올라갈 때의 밝기 목표, 평소 대비 % (EBTN) |
+| `dnThreshold` / `dnMargin` | 0~20 | 7 / 12 | 자동 주야 전환 기준·여유 (TNAT / TNAM) |
+| `dnExtern` | bool | `false` | 외부 주야 입력 사용 (입력이 있는 모델만, TNMD 3) |
+| `dnExtPolarity` | 0~1 | 0 | 외부 입력 극성: 0 GPIO Low = 주간, 1 High = 주간 (TNSW) |
+| `dnExtToNight` / `dnExtToDay` | 0~255 | 110 / 60 | 외부 입력 전환 기준 (TNNT / TNDT) |
+| `irLed` | 0~`options.irLedModeMax` (최대 2) | 0 | IR LED 모드: 0 끔, 1 켬, 2 자동 (TNLO) |
+| `irLedReverse` | 0~1 | 1 | IR LED 제어 반전 (IRSW) |
+| `irLedPower` | 0~255 | 255 | IR LED 세기 (TNLP) |
+| `irLedSat` | 0~255 | 5 | IR LED 켜짐 때 채도 (TNLS) |
+| `focusMode` | 0~2 | 렌즈 값 | 0 수동, 1 줌 추적, 2 줌 추적+AF (`focus.autoFocusMode`와 연동) |
+| `afSpeed` | 0~255 | 렌즈 값 | AF 속도 (`focus.defaultSpeed`와 연동) |
 | `lensLock` | bool | `false` | 렌즈 잠금 |
-| `lowlight` | 객체 | 아래 표 | 컬러 저조도 보정 (`options.lowlight`가 `true`인 모델) |
 
-정수 항목에 `-1`을 보내면 그 항목은 바꾸지 않습니다.
-
-`ext.lowlight` (컬러 저조도 보정, 웹 **영상 조정 › 저조도** 탭): 노출 게인이 `enterGain`보다 커지면 시작하고 `exitGain`보다 작아지면 멈추며, 그동안 화질 값을 아래만큼 옮깁니다. WDR이 켜져 있으면 동작하지 않습니다. 지금 동작 중인지는 `status`의 `live.lowlight`입니다.
-
-```json
-"lowlight": { "mode": 1, "enterGain": 45, "exitGain": 40, "brightness": -10, "maxGain": 50, "sharpness": 72, "nr3d": 50, "nr2d": 8, "gamma": -1 }
-```
-
-| 필드 | 범위 | 기본값 | 내용 |
-| --- | --- | --- | --- |
-| `mode` | 0 끔 / 1 켬 | 1 | 사용. 끄면 바로 보정을 멈춤 |
-| `enterGain` / `exitGain` | 0~255, `exitGain ≤ enterGain` | 45 / 40 | 시작·해제 게인 |
-| `brightness` | -128~128 | -10 | 밝기 가감 |
-| `maxGain` | 0~255 | 50 | 자동 노출 최대 게인 증가분 |
-| `sharpness` | -128~128 | 72 | 선명도 가감 |
-| `nr3d` / `nr2d` | -128~128 / -25~25 | 50 / 8 | 3D·2D 노이즈 제거 가감 |
-| `gamma` | -3~3 | -1 | 감마 단계 이동 |
-
-- 기본값은 모델 튜닝 값입니다(세 모델 같음). 요청에 `ext.lowlight`가 없거나 `mode`가 -1이면 지금 값을 유지합니다. `mode`를 0/1로 보낼 때는 모든 필드를 함께 보냅니다.
-- 범위를 벗어나면 `400 ext.lowlight.<이름>`, `exitGain`이 `enterGain`보다 크면 `400 ext.lowlight.exitGain above enterGain`, 기능이 없는 모델에 보내면 `400 no color lowlight`입니다.
+- 정수 항목에 `-1`을 보내면 그 항목은 바꾸지 않습니다.
+- 저조도 구간의 세 지점은 시작 ≤ 중간 ≤ 최대가 되게 보내십시오(장비는 순서를 검사하지 않습니다).
+- v0.9.1까지 있던 `ext.lowlight`(컬러 저조도 보정 객체)는 v0.9.2에서 없어졌습니다. 보내도 무시합니다. 같은 목적은 저조도 구간 항목(`shpAgc*`, `nr*Night`, `lowAgc*`, `lowSat*`, `lowBrt*`, `agcTarget`)으로 조정합니다.
 
 `status` 응답:
 
 ```json
 {
   "focusStatus": { "moveStatus": "IDLE", "position": 0.908 },
-  "live": { "agc": 3, "exposureUs": 33333.3, "lowlight": false, "sensorFps": 30.0, "shutterRaw": 4015, "wdr": false }
+  "live": { "agc": 3, "agcPercent": 1, "exposureUs": 33333.3, "sensorFps": 30.0, "shutterRaw": 4015, "wdr": false }
 }
 ```
+
+`live.agcPercent`는 지금 게인을 센서 최대 게인(`options.agcMax`) 대비 %로 나타낸 값이며, 저조도 구간(`ext.shpAgc*`, `lowAgc*`)과 같은 단위입니다(v0.9.2부터, 모르면 -1). `agc`는 게인(AGC 코드), `exposureUs`는 셔터 시간(µs), `sensorFps`는 센서 출력 fps입니다. v0.9.1까지 있던 `live.lowlight`는 없어졌습니다.
 
 `POST /imaging/focus` 요청 (하나만, 응답 `{}`):
 
@@ -2254,7 +2245,7 @@ curl -k --digest -u admin:<비밀번호> --data-binary @MK-5535_v0.2.0.mkfw -H '
 { "password": "<백업 비밀번호, 8자 이상>" }
 ```
 
-응답은 백업 JSON입니다 (`Content-Disposition: attachment; filename="MK-5535_20261209-190500.mkbackup.json"`). 비밀번호 같은 비밀값은 백업 비밀번호로 암호화돼 있습니다.
+응답은 백업 JSON입니다 (`Content-Disposition: attachment; filename="MK-E5535_20261209-190500.mkbackup.json"`, v0.9.2부터 하드웨어 모델명, 이전은 `MK-5535_...`). 비밀번호 같은 비밀값은 백업 비밀번호로 암호화돼 있습니다.
 
 ```json
 {
@@ -2321,3 +2312,17 @@ NVR·VMS 연동에는 이 API 대신 ONVIF를 쓰는 것이 표준입니다. MK 
 | 장치 서비스 | `http://<IP>/onvif/device_service` |
 | 인증 | WS-UsernameToken 또는 HTTP Digest (같은 사용자 목록) |
 | 검색 | WS-Discovery (UDP 3702) |
+
+## 개정 이력
+
+| 버전 | 날짜 | 내용 |
+| --- | --- | --- |
+| v1.00 | 2026.12.09 | 최초 작성 |
+| v1.01 | 2026.12.10 | 요청·응답 예시와 필드 값 범위 추가 |
+| v1.02 | 2026.12.11 | ONVIF 연동 매뉴얼 링크, 프라이버시 마스크 최대 32개, OSD 글자 크기 32~100, 저속 셔터 x8까지 |
+| v1.03 | 2026.12.12 | 펌웨어 v0.5.0 반영: AI 객체 크기(픽셀)·제외 영역·객체 스냅샷 설정, 객체 스냅샷 API, 이벤트·MQTT `ImageRef`, 회전 90°, 화질·모션 기본값, `wdrMode` LINE HDR 미적용 |
+| v1.04 | 2026.12.15 | 펌웨어 v0.7.0 반영: RTSP Digest realm `mkin`, 컬러 저조도 보정 `ext.lowlight`·`options.lowlight`, 프라이버시 마스크 최대 4개, 영상에 객체 박스 표시 `videoBoxes`·`ai/models.videoBoxes`, MK-2525·MK-3590 60fps |
+| v1.05 | 2026.12.17 | 펌웨어 v0.8.0 반영: 오디오 파일 `/audio/clips`·`/audio/play`·`/audio/stop`, 오디오 감지 `/audio-detection`, 비명 감지 이벤트 `tns1:RuleEngine/AudioDetector/Class`, 이벤트 동작 `audioActions`, AI 규칙 모션 감지 연동 `*Motion`, 로그인 보안 기본값 꺼짐, 공장 초기화 `event`에 오디오 감지·오디오 파일 포함 |
+| v1.06 | 2026.12.17 | 펌웨어 v0.9.0 반영: 장치 정보 필드(제품명 `MK-CAM_V100`, 하드웨어 모델명 `MK-E5535`, 펌웨어 버전 앞 `v` 없음), `/capabilities`의 `deviceName`, 장치 이름 기본값, 프로파일 추가·삭제와 추가 프로파일의 RTSP 주소(5.1) |
+| v1.07 | 2026.12.17 | 펌웨어 v0.9.1 반영: 영상 소스 `sysFreq`(시스템 주파수 50/60Hz)와 `/capabilities`의 fps 값, `imaging/options`의 `lineHdr`와 `wdrMode` 라인 HDR(MK-2532), 감사기록 반복 집계 |
+| v1.08 | 2026.12.18 | 펌웨어 v0.9.2 반영: 영상 조정 `ext` 표 다시 작성(저조도 구간 `shpAgc*`·`shpBig*`·`shpSmall*`·`lowAgc*`·`lowSat*`·`lowBrt*`, `gammaDay`·`gammaNight`, `aceStrength`·`aceBrightness`, `highlightSupLevel`·`edgeSuppression`·`edgeSuppressionWdr`, 기본값은 MK-5535 공장 기본값), `ext.lowlight`·`options.lowlight`·`live.lowlight` 삭제, `options`의 `agcRange`·`agcMax`·`shpBand`, `status`의 `live.agcPercent`, 백업 파일 이름은 하드웨어 모델명. 개정 이력을 문서 끝으로 옮김 |

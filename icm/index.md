@@ -17,12 +17,6 @@ description: MARKIN IP 카메라 웹 브라우저 설정(Web UI) 사용자 매�
 
 ---
 
-## 0. 개정 이력
-
-| 버전 | 날짜 | 내용 |
-| --- | --- | --- |
-| v1.00 | 2026.11.23 | 최초 작성 |
-
 ## 1. 시작하기
 
 ### 1.1 준비 사항
@@ -256,7 +250,9 @@ AI 객체 검출 결과를 영상 위에 겹쳐 보여 주는 화면입니다. A
 | IRIS MODE | `ELC`(전자 셔터로 밝기 제어) / `ALC`(DC-IRIS 렌즈 조리개로 제어) |
 | SHUTTER | `AUTO`(범위 안에서 자동) / `MANUAL`(고정) / `FLICKER`(형광등 깜빡임 방지). 오른쪽 콤보로 셔터 속도 범위 지정 (1/30 ~ 1/30000) |
 | DSS | 저속 셔터 — `OFF` / `x2` / `x4`. 어두운 곳에서 밝아지지만 움직임 잔상이 생길 수 있음 |
-| AGC | 최대 게인(증폭). 높을수록 어두운 곳이 밝지만 노이즈 증가 |
+| AGC MODE | `AGC`(자동 게인, 기본) / `GAIN`(게인 고정). EN675 모델(MI-IPE5535·3590·2525)에만 표시 |
+| AGC | AGC MODE가 `AGC`일 때 최대 게인(증폭). 높을수록 어두운 곳이 밝지만 노이즈 증가 |
+| GAIN | AGC MODE가 `GAIN`일 때 고정 게인 (0~255, 기본 128). 밝기가 바뀌어도 게인이 바뀌지 않아 노이즈·밝기가 일정함 |
 | ANTI-SATURATION | 밝은 부분 포화(번짐) 억제 |
 | CONTROL SPEED | IRIS / SHUTTER / AGC 가 바뀌는 속도 |
 
@@ -587,3 +583,10 @@ AI(NPU) 기반 객체 검출과 영상 분석(침입·배회 등)을 설정합�
 ---
 
 <sub>영상 예시 이미지: “Teheran-ro Yeongdong-daero crossing 2” by kallerna, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Teheran-ro_Yeongdong-daero_crossing_2.jpg). 매뉴얼 스크린샷의 영상 영역에 합성되었습니다.</sub>
+
+## 개정 이력
+
+| 버전 | 날짜 | 내용 |
+| --- | --- | --- |
+| v1.00 | 2026.11.23 | 최초 작성 |
+| v1.01 | 2026.12.18 | EXPOSURE 탭의 AGC MODE·GAIN 추가(EN675 5535·3590·2525 모델), 개정 이력을 문서 끝으로 옮김 |

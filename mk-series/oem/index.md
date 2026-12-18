@@ -17,15 +17,6 @@ description: MK 시리즈 IP 카메라의 OEM 프로파일(제조사·제품명�
 * 목차
 {:toc}
 
-## 0. 개정 이력
-
-| 버전 | 날짜 | 내용 |
-| --- | --- | --- |
-| v1.00 | 2026.12.15 | 최초 작성 |
-| v1.01 | 2026.12.17 | 펌웨어 v0.8.0 반영: 모델 기본 OEM 프로파일(녹화·초기 비밀번호 변경 강제 꺼짐), 설정 기본값에 `ai` 문서(8.6) 추가, 로그인 보안 기본값 꺼짐, OEM 창의 '표시 중' 안내와 적용 불러오기 버튼 상태, 녹화 트리거에 비명 감지 |
-| v1.02 | 2026.12.17 | 펌웨어 v0.9.0 반영: 정보 항목을 제품명(`information.productName`)·하드웨어 모델명(`information.hardwareModel`)으로 바꿈(모델명은 두 값으로 만들어짐, `information.model`은 쓰지 않음), OEM 창은 제품 모델명 더블클릭, PC로 저장 파일 이름, 설정 기본값에 추가된 프로파일 `media.profiles`(8.2.4) |
-| v1.03 | 2026.12.17 | 펌웨어 v0.9.1 반영: 장치 이름 기본값 `information.deviceName`, 모델 기본 OEM 프로파일의 녹화 켬(1.3), MK-2532·MK-5555, 스트림 3 비트레이트 기본값 2048, 최대 게인 기본값 255, `ext.wdrMode` 라인 HDR(MK-2532), 시스템 주파수 50Hz의 프레임률 상한 |
-
 ## 1. OEM 프로파일이란
 
 OEM 프로파일은 같은 하드웨어를 고객사 제품으로 출하할 때 쓰는 **장비별 설정 파일**입니다. 펌웨어는 그대로 두고 파일 하나로 다음을 바꿉니다.
@@ -436,7 +427,7 @@ media에서 쓸 수 있는 키는 `videoEncoders`, `audio`, `osds`, `profiles` �
 
 ### 8.3 imaging 문서 (모든 키)
 
-MK-5535, MK-3590, MK-2525, MK-5555의 이미지 기본값은 같습니다. MK-2532는 채도(`colorSaturation`)와 색별 색상·채도(`ext.yellowHue` 등)가 모두 128이고 나머지는 같습니다. 모든 모델이 IR 컷, 외부 주야 입력, DC 조리개, 전동 줌/포커스, WDR, 컬러 저조도 기능이 있습니다. 대부분의 값은 영상 처리(ISP) 파라미터로 바로 쓰입니다. 괄호 안의 영문 약어는 ISP 파라미터 이름입니다.
+MK-5535, MK-3590, MK-2525, MK-5555의 이미지 기본값은 같습니다. MK-2532는 채도(`colorSaturation`)와 색별 색상·채도(`ext.yellowHue` 등)가 모두 128이고 나머지는 같습니다. 모든 모델이 IR 컷, 외부 주야 입력, DC 조리개, 전동 줌/포커스, WDR, 저조도 구간(8.3.5) 기능이 있습니다. 대부분의 값은 영상 처리(ISP) 파라미터로 바로 쓰입니다. 괄호 안의 영문 약어는 ISP 파라미터 이름입니다.
 
 #### 8.3.1 imaging 기본 항목
 
@@ -452,7 +443,7 @@ MK-5535, MK-3590, MK-2525, MK-5555의 이미지 기본값은 같습니다. MK-25
 | irCutFilterAutoAdjustment.boundaryOffset | 실수 | -1~1 | 0 | 저장만 됨(동작 영향 없음). 실제 전환 기준은 ext.dnThreshold/dnMargin |
 | backlightCompensation.mode | 문자열 | `OFF`/`ON` | `"OFF"` | 역광 보정: ON이면 AE 측광 창을 화면 중앙 20%로 |
 | backlightCompensation.level | 실수 | — | 0 | 사용 안 함 |
-| wideDynamicRange.mode | 문자열 | `OFF`/`ON` (센서가 WDR 지원 시. 모든 모델 지원) | `"OFF"` | WDR(WDON). 켜면 컬러 저조도 보정 정지, MK-3590/2525는 30fps까지 |
+| wideDynamicRange.mode | 문자열 | `OFF`/`ON` (센서가 WDR 지원 시. 모든 모델 지원) | `"OFF"` | WDR(WDON). MK-3590·MK-2525·MK-2532는 켜면 30fps까지. 켜면 저조도 밝기 목표(8.3.5)는 쓰지 않음 |
 | wideDynamicRange.level | 실수 | 0~100 → 0~33: LOW, 34~67: MIDDLE, 68~100: HIGH | 50 | WDR 강도(WWTL) |
 | whiteBalance.mode | 문자열 | `AUTO`/`MANUAL` | `"AUTO"` | 화이트 밸런스(WBMD) |
 | whiteBalance.crGain | 실수 | 0~255 (검사 없음, 잘라서 사용) | 0 | MANUAL일 때 R 게인(WBMR) |
@@ -470,7 +461,7 @@ MK-5535, MK-3590, MK-2525, MK-5555의 이미지 기본값은 같습니다. MK-25
 | exposure.minExposureTime | 실수(µs) | min ≤ max만 검사. 가장 가까운 단계로 맞춤: 33333(1/30), 16667, 8333, 4000, 2000, 1000, 500, 250, 125, 66.7, 33.3(1/30000) | 33.3 | AUTO의 가장 빠른 셔터(ESHN) |
 | exposure.maxExposureTime | 실수(µs) | 위와 같은 단계 | 33333 | AUTO의 가장 느린 셔터(ESHM) |
 | exposure.minGain | 실수 | 0~255 | 0 | 검사만 됨, EN675에서는 사용 안 함 |
-| exposure.maxGain | 실수 | 0~255 (AGC 코드) | 255 (v0.9.1 전은 100) | AUTO의 최대 게인(EAGC). 기본값이 상한이라 컬러 저조도 보정의 최대 게인 증가분은 효과가 없음 |
+| exposure.maxGain | 실수 | 0~255 (AGC 코드) | 255 (v0.9.1 전은 100) | AUTO의 최대 게인(EAGC) |
 | exposure.exposureTime | 실수(µs) | 위 셔터 단계. 약 47 ms 이상은 2~64 프레임 장노출(최대 약 2.1 s). 웹은 1/30~1/30000만 제공 | 33333 | MANUAL 셔터(ESHP) |
 | exposure.gain | 실수 | 0~255 | 0 | MANUAL 게인(EAGC) |
 | exposure.minIris / maxIris / iris | 실수(dB) | 검사 없음 | -20 / 0 / 0 (DC 조리개 모델) | EN675에서는 동작 영향 없음(DC 조리개는 ext.dcIris로 제어) |
@@ -490,7 +481,7 @@ MK-5535, MK-3590, MK-2525, MK-5555의 이미지 기본값은 같습니다. MK-25
 
 | 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 코드 기본(-1일 때) | 설명 (ISP 파라미터) |
 |---|---|---|---|---|---|
-| ext.agcTarget | 정수 | 0~100 (%), -1 | -1 | 60 | 야간(AGC) 밝기 목표, 주간 목표 대비 % (EBTN) |
+| ext.agcTarget | 정수 | 0~100 (%), -1 | -1 | 60 | 저조도 밝기: 게인이 올라갈 때의 밝기 목표, 평소 대비 % (EBTN). 웹 저조도 탭 |
 | ext.antiSat | 정수 | 0/1, -1 | 0 | 1 | 점광원 포화 억제(ESON) |
 | ext.antiSatLevel | 정수 | 0~20, -1 | 10 | 10 | 포화 억제 강도(ESWT) |
 | ext.antiFlicker | bool | true/false | false | — | AUTO 노출에서 플리커 방지 셔터(ESHT 2) |
@@ -523,19 +514,23 @@ MK-5535, MK-3590, MK-2525, MK-5555의 이미지 기본값은 같습니다. MK-25
 | ext.greenHue | 정수 | 0~255, -1 | 128 | 128 | 초록 색상(파랑↔노랑, HGBY) |
 | ext.greenChroma | 정수 | 0~255, -1 | 128 | 128 | 초록 채도(HGCH) |
 | ext.highlightSuppression | 정수 | 0/1, -1 | -1 | 1 | 밝은 부분 색 억제(CSHO) |
-| ext.lowlightSuppression | 정수 | 0/1, -1 | -1 | 1 | 저조도 색 억제(CSLO) |
+| ext.highlightSupLevel | 정수 | 0~255, -1 | -1 | 100 | 밝은 부분 색 억제 임계값(CSHT). v0.9.2부터 |
+| ext.edgeSuppression | 정수 | 0~40, -1 | -1 | 2 | 경계 색 억제, WDR 꺼짐(CSEN). v0.9.2부터 |
+| ext.edgeSuppressionWdr | 정수 | 0~40, -1 | -1 | 20 | 경계 색 억제, WDR 켜짐(CSEW). v0.9.2부터 |
+| ext.lowlightSuppression | 정수 | 0/1, -1 | -1 | 1 | 저조도 색 억제(CSLO). 웹 저조도 탭 |
 | ext.shpEdgeBoost | 정수 | 0~255, -1 | 8 | 0 | 윤곽 강조(SPEB) |
-| ext.shpEdgeLimit | 정수 | 0~255, -1 | 0 | 16 | 저조도 윤곽 제한(SPEL) |
+| ext.shpEdgeLimit | 정수 | 0~255, -1 | 0 | 16 | 윤곽 강조 문턱값(SPEL). 이보다 작은 밝기 변화는 강조하지 않음(게인이 높으면 최소 16) |
 | ext.shpBigEdge | 정수 | 0~255, -1 | 64 | 32 | 큰 윤곽 선명도(SPBE) |
 | ext.shpSmallEdge | 정수 | 0~255, -1 | 200 | 128 | 작은 윤곽 선명도(SPSE) |
 | ext.nr3d | 정수 | 0~255, -1 | 10 | 51 | 3D 노이즈 감소(DN3L). noiseReduction.level과 연동 |
 | ext.nr2d | 정수 | 0~255 (코드), -1 | 2 | 1 | 2D 노이즈 감소(DN2D). 웹 슬라이더 0~255 |
-| ext.nr3dNight | 정수 | 0~255, -1 | 200 | 200 | 야간 3D NR(DN3N) |
-| ext.nr2dNight | 정수 | 0~255, -1 | 96 | 96 | 야간 2D NR(DN2N) |
-| ext.nrAgcLink | 정수 | 0/1, -1 | 1 | 1 | 3D NR을 게인에 따라 올림(DN3I) |
 | ext.nr2dEdge | 정수 | 0~4, -1 | 0 | 0 | 2D NR 윤곽 단계(DN2E) |
 | ext.gamma | 정수 | 0~6 = 0.45~0.75(0.05 단위), 7=적응(주/야), -1 | 1 (0.50) | 2 | 감마(GMML). MK 시리즈는 0~2에서 모델 전용 감마 곡선을 씀 |
+| ext.gammaDay | 정수 | 0~6, -1 | -1 | 2 | 적응형 감마(7)의 주간 값(GMMD). v0.9.2부터 |
+| ext.gammaNight | 정수 | 0~6, -1 | -1 | 2 | 적응형 감마(7)의 야간 값(GMMN). v0.9.2부터 |
 | ext.ace | 정수 | 0=끔, 1=약, 2=중, 3=강, -1 | 0 | 2 | 적응 대비(ACE, ACLV) |
+| ext.aceStrength | 정수 | 0~255, -1 | -1 | 50 | ACE 강도(ACWT). v0.9.2부터 |
+| ext.aceBrightness | 정수 | 0~64, -1 | -1 | 40 | ACE·디포그 밝기(ACBT). v0.9.2부터 |
 | ext.dnThreshold | 정수 | 0~20, -1 | -1 | 7 | 자동 주야 전환 기준(AGC, TNAT) |
 | ext.dnMargin | 정수 | 0~20, -1 | -1 | 12 | 자동 주야 전환 여유(TNAM) |
 | ext.dnExtern | bool | true/false (모델 hardware.dayNightExtern 필요 — 모든 모델 있음) | false | — | irCutFilter AUTO를 외부 입력으로 판단(TNMD 3) |
@@ -550,25 +545,24 @@ MK-5535, MK-3590, MK-2525, MK-5555의 이미지 기본값은 같습니다. MK-25
 | ext.afSpeed | 정수 | 0~255, -1 | -1 | 렌즈 값 | AF 이동 속도(MF25). -1이면 렌즈에서 읽음 |
 | ext.lensLock | bool | true/false | false | — | 줌/포커스 잠금(웹·ONVIF 이동 거부). **true를 기본값에 넣으면 모든 장치의 렌즈가 잠긴 채 출고됨** |
 
-#### 8.3.5 imaging.ext.lowlight (컬러 저조도 보정)
+#### 8.3.5 imaging.ext 저조도 구간 (v0.9.2부터)
 
-노출 게인이 enterGain을 넘으면 켜지고 exitGain 아래로 내려가면 꺼집니다. WDR이 켜져 있으면 동작하지 않습니다. 켜져 있는 동안 아래 값만큼 화질 설정을 옮깁니다.
-**mode -1(기본)** 이면 나머지 필드는 무시되고 모델 튜닝 값(모든 모델 공통: enterGain 45, exitGain 40, brightness -10, maxGain +50, sharpness +72, nr3d +50, nr2d +8, gamma -1)을 씁니다. **mode를 0/1로 정하면 모든 필드를 함께 넣어야 합니다.** 빠진 필드는 0이 되어 튜닝 값과 달라집니다.
+어두워져 자동 노출의 게인이 올라가면 영상 처리부가 게인에 따라 선명도·DNR·ACE·디포그와 채도·밝기 목표를 바꿉니다. 아래 키는 그 구간과 구간별 값입니다(웹 **영상 조정 › 저조도** 탭). 구간은 센서 최대 게인 대비 %입니다. 모델 프로파일에 값이 들어 있어 기본값이 -1이 아닙니다. 효과와 조정 방법은 [화질 튜닝 가이드](../tuning/)를 보십시오.
 
-| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
+| 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 (ISP 파라미터) |
 |---|---|---|---|---|
-| ext.lowlight.mode | 정수 | -1=모델 튜닝, 0=끔, 1=켬 (기능 없는 모델은 -1만) | -1 | 사용 여부 |
-| ext.lowlight.enterGain | 정수 | 0~255 | 45 | 이 AE 게인보다 크면 시작 |
-| ext.lowlight.exitGain | 정수 | 0~255, enterGain 이하 | 40 | 이 게인보다 작으면 끝 |
-| ext.lowlight.brightness | 정수 | -128~128 | 0 (mode -1이라 미사용) | 밝기 가감 |
-| ext.lowlight.maxGain | 정수 | 0~255 | 0 | AUTO 최대 게인 증가분 |
-| ext.lowlight.sharpness | 정수 | -128~128 | 0 | 선명도 가감 |
-| ext.lowlight.nr3d | 정수 | -128~128 | 0 | 3D NR 가감 |
-| ext.lowlight.nr2d | 정수 | -25~25 | 0 | 2D NR 가감 |
-| ext.lowlight.gamma | 정수 | -3~3 (단계) | 0 | 감마 단계 이동(모델 전용 곡선 0.45~0.55 구간에서만) |
+| ext.shpAgcLow / shpAgcMid / shpAgcHigh | 정수 | 0~99 (%), -1 | 30 / 60 / 80 | 저조도 구간의 시작·중간·최대 지점(SPAL / SPAM / SPAH). 시작 ≤ 중간 ≤ 최대 |
+| ext.shpBigMid / shpBigHigh | 정수 | 0~255 (%), -1 | 80 / 60 | 중간·최대 지점의 큰 엣지 선명도, ext.shpBigEdge 대비 %(SPBM / SPBH) |
+| ext.shpSmallMid / shpSmallHigh | 정수 | 0~255 (%), -1 | 20 / 10 | 중간·최대 지점의 작은 엣지 선명도, ext.shpSmallEdge 대비 %(SPSM / SPSH) |
+| ext.nr3dNight | 정수 | 0~255, -1 | 200 | 저조도 3D DNR(DN3N). 구간을 지나며 ext.nr3d에서 이 값으로 바뀜 |
+| ext.nr2dNight | 정수 | 0~255, -1 | 96 | 저조도 2D DNR(DN2N). 중간 지점부터 ext.nr2d에서 이 값으로 올라감 |
+| ext.nrAgcLink | 정수 | 0/1, -1 | 1 | 게인 연동 3D DNR(DN3I): 3D DNR 강도도 게인에 따라 단계적으로 올림 |
+| ext.lowAgcStart / lowAgcMid / lowAgcMax | 정수 | 0~100 (%), -1 | 40 / 70 / 90 | 채도·밝기 구간의 시작·중간·최대 지점(WBDA / WBDB / WBDC) |
+| ext.lowSatMid / lowSatMax | 정수 | 0~255 (256 = 100 %), -1 | 179 / 77 | 중간·최대 지점의 채도(WBDV / WBDW) |
+| ext.lowBrtMid / lowBrtMax | 정수 | 0~255 (128 = ×1), -1 | 128 / 64 | 중간·최대 지점의 밝기 목표 배율(EBMD / EBMX) |
 
-저조도 보정 중의 윤곽 강조·노이즈 연동 값은 모델 튜닝 값이며 OEM 기본값으로 바꿀 수 없습니다.
-
+- 저조도 밝기(ext.agcTarget)와 저조도 색 억제(ext.lowlightSuppression)는 8.3.4에 있습니다.
+- v0.9.1까지 있던 `ext.lowlight`(컬러 저조도 보정)는 없어졌습니다. 예전 OEM 파일에 들어 있어도 쓰이지 않습니다.
 
 ### 8.4 analytics 문서 (모든 키) — 셀 움직임 감지
 
@@ -662,5 +656,15 @@ MK-5535, MK-3590, MK-2525, MK-5555의 이미지 기본값은 같습니다. MK-25
 | recording.storagePath | 바꾸면 SD 녹화가 동작하지 않음 |
 
 - 시험 장비에서 시험용으로 바꿔 둔 값(녹화 켜짐, 수동 노출·화이트 밸런스, 렌즈 잠금 등)도 그대로 들어갑니다. 파일을 만들기 전에 확인합니다.
-- 이미지 설정을 웹에서 한 번이라도 저장한 장비는 `imaging.ext`의 -1(설정 안 함) 항목이 그때의 실제 값으로 채워집니다. 그래서 `imaging.ext` 전체가 '다른 설정'으로 나옵니다. 같은 모델·같은 렌즈 모듈이면 대개 문제없지만, 이후 펌웨어의 모델 튜닝 변경(컬러 저조도 보정 등)을 따라가지 않습니다.
+- 이미지 설정을 웹에서 한 번이라도 저장한 장비는 `imaging.ext`의 -1(설정 안 함) 항목이 그때의 실제 값으로 채워집니다. 그래서 `imaging.ext` 전체가 '다른 설정'으로 나옵니다. 같은 모델·같은 렌즈 모듈이면 대개 문제없지만, 이후 펌웨어의 모델 튜닝 변경(저조도 구간 기본값 등)을 따라가지 않습니다.
 - 모든 값은 OEM 파일을 올릴 때 **형식만** 검사합니다. 해상도 목록에 없는 값, 인코더 용량 초과, OSD 9개 이상, 잘못된 `ActiveCells` 같은 범위 오류는 공장 초기화한 뒤에야 영상·OSD·모션 감지 오류로 나타납니다. 손으로 고친 파일은 반드시 시험 장비에서 공장 초기화까지 해 보고 배포합니다.
+
+## 개정 이력
+
+| 버전 | 날짜 | 내용 |
+| --- | --- | --- |
+| v1.00 | 2026.12.15 | 최초 작성 |
+| v1.01 | 2026.12.17 | 펌웨어 v0.8.0 반영: 모델 기본 OEM 프로파일(녹화·초기 비밀번호 변경 강제 꺼짐), 설정 기본값에 `ai` 문서(8.6) 추가, 로그인 보안 기본값 꺼짐, OEM 창의 '표시 중' 안내와 적용 불러오기 버튼 상태, 녹화 트리거에 비명 감지 |
+| v1.02 | 2026.12.17 | 펌웨어 v0.9.0 반영: 정보 항목을 제품명(`information.productName`)·하드웨어 모델명(`information.hardwareModel`)으로 바꿈(모델명은 두 값으로 만들어짐, `information.model`은 쓰지 않음), OEM 창은 제품 모델명 더블클릭, PC로 저장 파일 이름, 설정 기본값에 추가된 프로파일 `media.profiles`(8.2.4) |
+| v1.03 | 2026.12.17 | 펌웨어 v0.9.1 반영: 장치 이름 기본값 `information.deviceName`, 모델 기본 OEM 프로파일의 녹화 켬(1.3), MK-2532·MK-5555, 스트림 3 비트레이트 기본값 2048, 최대 게인 기본값 255, `ext.wdrMode` 라인 HDR(MK-2532), 시스템 주파수 50Hz의 프레임률 상한 |
+| v1.04 | 2026.12.18 | 펌웨어 v0.9.2 반영: `imaging.ext`에 `gammaDay`·`gammaNight`·`aceStrength`·`aceBrightness`·`highlightSupLevel`·`edgeSuppression`·`edgeSuppressionWdr` 추가, 8.3.5를 저조도 구간 항목으로 바꿈(`ext.lowlight` 삭제). 개정 이력을 문서 끝으로 옮김 |
