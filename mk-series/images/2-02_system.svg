@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" font-family="Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif">
+  <rect width="900" height="470" fill="#ffffff"/>
+
+  <!-- 내부망 -->
+  <rect x="16" y="36" width="744" height="418" rx="12" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="34" y="64" font-size="14" font-weight="700" fill="#57606a">내부망 (방화벽으로 보호 권장)</text>
+
+  <!-- 연결선 -->
+  <g fill="none" stroke="#57606a" stroke-width="2">
+    <line x1="270" y1="235" x2="340" y2="235"/>
+    <polyline points="490,235 530,235 530,118 570,118"/>
+    <line x1="490" y1="235" x2="570" y2="235"/>
+    <polyline points="490,235 530,235 530,352 570,352"/>
+    <polyline points="415,270 415,425 780,425"/>
+    <line x1="830" y1="400" x2="830" y2="335"/>
+  </g>
+  <line x1="155" y1="350" x2="155" y2="384" stroke="#8c959f" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="305" y="226" font-size="12" fill="#57606a" text-anchor="middle">이더넷</text>
+  <text x="305" y="252" font-size="12" fill="#57606a" text-anchor="middle">PoE</text>
+
+  <!-- 카메라 -->
+  <rect x="40" y="120" width="230" height="230" rx="10" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+  <g transform="translate(58,134)" fill="none" stroke="#0969da" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 7h3l2-3h8l2 3h3v13H3z"/><circle cx="12" cy="13" r="4"/>
+  </g>
+  <text x="90" y="153" font-size="15" font-weight="700" fill="#24292f">MK 시리즈 IP 카메라</text>
+  <g font-size="13" fill="#24292f" text-anchor="middle">
+    <rect x="58" y="172" width="194" height="34" rx="6" fill="#ddf4ff"/>
+    <text x="155" y="194">이미지 센서 · 렌즈</text>
+    <rect x="58" y="214" width="194" height="34" rx="6" fill="#ddf4ff"/>
+    <text x="155" y="236">microSD 카드 (녹화)<tspan fill="#bc4c00" font-size="11"> 옵션</tspan></text>
+    <rect x="58" y="256" width="194" height="34" rx="6" fill="#ddf4ff"/>
+    <text x="155" y="278">마이크 · 스피커<tspan fill="#bc4c00" font-size="11"> 옵션</tspan></text>
+    <rect x="58" y="298" width="194" height="34" rx="6" fill="#ddf4ff"/>
+    <text x="155" y="320">알람 입력 · 릴레이 출력<tspan fill="#bc4c00" font-size="11"> 옵션</tspan></text>
+  </g>
+
+  <!-- 전원 어댑터 -->
+  <rect x="65" y="384" width="180" height="42" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="155" y="410" font-size="13" fill="#57606a" text-anchor="middle">전원 어댑터 (PoE 미사용 시)</text>
+
+  <!-- 스위치 -->
+  <rect x="340" y="200" width="150" height="70" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="2"/>
+  <text x="415" y="232" font-size="14" font-weight="700" fill="#24292f" text-anchor="middle">네트워크 스위치</text>
+  <text x="415" y="252" font-size="12" fill="#57606a" text-anchor="middle">(PoE 스위치)</text>
+
+  <!-- 접속하는 장비 -->
+  <g text-anchor="middle">
+    <rect x="570" y="80" width="170" height="76" rx="8" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+    <text x="655" y="106" font-size="14" font-weight="700" fill="#24292f">관리자 PC</text>
+    <text x="655" y="126" font-size="12" fill="#57606a">웹 브라우저 · HTTPS</text>
+    <text x="655" y="143" font-size="12" fill="#57606a">실시간 보기 · 재생 · 설정</text>
+
+    <rect x="570" y="197" width="170" height="76" rx="8" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+    <text x="655" y="223" font-size="14" font-weight="700" fill="#24292f">NVR · VMS</text>
+    <text x="655" y="243" font-size="12" fill="#57606a">ONVIF · RTSP / RTSPS</text>
+    <text x="655" y="260" font-size="12" fill="#57606a">영상 수신 · 녹화 · 감시</text>
+
+    <rect x="570" y="314" width="170" height="76" rx="8" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+    <text x="655" y="340" font-size="14" font-weight="700" fill="#24292f">장치 검색 툴 PC</text>
+    <text x="655" y="360" font-size="12" fill="#57606a">mInstaller</text>
+    <text x="655" y="377" font-size="12" fill="#57606a">카메라 검색 · IP 변경</text>
+  </g>
+
+  <!-- 방화벽 · 외부망 -->
+  <g text-anchor="middle">
+    <rect x="780" y="400" width="100" height="50" rx="8" fill="#fff8c5" stroke="#bc4c00" stroke-width="2"/>
+    <text x="830" y="430" font-size="14" font-weight="700" fill="#24292f">방화벽</text>
+    <rect x="780" y="285" width="100" height="50" rx="25" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+    <text x="830" y="315" font-size="13" fill="#57606a">외부망</text>
+  </g>
+</svg>
