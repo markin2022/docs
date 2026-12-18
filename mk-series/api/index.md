@@ -7,7 +7,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 
 {::options toc_levels="2..3" /}
 
-> 이 문서는 VMS, 관제 프로그램, 스크립트에서 **MK 시리즈**(MK-5535 / MK-3590 / MK-2525)의 영상을 받고, SD 녹화를 재생하고, 설정을 읽고 바꾸는 방법을 설명합니다.
+> 이 문서는 VMS, 관제 프로그램, 스크립트에서 **MK 시리즈 IP 카메라**의 영상을 받고, SD 녹화를 재생하고, 설정을 읽고 바꾸는 방법을 설명합니다.
 >
 > MK 시리즈는 `xxx.cgi?action=...` 형태의 CGI 대신 **JSON REST API**(`/api/v1/...`)를 씁니다. 웹 화면도 이 API만으로 동작하므로, 웹에서 할 수 있는 일은 모두 API로 할 수 있습니다. ONVIF와 같은 기능을 부르므로 웹·API·ONVIF의 설정과 동작이 같습니다.
 >
@@ -2326,3 +2326,4 @@ NVR·VMS 연동에는 이 API 대신 ONVIF를 쓰는 것이 표준입니다. MK 
 | v1.06 | 2026.12.17 | 펌웨어 v0.9.0 반영: 장치 정보 필드(제품명 `MK-CAM_V100`, 하드웨어 모델명 `MK-E5535`, 펌웨어 버전 앞 `v` 없음), `/capabilities`의 `deviceName`, 장치 이름 기본값, 프로파일 추가·삭제와 추가 프로파일의 RTSP 주소(5.1) |
 | v1.07 | 2026.12.17 | 펌웨어 v0.9.1 반영: 영상 소스 `sysFreq`(시스템 주파수 50/60Hz)와 `/capabilities`의 fps 값, `imaging/options`의 `lineHdr`와 `wdrMode` 라인 HDR(MK-2532), 감사기록 반복 집계 |
 | v1.08 | 2026.12.18 | 펌웨어 v0.9.2 반영: 영상 조정 `ext` 표 다시 작성(저조도 구간 `shpAgc*`·`shpBig*`·`shpSmall*`·`lowAgc*`·`lowSat*`·`lowBrt*`, `gammaDay`·`gammaNight`, `aceStrength`·`aceBrightness`, `highlightSupLevel`·`edgeSuppression`·`edgeSuppressionWdr`, 기본값은 MK-5535 공장 기본값), `ext.lowlight`·`options.lowlight`·`live.lowlight` 삭제, `options`의 `agcRange`·`agcMax`·`shpBand`, `status`의 `live.agcPercent`, 백업 파일 이름은 하드웨어 모델명. 개정 이력을 문서 끝으로 옮김 |
+| v1.09 | 2026.12.18 | 대상 표기를 'MK 시리즈 IP 카메라'로 통합, 모델명은 모델 구분이 필요한 곳(모델별 사양·기본값·예시)에만 남김 |

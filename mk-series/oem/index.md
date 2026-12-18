@@ -7,7 +7,7 @@ description: MK 시리즈 IP 카메라의 OEM 프로파일(제조사·제품명�
 
 {::options toc_levels="2..3" /}
 
-> 이 문서는 **MK 시리즈 IP 카메라**(MK-5535 / MK-3590 / MK-2525)를 고객사(OEM) 제품으로 바꾸는 **OEM 프로파일**을 설명합니다. 대상은 생산·영업·기술 지원 담당자입니다.
+> 이 문서는 **MK 시리즈 IP 카메라**를 고객사(OEM) 제품으로 바꾸는 **OEM 프로파일**을 설명합니다. 대상은 생산·영업·기술 지원 담당자입니다.
 >
 > OEM 프로파일로 바꿀 수 있는 것, 파일을 만드는 방법(장비 화면, 직접 작성), 장비에 올리는 방법, 적용 확인, 그리고 **설정 기본값으로 저장되는 각 값의 범위와 설명**을 다룹니다.
 
@@ -668,3 +668,4 @@ MK-5535, MK-3590, MK-2525, MK-5555의 이미지 기본값은 같습니다. MK-25
 | v1.02 | 2026.12.17 | 펌웨어 v0.9.0 반영: 정보 항목을 제품명(`information.productName`)·하드웨어 모델명(`information.hardwareModel`)으로 바꿈(모델명은 두 값으로 만들어짐, `information.model`은 쓰지 않음), OEM 창은 제품 모델명 더블클릭, PC로 저장 파일 이름, 설정 기본값에 추가된 프로파일 `media.profiles`(8.2.4) |
 | v1.03 | 2026.12.17 | 펌웨어 v0.9.1 반영: 장치 이름 기본값 `information.deviceName`, 모델 기본 OEM 프로파일의 녹화 켬(1.3), MK-2532·MK-5555, 스트림 3 비트레이트 기본값 2048, 최대 게인 기본값 255, `ext.wdrMode` 라인 HDR(MK-2532), 시스템 주파수 50Hz의 프레임률 상한 |
 | v1.04 | 2026.12.18 | 펌웨어 v0.9.2 반영: `imaging.ext`에 `gammaDay`·`gammaNight`·`aceStrength`·`aceBrightness`·`highlightSupLevel`·`edgeSuppression`·`edgeSuppressionWdr` 추가, 8.3.5를 저조도 구간 항목으로 바꿈(`ext.lowlight` 삭제). 개정 이력을 문서 끝으로 옮김 |
+| v1.05 | 2026.12.18 | 대상 표기를 'MK 시리즈 IP 카메라'로 통합, 모델명은 모델 구분이 필요한 곳(모델별 사양·기본값·예시)에만 남김 |
