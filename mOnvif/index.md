@@ -5,7 +5,7 @@ description: MK 시리즈 ONVIF 테스트 프로그램(mOnvif) 사용자 매뉴�
 
 # mOnvif 사용자 매뉴얼
 
-> **mOnvif** 는 MK 시리즈 카메라의 ONVIF 기능을 확인하는 Windows용 테스트 프로그램입니다. ODM(ONVIF Device Manager)처럼 왼쪽에 검색된 카메라 목록을, 오른쪽에 선택한 카메라의 RTSP 영상과 기능별 설정·테스트 버튼을 표시합니다. 모든 ONVIF 요청과 응답은 로그 창에서 확인할 수 있습니다.
+> **mOnvif** 는 MK 시리즈 카메라의 ONVIF 기능을 확인하는 Windows용 테스트 프로그램입니다. 왼쪽에 검색된 카메라 목록과 그 아래 선택한 카메라의 RTSP 영상을, 오른쪽에 기능별 설정·테스트 버튼을 표시합니다. 영상은 필요할 때 큰 창으로 볼 수 있고, 화면은 한국어 · 영어 · 일본어로 바꿀 수 있습니다. 모든 ONVIF 요청과 응답은 로그 창에서 확인할 수 있습니다.
 
 ## 목차
 {: .no_toc}
@@ -39,6 +39,7 @@ description: MK 시리즈 ONVIF 테스트 프로그램(mOnvif) 사용자 매뉴�
 | 네트워크 | 카메라와 같은 대역에 PC 연결 (WS-Discovery 멀티캐스트 239.255.255.250:3702) |
 | 계정 | 카메라 ONVIF 계정 (MK 시리즈는 웹 계정과 같음) |
 | 영상 | 별도 플레이어 필요 없음 (FFmpeg 내장, 가능하면 GPU 디코딩) |
+| 화면 언어 | 한국어 / English / 日本語 (2.3). 글꼴은 프로그램에 들어 있어 PC 에 따로 설치할 필요 없음 (Noto Sans KR / JP) |
 
 ---
 
@@ -48,13 +49,15 @@ description: MK 시리즈 ONVIF 테스트 프로그램(mOnvif) 사용자 매뉴�
 
 | 영역 | 설명 |
 | --- | --- |
-| **상단 도구 영역** | 네트워크 카드 선택, 검색, IP/주소 직접 추가, 계정, 로그 창, 프로그램 정보 |
-| **왼쪽 장치 목록** | 검색된 카메라. 필터 입력란과 **MK 시리즈만** 체크박스 |
-| **오른쪽 위 영상** | 선택한 카메라의 RTSP 영상과 영상 위 컨트롤(4장) |
-| **오른쪽 아래 탭** | 장치 · 네트워크 · 미디어 · RTSP · 이미징 · PTZ · 이벤트 · 입출력/분석/OSD · Raw SOAP · 단위 테스트 |
+| **상단 도구 영역** | 네트워크 카드 선택, 검색, IP/주소 직접 추가, 계정, 로그 창, 화면 언어, 프로그램 정보 |
+| **왼쪽 위 장치 목록** | 검색된 카메라. 필터 입력란과 **MK 시리즈만** 체크박스 |
+| **왼쪽 아래 영상** | 선택한 카메라의 RTSP 영상과 영상 위 컨트롤(4장). 큰 창으로 볼 수 있음(4.5) |
+| **오른쪽 탭** | 장치 · 네트워크 · 미디어 · RTSP · 이미징 · PTZ · 이벤트 · 입출력/분석/OSD · Raw SOAP · 단위 테스트. 각 탭은 위에 버튼, 아래에 응답 |
 | **하단 상태 표시줄** | 장치 수, 표시 중인 장치 수, 화면 저장 결과 |
 
-영상과 탭 사이, 목록과 오른쪽 영역 사이의 경계선은 마우스로 끌어 크기를 바꿀 수 있습니다. 영상을 **더블클릭**하면 아래 탭을 숨기고 영상만 크게 봅니다.
+목록과 영상 사이, 왼쪽과 오른쪽 영역 사이, 각 탭의 버튼과 응답 사이의 경계선은 마우스로 끌어 크기를 바꿀 수 있습니다. 나눈 크기는 다음 실행 때도 유지됩니다.
+
+> ℹ️ 이 장의 화면은 v1.0 첫 배포 때의 배치(영상이 오른쪽 위, 응답이 오른쪽)입니다. 버튼과 기능은 같습니다.
 
 ### 2.1 상단 도구 버튼
 
@@ -64,6 +67,7 @@ description: MK 시리즈 ONVIF 테스트 프로그램(mOnvif) 사용자 매뉴�
 | ![](images/icons/add.png) | **추가** | 입력란의 IP 또는 ONVIF 주소(`http://IP/onvif/device_service`)를 목록에 추가 |
 | ![](images/icons/user.png) | **계정 적용** | 입력한 사용자/비밀번호로 모든 장치에 다시 로그인 |
 | ![](images/icons/log.png) | **로그** | 요청/응답 로그 창 열기 (단축키 **Ctrl+L**, 7장) |
+|  | **언어** | 한국어 / English / 日本語 선택 (2.3) |
 | ![](images/icons/settings.png) | **프로그램 정보** | 버전 정보 |
 
 ### 2.2 단축키
@@ -74,6 +78,13 @@ description: MK 시리즈 ONVIF 테스트 프로그램(mOnvif) 사용자 매뉴�
 | Ctrl+L | 로그 창 열기 |
 | F12 | 메인 창을 이미지로 저장 (`사진\mOnvif\screen_*.png`) |
 | Shift+F12 | 로그 창을 이미지로 저장 |
+
+### 2.3 화면 언어
+
+상단 **언어** 콤보에서 **한국어** · **English** · **日本語** 중 하나를 고릅니다. 바꾸면 확인 창이 뜨고, **예** 를 누르면 프로그램이 다시 시작되며 고른 언어로 표시됩니다. 고른 언어는 저장되어 다음 실행 때도 사용됩니다.
+
+* 처음 실행할 때는 Windows 언어를 따릅니다. (한국어 → 한국어, 일본어 → 日本語, 그 밖 → English)
+* 메뉴 · 버튼 · 확인 창 · 상태 문구와 단위 테스트 보고서(CSV / HTML)가 고른 언어로 나옵니다. ONVIF 동작 이름(GetProfiles 등)과 카메라가 보낸 응답은 그대로 표시됩니다.
 
 ---
 
@@ -115,31 +126,38 @@ description: MK 시리즈 ONVIF 테스트 프로그램(mOnvif) 사용자 매뉴�
 
 ## 4. 영상과 영상 위 컨트롤
 
+영상 위 버튼은 아이콘으로 표시됩니다. 마우스를 올리면 버튼 설명이 나옵니다.
+
+영상이 좁을 때(왼쪽 아래에 작게 표시될 때)는 상단 바에 스트림 정보, ▶ / ■, 크게 보기 버튼만 보입니다. 나머지 버튼과 PTZ / 포커스는 영상을 넓히거나 큰 창(4.5)으로 열면 나타납니다.
+
 ### 4.1 상단 바
 
-| 항목 | 설명 |
-| --- | --- |
-| 스트림 정보 | 코덱 · 해상도 · fps · kbps · GPU/CPU 디코딩 |
-| 프로파일 | Profile_1/2/3 중 재생할 프로파일 선택 |
-| TCP / UDP | RTSP 전송 방식 |
-| ▶ / ■ | 재생 / 정지 |
-| **캡처** | 현재 화면을 PNG 로 저장 (`사진\mOnvif`) |
-| **스냅샷** | ONVIF `GetSnapshotUri` 로 카메라 JPEG 를 받아 창으로 표시 (HTTP Digest 인증) |
-| **● 녹화** | MP4 로 녹화 시작/중지 (`동영상\mOnvif`) |
-| **OSD** | 카메라 OSD 위치(Media2 `GetOSDs`)를 영상 위에 노란 상자로 표시 |
-| **AI** | AI 객체 정보(RTSP 메타데이터)를 영상 위에 상자로 표시 (4.4) |
+| 아이콘 | 항목 | 설명 |
+| :---: | --- | --- |
+|  | 스트림 정보 | 코덱 · 해상도 · fps · kbps · GPU/CPU 디코딩 |
+|  | 프로파일 | Profile_1/2/3 중 재생할 프로파일 선택 |
+|  | TCP / UDP | RTSP 전송 방식 |
+| <img src="images/icons/v_play.png" width="24"> <img src="images/icons/v_stop.png" width="24"> | **재생 / 정지** | 정지 상태에서 ▶, 재생 중에는 ■ |
+| <img src="images/icons/v_capture.png" width="24"> | **캡처** | 현재 화면을 PNG 로 저장 (`사진\mOnvif`) |
+| <img src="images/icons/v_snapshot.png" width="24"> | **스냅샷** | ONVIF `GetSnapshotUri` 로 카메라 JPEG 를 받아 창으로 표시 (HTTP Digest 인증) |
+| <img src="images/icons/v_record.png" width="24"> | **녹화** | MP4 로 녹화 시작/중지 (`동영상\mOnvif`) |
+| <img src="images/icons/v_osd.png" width="24"> | **OSD** | 카메라 OSD 위치(Media2 `GetOSDs`)를 영상 위에 노란 상자로 표시 |
+| <img src="images/icons/v_ai.png" width="24"> | **AI** | AI 객체 정보(RTSP 메타데이터)를 영상 위에 상자로 표시 (4.4) |
+| <img src="images/icons/v_expand.png" width="24"> <img src="images/icons/v_restore.png" width="24"> | **크게 보기 / 원래대로** | 영상을 큰 창으로 열기 / 원래 자리로 되돌리기 (4.5) |
 
 ### 4.2 PTZ / 포커스 (오른쪽 아래)
 
 PTZ 또는 포커스를 지원하는 모델에서만 활성화됩니다.
 
-| 버튼 | 동작 |
-| --- | --- |
-| 줌 － / ＋ | 누르고 있는 동안 `ContinuousMove`, 떼면 `Stop` |
-| 홈 | `GotoHomePosition` |
-| 포커스 근 / 원 | 누르고 있는 동안 Imaging `Move(Continuous)`, 떼면 `Stop` |
-| AF | 자동 포커스 켜기/끄기 (`SetImagingSettings` Focus/AutoFocusMode) |
-| 프리셋 · 이동 · 저장 | `GetPresets` 목록, `GotoPreset`, `SetPreset` |
+| 아이콘 | 버튼 | 동작 |
+| :---: | --- | --- |
+| <img src="images/icons/v_zoom_out.png" width="24"> <img src="images/icons/v_zoom_in.png" width="24"> | **줌 축소 / 확대** | 누르고 있는 동안 `ContinuousMove`, 떼면 `Stop` |
+| <img src="images/icons/v_home.png" width="24"> | **홈** | `GotoHomePosition` |
+| <img src="images/icons/v_focus_near.png" width="24"> <img src="images/icons/v_focus_far.png" width="24"> | **포커스 근거리 / 원거리** | 누르고 있는 동안 Imaging `Move(Continuous)`, 떼면 `Stop` |
+| <img src="images/icons/v_af.png" width="24"> | **AF** | 자동 포커스 켜기/끄기 (`SetImagingSettings` Focus/AutoFocusMode) |
+|  | 프리셋 | `GetPresets` 목록 |
+| <img src="images/icons/v_preset_go.png" width="24"> | **프리셋 이동** | 선택한 프리셋으로 이동 (`GotoPreset`) |
+| <img src="images/icons/v_preset_save.png" width="24"> | **프리셋 저장** | 현재 위치를 새 프리셋으로 저장 (`SetPreset`) |
 
 ### 4.3 이벤트 알림 (왼쪽 아래)
 
@@ -161,11 +179,19 @@ PTZ 또는 포커스를 지원하는 모델에서만 활성화됩니다.
 * 메타데이터가 1.5초 동안 오지 않으면 상자를 지웁니다.
 * 프로파일에 메타데이터 구성이 없으면 트랙이 없으므로 표시되지 않습니다. 미디어 탭에서 메타데이터 구성이 있는 프로파일을 선택하세요.
 
+### 4.5 큰 창으로 보기
+
+영상을 **더블클릭**하거나 상단 바의 <img src="images/icons/v_expand.png" width="20"> 를 누르면 영상이 별도의 큰 창으로 옮겨집니다. 재생은 끊기지 않고 이어지며, 큰 창에서는 모든 버튼과 PTZ / 포커스가 표시됩니다.
+
+* 큰 창은 최대화하거나 크기를 바꿀 수 있고, 창의 위치와 크기는 다음에 열 때도 유지됩니다.
+* 다시 더블클릭하거나 <img src="images/icons/v_restore.png" width="20"> 또는 창 닫기(✕)를 누르면 영상이 왼쪽 아래로 돌아갑니다.
+* 큰 창을 연 동안에도 메인 창의 탭은 그대로 사용할 수 있습니다.
+
 ---
 
 ## 5. 기능 탭
 
-모든 탭은 왼쪽에 버튼과 입력 칸, 오른쪽에 결과가 있습니다. 결과는 응답 XML 을 트리로 보여주며, 값을 더블클릭하면 복사됩니다. **로그 보기** 를 누르면 해당 요청/응답이 로그 창에 열립니다.
+단위 테스트를 뺀 모든 탭은 위에 버튼과 입력 칸, 아래에 결과가 있습니다. 사이의 경계선을 끌어 높이를 조절할 수 있습니다. 결과는 응답 XML 을 트리로 보여주며, 값을 더블클릭하면 복사됩니다. **로그 보기** 를 누르면 해당 요청/응답이 로그 창에 열립니다.
 
 ### 5.1 장치
 
@@ -208,7 +234,7 @@ GetHostname, GetNetworkInterfaces, GetNetworkProtocols, GetDNS, GetNTP, GetNetwo
 * 인증은 Digest(SHA-256 / MD5)를 자동으로 처리합니다. **인증 사용** 을 끄면 계정 없이 요청해 401 응답을 확인할 수 있습니다.
 * **SETUP** 은 SDP 의 트랙마다 차례로 보냅니다(DESCRIBE 가 아직 없으면 먼저 실행). **SETUP 할 때 메타데이터 트랙 포함** 을 끄면 영상 · 음성만 SETUP 합니다.
 * PLAY 중에는 세션이 끊기지 않도록 GET_PARAMETER 를 주기적으로 보냅니다.
-* **전체 순서 실행**: OPTIONS → DESCRIBE → SETUP → PLAY → 5초 수신 → GET_PARAMETER → TEARDOWN 을 차례로 실행하고, 오른쪽에 단계별 결과와 트랙별 받은 RTP 수를 보여 줍니다.
+* **전체 순서 실행**: OPTIONS → DESCRIBE → SETUP → PLAY → 5초 수신 → GET_PARAMETER → TEARDOWN 을 차례로 실행하고, 아래쪽에 단계별 결과와 트랙별 받은 RTP 수를 보여 줍니다.
 
 ### 5.5 이미징
 
@@ -322,3 +348,4 @@ GetHostname, GetNetworkInterfaces, GetNetworkProtocols, GetDNS, GetNTP, GetNetwo
 | v1.01 | 2026.12.12 | 새 아이콘 반영, 화면 다시 캡처, 설치·제거 아이콘 설명 추가 |
 | v1.02 | 2026.12.14 | RTSP 탭(5.4), 영상 위 AI 객체 표시(4.4), RTSP 단위 테스트 추가 |
 | v1.03 | 2026.12.18 | 개정 이력을 문서 끝으로 옮김 |
+| v1.04 | 2026.12.19 | 영상을 목록 아래로 옮기고 큰 창 보기(4.5) 추가, 탭의 응답을 아래쪽으로, 화면 언어(2.3) 추가, 영상 위 버튼 아이콘 반영 |
