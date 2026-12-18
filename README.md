@@ -13,8 +13,8 @@ MARKIN 제품·도구 사용 설명서 (GitHub Pages)
 
 ## MK 시리즈
 
-- [사용자 설명서](mk-series/index.md)
-- [생산 모드 가이드](mk-series/production/index.md)
-- [OEM 프로파일 가이드](mk-series/oem/index.md)
-- [화질 튜닝 가이드](mk-series/tuning/index.md)
-- [테스트 가이드](mk-series/test/index.md)
+- [MK 시리즈 IP 카메라 사용자 설명서](mk-series/index.md)
+- [MK 시리즈 생산 모드 가이드](mk-series/production/index.md)
+- [MK 시리즈 OEM 프로파일 가이드](mk-series/oem/index.md)
+- [MK 시리즈 IP 카메라 화질 튜닝 가이드](mk-series/tuning/index.md)
+- [MK 시리즈 테스트 가이드](mk-series/test/index.md)
