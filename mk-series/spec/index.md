@@ -23,7 +23,7 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 
 | 항목 | MK-E2525 | MK-E2625 | MK-E2532 | MK-E3590 | MK-E5535 | MK-E5555 | MK-E5655 | MK-E8515 |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 상태 | 양산 | **출시 예정** | **출시 예정** (2027년) | 양산 | 양산 | **출시 예정** (2027년) | **출시 예정** | **출시 예정** (2027년) |
+| 상태 | 양산 | **출시 예정** (2027년) | **출시 예정** (2027년) | 양산 | 양산 | **출시 예정** (2027년) | **출시 예정** (2027년) | **출시 예정** (2027년) |
 | 제품 모델명 | MK-CAM_V100 MK-E2525 | MK-CAM_V100 MK-E2625 | MK-CAM_V100 MK-E2532 | MK-CAM_V100 MK-E3590 | MK-CAM_V100 MK-E5535 | MK-CAM_V100 MK-E5555 | MK-CAM_V100 MK-E5655 | MK-CAM_V100 MK-E8515 |
 | SoC | EN675E1 | EN675E2 | EN675E1 | EN675E1 | EN675E1 | EN675E1 | EN675E2 | EN675E1 |
 | 이미지 센서 | SmartSens SC235HAI | SmartSens SC235HAI | Sony IMX832 | Sony IMX900 (글로벌 셔터) | Sony IMX335 | SmartSens SC535 | SmartSens SC535 | Sony IMX415 |
