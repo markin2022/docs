@@ -821,7 +821,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 | --- | --- | --- | --- |
 | `encoding` | `H264` / `H265` | `H264` / `H265` | `JPEG` |
 | `resolution` | 2592×1944, 2560×1440, 1920×1080, 1280×720 | 640×480, 640×360, 320×240 | 640×480, 640×360, 320×240 |
-| `rateControl.frameRateLimit` | 30, 25, 20, 15, 10, 5, 1 (MK-2525·MK-3590은 60도) | 30, 25, 20, 15, 10, 5, 1 (MK-2525·MK-3590은 60도) | 15, 10, 5, 1 |
+| `rateControl.frameRateLimit` | 30, 25, 20, 15, 10, 5, 1 (MK-2525·MK-2625·MK-3590은 60도) | 30, 25, 20, 15, 10, 5, 1 (MK-2525·MK-2625·MK-3590은 60도) | 15, 10, 5, 1 |
 | `rateControl.bitrateLimit` (kbps) | 512~16384 | 64~2048 | 128~4096 |
 | `rateControl.constantBitRate` | `true` CBR / `false` VBR | 같음 | 같음 |
 | `govLength` | 1~120 | 1~120 | (쓰지 않음) |
@@ -2327,3 +2327,4 @@ NVR·VMS 연동에는 이 API 대신 ONVIF를 쓰는 것이 표준입니다. MK 
 | v1.07 | 2026.12.17 | 펌웨어 v0.9.1 반영: 영상 소스 `sysFreq`(시스템 주파수 50/60Hz)와 `/capabilities`의 fps 값, `imaging/options`의 `lineHdr`와 `wdrMode` 라인 HDR(MK-2532), 감사기록 반복 집계 |
 | v1.08 | 2026.12.18 | 펌웨어 v0.9.2 반영: 영상 조정 `ext` 표 다시 작성(저조도 구간 `shpAgc*`·`shpBig*`·`shpSmall*`·`lowAgc*`·`lowSat*`·`lowBrt*`, `gammaDay`·`gammaNight`, `aceStrength`·`aceBrightness`, `highlightSupLevel`·`edgeSuppression`·`edgeSuppressionWdr`, 기본값은 MK-5535 공장 기본값), `ext.lowlight`·`options.lowlight`·`live.lowlight` 삭제, `options`의 `agcRange`·`agcMax`·`shpBand`, `status`의 `live.agcPercent`, 백업 파일 이름은 하드웨어 모델명. 개정 이력을 문서 끝으로 옮김 |
 | v1.09 | 2026.12.18 | 대상 표기를 'MK 시리즈 IP 카메라'로 통합, 모델명은 모델 구분이 필요한 곳(모델별 사양·기본값·예시)에만 남김 |
+| v1.10 | 2026.12.19 | 출시 예정 모델 MK-2625 60fps 표기 |

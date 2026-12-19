@@ -52,7 +52,7 @@ OEM 프로파일은 같은 하드웨어를 고객사 제품으로 출하할 때 
 
 | 모델 | 기본 OEM 프로파일 |
 | --- | --- |
-| MK-5535 / MK-3590 / MK-2525 / MK-2532 / MK-5555 | 녹화 켜짐(`hardware.recording: true`, v0.9.1부터. v0.8.0~v0.9.0은 꺼짐), 첫 로그인 비밀번호 변경 강제 꺼짐(`software.forcePasswordChange: false`) |
+| MK-5535 / MK-3590 / MK-2525 / MK-2625 / MK-2532 / MK-5555 / MK-5655 | 녹화 켜짐(`hardware.recording: true`, v0.9.1부터. v0.8.0~v0.9.0은 꺼짐), 첫 로그인 비밀번호 변경 강제 꺼짐(`software.forcePasswordChange: false`) |
 
 - 장비에 올린 OEM 파일은 이 기본 OEM 프로파일 **위에 합쳐집니다.** 파일에 적지 않은 항목은 기본 OEM 프로파일 값 그대로입니다.
 - 그래서 녹화를 쓰지 않는 제품은 OEM 파일에 `"hardware": { "recording": false }`를, 첫 로그인 때 비밀번호를 바꾸게 하려면 `"software": { "forcePasswordChange": true }`를 **직접 적어야** 합니다. 기본 OEM 프로파일이 끈 기능은 1.2의 '끄기만' 규칙과 달리 OEM 파일로 다시 켤 수 있습니다(모델 하드웨어에 있는 기능만).
@@ -355,7 +355,7 @@ media에서 쓸 수 있는 키는 `videoEncoders`, `audio`, `osds`, `profiles` �
 | videoEncoders[i].useCount | 정수 | — | 0 | **내부값.** 시작 시 다시 계산됨 |
 | videoEncoders[i].encoding | 문자열 | `H264`, `H265`, `JPEG` (모든 스트림). JPEG은 동시에 1개 스트림만 | H264 / H264 / JPEG | 코덱 |
 | videoEncoders[i].resolution.width/height | 정수 | 모델 해상도 목록(아래) 중 하나 | 2592×1944 / 640×480 / 640×480 | 해상도 |
-| videoEncoders[i].rateControl.frameRateLimit | 실수 | 0 초과 ~ maxFps (MK-5535·MK-5555 30, MK-3590·MK-2525·MK-2532 60). 장비의 시스템 주파수가 50Hz이면 25 / 50 (시스템 주파수는 OEM 기본값으로 정할 수 없음). 웹 선택지는 fpsList | 30 / 30 / 15 | 최대 프레임률 |
+| videoEncoders[i].rateControl.frameRateLimit | 실수 | 0 초과 ~ maxFps (MK-5535·MK-5555·MK-5655 30, MK-3590·MK-2525·MK-2625·MK-2532 60). 장비의 시스템 주파수가 50Hz이면 25 / 50 (시스템 주파수는 OEM 기본값으로 정할 수 없음). 웹 선택지는 fpsList | 30 / 30 / 15 | 최대 프레임률 |
 | videoEncoders[i].rateControl.bitrateLimit | 정수(kbps) | 64~16384 (모든 모델) | 6144 / 1024 / 2048 (v0.9.1 전은 1024) | 비트레이트 상한. CBR이면 목표값, VBR(CVBR)이면 상한(목표 3/4). JPEG은 펌웨어가 QP를 움직여 이 값 아래로 유지 |
 | videoEncoders[i].rateControl.constantBitRate | bool | true/false | false | true: CBR, false: VBR |
 | videoEncoders[i].govLength | 정수 | 1~120 (H.264/H.265만 검사, JPEG은 무시) | 30 / 30 / 15 | I 프레임 간격(GOP) |
@@ -377,8 +377,10 @@ media에서 쓸 수 있는 키는 `videoEncoders`, `audio`, `osds`, `profiles` �
 | MK-5535 | IMX335 2592×1944 | 2592×1944, 2560×1440, 2304×1296, 2048×1536, 1920×1200, 1920×1080, 1600×1200, 1280×960, 1280×720, 1024×768, 800×600, 704×576, 640×480, 640×360, 352×288, 320×240 | 30,25,20,15,10,5,1 / 30 | H264 2592×1944 30fps 6144k GOP30 / H264 640×480 30fps 1024k GOP30 / JPEG 640×480 15fps 2048k q7 |
 | MK-3590 | IMX900 2048×1536 | 2048×1536, 1920×1200, 1920×1080, 1600×1200, 1280×960, 1280×720, 1024×768, 800×600, 704×576, 640×480, 640×360, 352×288, 320×240 | 60,30,25,20,15,10,5,1 / 60 (WDR 켜면 30까지) | H264 2048×1536 30fps 6144k / H264 640×480 30fps 1024k / JPEG 640×480 15fps 2048k |
 | MK-2525 | SC235 1920×1080 | 1920×1080, 1280×960, 1280×720, 1024×768, 800×600, 704×576, 640×480, 640×360, 352×288, 320×240 | 60,30,25,20,15,10,5,1 / 60 (WDR 켜면 30까지) | H264 1920×1080 30fps 6144k / H264 640×480 30fps 1024k / JPEG 640×480 15fps 2048k |
+| MK-2625 | SC235 1920×1080 | [0]은 MK-2525와 같음. [1]·[2]는 704×576, 640×480, 640×360, 352×288, 320×240 | 60,30,25,20,15,10,5,1 / 60 (WDR 켜면 30까지) | MK-2525와 같음 |
 | MK-2532 | IMX832 1920×1080 | MK-2525와 같음 | 60,30,25,20,15,10,5,1 / 60 (WDR 켜면 30까지) | MK-2525와 같음 |
 | MK-5555 | SC535 2592×1944 | MK-5535와 같음 | 30,25,20,15,10,5,1 / 30 | MK-5535와 같음 |
+| MK-5655 | SC535 2592×1944 | [0]은 MK-5535와 같음. [1]·[2]는 704×576, 640×480, 640×360, 352×288, 320×240 | 30,25,20,15,10,5,1 / 30 | MK-5535와 같음 |
 
 #### 8.2.2 media.audio
 
@@ -427,7 +429,7 @@ media에서 쓸 수 있는 키는 `videoEncoders`, `audio`, `osds`, `profiles` �
 
 ### 8.3 imaging 문서 (모든 키)
 
-MK-5535, MK-3590, MK-2525, MK-5555의 이미지 기본값은 같습니다. MK-2532는 채도(`colorSaturation`)와 색별 색상·채도(`ext.yellowHue` 등)가 모두 128이고 나머지는 같습니다. 모든 모델이 IR 컷, 외부 주야 입력, DC 조리개, 전동 줌/포커스, WDR, 저조도 구간(8.3.5) 기능이 있습니다. 대부분의 값은 영상 처리(ISP) 파라미터로 바로 쓰입니다. 괄호 안의 영문 약어는 ISP 파라미터 이름입니다.
+MK-5535, MK-3590, MK-2525, MK-2625, MK-5555의 이미지 기본값은 같습니다. MK-2532는 채도(`colorSaturation`)와 색별 색상·채도(`ext.yellowHue` 등)가 모두 128이고 나머지는 같습니다. 모든 모델이 IR 컷, 외부 주야 입력, DC 조리개, 전동 줌/포커스, WDR, 저조도 구간(8.3.5) 기능이 있습니다. 대부분의 값은 영상 처리(ISP) 파라미터로 바로 쓰입니다. 괄호 안의 영문 약어는 ISP 파라미터 이름입니다.
 
 #### 8.3.1 imaging 기본 항목
 
@@ -443,7 +445,7 @@ MK-5535, MK-3590, MK-2525, MK-5555의 이미지 기본값은 같습니다. MK-25
 | irCutFilterAutoAdjustment.boundaryOffset | 실수 | -1~1 | 0 | 저장만 됨(동작 영향 없음). 실제 전환 기준은 ext.dnThreshold/dnMargin |
 | backlightCompensation.mode | 문자열 | `OFF`/`ON` | `"OFF"` | 역광 보정: ON이면 AE 측광 창을 화면 중앙 20%로 |
 | backlightCompensation.level | 실수 | — | 0 | 사용 안 함 |
-| wideDynamicRange.mode | 문자열 | `OFF`/`ON` (센서가 WDR 지원 시. 모든 모델 지원) | `"OFF"` | WDR(WDON). MK-3590·MK-2525·MK-2532는 켜면 30fps까지. 켜면 저조도 밝기 목표(8.3.5)는 쓰지 않음 |
+| wideDynamicRange.mode | 문자열 | `OFF`/`ON` (센서가 WDR 지원 시. 모든 모델 지원) | `"OFF"` | WDR(WDON). MK-3590·MK-2525·MK-2625·MK-2532는 켜면 30fps까지. 켜면 저조도 밝기 목표(8.3.5)는 쓰지 않음 |
 | wideDynamicRange.level | 실수 | 0~100 → 0~33: LOW, 34~67: MIDDLE, 68~100: HIGH | 50 | WDR 강도(WWTL) |
 | whiteBalance.mode | 문자열 | `AUTO`/`MANUAL` | `"AUTO"` | 화이트 밸런스(WBMD) |
 | whiteBalance.crGain | 실수 | 0~255 (검사 없음, 잘라서 사용) | 0 | MANUAL일 때 R 게인(WBMR) |
@@ -607,6 +609,8 @@ MK-5535, MK-3590, MK-2525, MK-5555의 이미지 기본값은 같습니다. MK-25
 
 ### 8.6 ai 문서 (모든 키) — AI 객체 감지
 
+MK-2625·MK-5655는 AI 객체 감지가 없어 이 문서를 쓰지 않습니다.
+
 좌표는 영상 크기에 대한 비율(0~1, 왼쪽 위가 0, y는 아래로)입니다. 배열(`classes`, `regions`, `lines`, `exclusions`)은 통째로 바뀝니다.
 
 | 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
@@ -669,3 +673,4 @@ MK-5535, MK-3590, MK-2525, MK-5555의 이미지 기본값은 같습니다. MK-25
 | v1.03 | 2026.12.17 | 펌웨어 v0.9.1 반영: 장치 이름 기본값 `information.deviceName`, 모델 기본 OEM 프로파일의 녹화 켬(1.3), MK-2532·MK-5555, 스트림 3 비트레이트 기본값 2048, 최대 게인 기본값 255, `ext.wdrMode` 라인 HDR(MK-2532), 시스템 주파수 50Hz의 프레임률 상한 |
 | v1.04 | 2026.12.18 | 펌웨어 v0.9.2 반영: `imaging.ext`에 `gammaDay`·`gammaNight`·`aceStrength`·`aceBrightness`·`highlightSupLevel`·`edgeSuppression`·`edgeSuppressionWdr` 추가, 8.3.5를 저조도 구간 항목으로 바꿈(`ext.lowlight` 삭제). 개정 이력을 문서 끝으로 옮김 |
 | v1.05 | 2026.12.18 | 대상 표기를 'MK 시리즈 IP 카메라'로 통합, 모델명은 모델 구분이 필요한 곳(모델별 사양·기본값·예시)에만 남김 |
+| v1.06 | 2026.12.19 | 출시 예정 모델 MK-2625·MK-5655(EN675E2) 추가: 기본 OEM 프로파일, 모델별 영상 값(스트림 2·3 704×576 이하), AI 없음(8.6) |
