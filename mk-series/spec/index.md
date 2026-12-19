@@ -21,21 +21,147 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 
 ## 1. 모델별 사양
 
-| 항목 | MK-E2525 | MK-E2625 | MK-E2532 | MK-E3590 | MK-E5535 | MK-E5555 | MK-E5655 | MK-E8515 |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 상태 | 양산 | **출시 예정** (2027년) | **출시 예정** (2027년) | 양산 | 양산 | **출시 예정** (2027년) | **출시 예정** (2027년) | **출시 예정** (2027년) |
-| 제품 모델명 | MK-CAM_V100 MK-E2525 | MK-CAM_V100 MK-E2625 | MK-CAM_V100 MK-E2532 | MK-CAM_V100 MK-E3590 | MK-CAM_V100 MK-E5535 | MK-CAM_V100 MK-E5555 | MK-CAM_V100 MK-E5655 | MK-CAM_V100 MK-E8515 |
-| SoC | EN675E1 | EN675E2 | EN675E1 | EN675E1 | EN675E1 | EN675E1 | EN675E2 | EN675E1 |
-| 이미지 센서 | SmartSens SC235HAI | SmartSens SC235HAI | Sony IMX832 | Sony IMX900 (글로벌 셔터) | Sony IMX335 | SmartSens SC535 | SmartSens SC535 | Sony IMX415 |
-| 센서 크기 | 1/2.9" | 1/2.9" | 1/2.8" | 1/3.1" | 1/2.8" | 1/2.7" | 1/2.7" | 1/2.8" |
-| 화소 | 2MP | 2MP | 2MP | 3MP | 5MP | 5MP | 5MP | 8MP (4K) |
-| 유효 화소 | 1920×1080 | 1920×1080 | 1920×1080 | 2064×1552 | 2592×1944 | 2592×1944 | 2592×1944 | 3840×2160 |
-| 최저 조도 (컬러, F1.2) | 0.001 Lux | 0.001 Lux | 0.001 Lux | 0.001 Lux | 0.1 Lux | 0.1 Lux | 0.1 Lux | 0.01 Lux |
-| 최대 해상도 | 1920×1080 | 1920×1080 | 1920×1080 | 2048×1536 | 2592×1944 | 2592×1944 | 2592×1944 | 3840×2160 |
-| 최대 프레임레이트 | 60fps | 60fps | 60fps | 60fps | 30fps | 30fps | 30fps | 30fps |
-| WDR | 지원 (FRAME WDR)<br>켜면 최대 30fps | 지원 (FRAME WDR)<br>켜면 최대 30fps | 지원 (FRAME WDR / LINE HDR)<br>켜면 최대 30fps | 지원 (FRAME WDR)<br>켜면 최대 30fps | 지원 (FRAME WDR) | 지원 (FRAME WDR) | 지원 (FRAME WDR) | 미정 |
-| AI 분석 | 지원 | 없음 | 지원 | 지원 | 지원 | 지원 | 없음 | 지원 |
-| 렌즈 모듈<sup class="opt">옵션</sup> | 2.8~12mm 또는 5~50mm | 2.8~12mm 또는 5~50mm | 2.8~12mm 또는 5~50mm | 2.7~13.5mm 또는 5~50mm | 2.7~13.5mm 또는 5~50mm | 2.7~13.5mm 또는 5~50mm | 2.7~13.5mm 또는 5~50mm | 2.7~13.5mm |
+<table>
+  <thead>
+    <tr>
+      <th>항목</th>
+      <th style="text-align: center">MK-E2525</th>
+      <th style="text-align: center">MK-E2625</th>
+      <th style="text-align: center">MK-E2532</th>
+      <th style="text-align: center">MK-E3590</th>
+      <th style="text-align: center">MK-E5535</th>
+      <th style="text-align: center">MK-E5555</th>
+      <th style="text-align: center">MK-E5655</th>
+      <th style="text-align: center">MK-E8515</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>상태</td>
+      <td style="text-align: center">양산</td>
+      <td style="text-align: center"><strong>출시 예정</strong> (2027년)</td>
+      <td style="text-align: center"><strong>출시 예정</strong> (2027년)</td>
+      <td style="text-align: center">양산</td>
+      <td style="text-align: center">양산</td>
+      <td colspan="2" style="text-align: center"><strong>출시 예정</strong> (2027년)</td>
+      <td style="text-align: center"><strong>출시 예정</strong> (2027년)</td>
+    </tr>
+    <tr>
+      <td>제품 모델명</td>
+      <td style="text-align: center">MK-CAM_V100 MK-E2525</td>
+      <td style="text-align: center">MK-CAM_V100 MK-E2625</td>
+      <td style="text-align: center">MK-CAM_V100 MK-E2532</td>
+      <td style="text-align: center">MK-CAM_V100 MK-E3590</td>
+      <td style="text-align: center">MK-CAM_V100 MK-E5535</td>
+      <td style="text-align: center">MK-CAM_V100 MK-E5555</td>
+      <td style="text-align: center">MK-CAM_V100 MK-E5655</td>
+      <td style="text-align: center">MK-CAM_V100 MK-E8515</td>
+    </tr>
+    <tr>
+      <td>SoC</td>
+      <td style="text-align: center">EN675E1</td>
+      <td style="text-align: center">EN675E2</td>
+      <td style="text-align: center">EN675E1</td>
+      <td style="text-align: center">EN675E1</td>
+      <td style="text-align: center">EN675E1</td>
+      <td style="text-align: center">EN675E1</td>
+      <td style="text-align: center">EN675E2</td>
+      <td style="text-align: center">EN675E1</td>
+    </tr>
+    <tr>
+      <td>이미지 센서</td>
+      <td colspan="2" style="text-align: center">SmartSens SC235HAI</td>
+      <td style="text-align: center">Sony IMX832</td>
+      <td style="text-align: center">Sony IMX900 (글로벌 셔터)</td>
+      <td style="text-align: center">Sony IMX335</td>
+      <td colspan="2" style="text-align: center">SmartSens SC535</td>
+      <td style="text-align: center">Sony IMX415</td>
+    </tr>
+    <tr>
+      <td>센서 크기</td>
+      <td colspan="2" style="text-align: center">1/2.9"</td>
+      <td style="text-align: center">1/2.8"</td>
+      <td style="text-align: center">1/3.1"</td>
+      <td style="text-align: center">1/2.8"</td>
+      <td colspan="2" style="text-align: center">1/2.7"</td>
+      <td style="text-align: center">1/2.8"</td>
+    </tr>
+    <tr>
+      <td>화소</td>
+      <td colspan="2" style="text-align: center">2MP</td>
+      <td style="text-align: center">2MP</td>
+      <td style="text-align: center">3MP</td>
+      <td style="text-align: center">5MP</td>
+      <td colspan="2" style="text-align: center">5MP</td>
+      <td style="text-align: center">8MP (4K)</td>
+    </tr>
+    <tr>
+      <td>유효 화소</td>
+      <td colspan="2" style="text-align: center">1920×1080</td>
+      <td style="text-align: center">1920×1080</td>
+      <td style="text-align: center">2064×1552</td>
+      <td style="text-align: center">2592×1944</td>
+      <td colspan="2" style="text-align: center">2592×1944</td>
+      <td style="text-align: center">3840×2160</td>
+    </tr>
+    <tr>
+      <td>최저 조도 (컬러, F1.2)</td>
+      <td colspan="2" style="text-align: center">0.001 Lux</td>
+      <td style="text-align: center">0.001 Lux</td>
+      <td style="text-align: center">0.001 Lux</td>
+      <td style="text-align: center">0.1 Lux</td>
+      <td colspan="2" style="text-align: center">0.1 Lux</td>
+      <td style="text-align: center">0.01 Lux</td>
+    </tr>
+    <tr>
+      <td>최대 해상도</td>
+      <td colspan="2" style="text-align: center">1920×1080</td>
+      <td style="text-align: center">1920×1080</td>
+      <td style="text-align: center">2048×1536</td>
+      <td style="text-align: center">2592×1944</td>
+      <td colspan="2" style="text-align: center">2592×1944</td>
+      <td style="text-align: center">3840×2160</td>
+    </tr>
+    <tr>
+      <td>최대 프레임레이트</td>
+      <td colspan="2" style="text-align: center">60fps</td>
+      <td style="text-align: center">60fps</td>
+      <td style="text-align: center">60fps</td>
+      <td style="text-align: center">30fps</td>
+      <td colspan="2" style="text-align: center">30fps</td>
+      <td style="text-align: center">30fps</td>
+    </tr>
+    <tr>
+      <td>WDR</td>
+      <td colspan="2" style="text-align: center">지원 (FRAME WDR)<br>켜면 최대 30fps</td>
+      <td style="text-align: center">지원 (FRAME WDR / LINE HDR)<br>켜면 최대 30fps</td>
+      <td style="text-align: center">지원 (FRAME WDR)<br>켜면 최대 30fps</td>
+      <td style="text-align: center">지원 (FRAME WDR)</td>
+      <td colspan="2" style="text-align: center">지원 (FRAME WDR)</td>
+      <td style="text-align: center">미정</td>
+    </tr>
+    <tr>
+      <td>AI 분석</td>
+      <td style="text-align: center">지원</td>
+      <td style="text-align: center">없음</td>
+      <td style="text-align: center">지원</td>
+      <td style="text-align: center">지원</td>
+      <td style="text-align: center">지원</td>
+      <td style="text-align: center">지원</td>
+      <td style="text-align: center">없음</td>
+      <td style="text-align: center">지원</td>
+    </tr>
+    <tr>
+      <td>렌즈 모듈<sup class="opt">옵션</sup></td>
+      <td colspan="2" style="text-align: center">2.8~12mm 또는 5~50mm</td>
+      <td style="text-align: center">2.8~12mm 또는 5~50mm</td>
+      <td style="text-align: center">2.7~13.5mm 또는 5~50mm</td>
+      <td style="text-align: center">2.7~13.5mm 또는 5~50mm</td>
+      <td colspan="2" style="text-align: center">2.7~13.5mm 또는 5~50mm</td>
+      <td style="text-align: center">2.7~13.5mm</td>
+    </tr>
+  </tbody>
+</table>
 
 - 항목 이름의 <sup class="opt">옵션</sup> 표시는 제품 구성에 따라 장착하는 하드웨어입니다. 오디오, 알람 입출력, microSD, 줌·포커스 렌즈가 없는 제품에서는 해당 기능과 설정 메뉴가 나오지 않습니다.
 
@@ -214,3 +340,4 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 | v1.06 | 2026.12.18 | 펌웨어 v0.9.2 반영: 컬러 저조도 보정을 게인 구간 방식의 저조도 보정으로, 감마 적응형·ACE 강도·색 억제 세부. 개정 이력을 문서 끝으로 옮김 |
 | v1.07 | 2026.12.18 | 모델 표기를 하드웨어 모델명(MK-E…)으로 통일, 모델별 사양 표에 제품 모델명 행 |
 | v1.08 | 2026.12.19 | 출시 예정 모델 MK-E2625·MK-E5655(EN675E2) 추가, 모델별 사양 표에 SoC·AI 분석 행 |
+| v1.09 | 2026.12.19 | 모델별 사양 표에서 MK-E2525·MK-E2625, MK-E5555·MK-E5655의 같은 사양을 한 칸으로 합침 |
