@@ -39,12 +39,12 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
     <tr>
       <td>상태</td>
       <td style="text-align: center">양산</td>
-      <td style="text-align: center"><strong>출시 예정</strong> (2027년)</td>
-      <td style="text-align: center"><strong>출시 예정</strong> (2027년)</td>
+      <td style="text-align: center"><strong>출시 예정</strong></td>
+      <td style="text-align: center"><strong>출시 예정</strong></td>
       <td style="text-align: center">양산</td>
       <td style="text-align: center">양산</td>
-      <td colspan="2" style="text-align: center"><strong>출시 예정</strong> (2027년)</td>
-      <td style="text-align: center"><strong>출시 예정</strong> (2027년)</td>
+      <td colspan="2" style="text-align: center"><strong>출시 예정</strong></td>
+      <td style="text-align: center"><strong>출시 예정</strong></td>
     </tr>
     <tr>
       <td>제품 모델명</td>
@@ -340,4 +340,4 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 | v1.06 | 2026.12.18 | 펌웨어 v0.9.2 반영: 컬러 저조도 보정을 게인 구간 방식의 저조도 보정으로, 감마 적응형·ACE 강도·색 억제 세부. 개정 이력을 문서 끝으로 옮김 |
 | v1.07 | 2026.12.18 | 모델 표기를 하드웨어 모델명(MK-E…)으로 통일, 모델별 사양 표에 제품 모델명 행 |
 | v1.08 | 2026.12.19 | 출시 예정 모델 MK-E2625·MK-E5655(EN675E2) 추가, 모델별 사양 표에 SoC·AI 분석 행 |
-| v1.09 | 2026.12.19 | 모델별 사양 표에서 MK-E2525·MK-E2625, MK-E5555·MK-E5655의 같은 사양을 한 칸으로 합침 |
+| v1.09 | 2026.12.19 | 모델별 사양 표에서 MK-E2525·MK-E2625, MK-E5555·MK-E5655의 같은 사양을 한 칸으로 합침, 출시 예정 연도 표기 삭제 |
