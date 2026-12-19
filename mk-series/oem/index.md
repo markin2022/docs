@@ -429,7 +429,7 @@ media에서 쓸 수 있는 키는 `videoEncoders`, `audio`, `osds`, `profiles` �
 
 ### 8.3 imaging 문서 (모든 키)
 
-MK-5535, MK-3590, MK-2525, MK-2625, MK-5555의 이미지 기본값은 같습니다. MK-2532는 채도(`colorSaturation`)와 색별 색상·채도(`ext.yellowHue` 등)가 모두 128이고 나머지는 같습니다. 모든 모델이 IR 컷, 외부 주야 입력, DC 조리개, 전동 줌/포커스, WDR, 저조도 구간(8.3.5) 기능이 있습니다. 대부분의 값은 영상 처리(ISP) 파라미터로 바로 쓰입니다. 괄호 안의 영문 약어는 ISP 파라미터 이름입니다.
+MK-5535, MK-3590, MK-2525, MK-2625, MK-5555의 이미지 기본값은 같습니다. MK-2532는 채도(`colorSaturation`)와 색별 색상·채도(`ext.yellowHue` 등)가 모두 128이고 나머지는 같습니다. 모든 모델이 IR 컷, 외부 주야 입력, DC 조리개, 전동 줌/포커스, 저조도 구간(8.3.5) 기능이 있고, MK-5655를 뺀 모든 모델에 WDR이 있습니다. 대부분의 값은 영상 처리(ISP) 파라미터로 바로 쓰입니다. 괄호 안의 영문 약어는 ISP 파라미터 이름입니다.
 
 #### 8.3.1 imaging 기본 항목
 
@@ -445,7 +445,7 @@ MK-5535, MK-3590, MK-2525, MK-2625, MK-5555의 이미지 기본값은 같습니�
 | irCutFilterAutoAdjustment.boundaryOffset | 실수 | -1~1 | 0 | 저장만 됨(동작 영향 없음). 실제 전환 기준은 ext.dnThreshold/dnMargin |
 | backlightCompensation.mode | 문자열 | `OFF`/`ON` | `"OFF"` | 역광 보정: ON이면 AE 측광 창을 화면 중앙 20%로 |
 | backlightCompensation.level | 실수 | — | 0 | 사용 안 함 |
-| wideDynamicRange.mode | 문자열 | `OFF`/`ON` (센서가 WDR 지원 시. 모든 모델 지원) | `"OFF"` | WDR(WDON). MK-3590·MK-2525·MK-2625·MK-2532는 켜면 30fps까지. 켜면 저조도 밝기 목표(8.3.5)는 쓰지 않음 |
+| wideDynamicRange.mode | 문자열 | `OFF`/`ON` (모델이 WDR 지원 시. MK-5655는 `OFF`만) | `"OFF"` | WDR(WDON). MK-3590·MK-2525·MK-2625·MK-2532는 켜면 30fps까지. 켜면 저조도 밝기 목표(8.3.5)는 쓰지 않음 |
 | wideDynamicRange.level | 실수 | 0~100 → 0~33: LOW, 34~67: MIDDLE, 68~100: HIGH | 50 | WDR 강도(WWTL) |
 | whiteBalance.mode | 문자열 | `AUTO`/`MANUAL` | `"AUTO"` | 화이트 밸런스(WBMD) |
 | whiteBalance.crGain | 실수 | 0~255 (검사 없음, 잘라서 사용) | 0 | MANUAL일 때 R 게인(WBMR) |
@@ -674,3 +674,4 @@ MK-2625·MK-5655는 AI 객체 감지가 없어 이 문서를 쓰지 않습니다
 | v1.04 | 2026.12.18 | 펌웨어 v0.9.2 반영: `imaging.ext`에 `gammaDay`·`gammaNight`·`aceStrength`·`aceBrightness`·`highlightSupLevel`·`edgeSuppression`·`edgeSuppressionWdr` 추가, 8.3.5를 저조도 구간 항목으로 바꿈(`ext.lowlight` 삭제). 개정 이력을 문서 끝으로 옮김 |
 | v1.05 | 2026.12.18 | 대상 표기를 'MK 시리즈 IP 카메라'로 통합, 모델명은 모델 구분이 필요한 곳(모델별 사양·기본값·예시)에만 남김 |
 | v1.06 | 2026.12.19 | 출시 예정 모델 MK-2625·MK-5655(EN675E2) 추가: 기본 OEM 프로파일, 모델별 영상 값(스트림 2·3 704×576 이하), AI 없음(8.6) |
+| v1.07 | 2026.12.19 | MK-5655는 WDR 없음(`wideDynamicRange.mode`는 `OFF`만) |

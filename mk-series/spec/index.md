@@ -146,7 +146,8 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
       <td style="text-align: center">지원 (FRAME WDR / LINE HDR)<br>켜면 최대 30fps</td>
       <td style="text-align: center">지원 (FRAME WDR)<br>켜면 최대 30fps</td>
       <td style="text-align: center">지원 (FRAME WDR)</td>
-      <td colspan="2" style="text-align: center">지원 (FRAME WDR)</td>
+      <td style="text-align: center">지원 (FRAME WDR)</td>
+      <td class="hl" style="text-align: center">지원 안 함</td>
       <td style="text-align: center">미정</td>
     </tr>
     <tr>
@@ -237,7 +238,7 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 | 노출 | 자동 / 수동 / 플리커 방지, 셔터 범위, 최대 게인, 디블러, 스팟 포화 억제 |
 | 저속 셔터 (DSS) | 끔 / x2 / x4 / x8 |
 | DC 아이리스 | ELC (아이리스 열고 셔터·게인으로 조절) / ALC (아이리스로 조절) |
-| WDR | FRAME WDR (MK-E2532는 LINE HDR 2·3프레임도 선택), 강도 0~100, 영역별 목표 밝기. 켜면 두 프레임을 합성하므로 스트림은 최대 30fps ([1. 모델별 사양](#1-모델별-사양) 참고) |
+| WDR | FRAME WDR (MK-E2532는 LINE HDR 2·3프레임도 선택), 강도 0~100, 영역별 목표 밝기. 켜면 두 프레임을 합성하므로 스트림은 최대 30fps ([1. 모델별 사양](#1-모델별-사양) 참고). MK-E5655는 WDR이 없음 |
 | 역광 | BLC, HLC (강한 빛 마스크, 임계값 0~20) |
 | 색상 | 화이트밸런스 자동 / 자동 (확장 범위) / 수동 (3000K·5000K·8000K, R·B 게인), 색별(빨강·노랑·초록·파랑) 색상·채도, 색 억제 (밝은 영역·임계값, 경계 색 억제 일반·WDR, 저조도) |
 | 화질 | 밝기·대비·채도·선명도 0~255, 선명도 세부 (엣지 강조·큰 엣지·작은 엣지·문턱값), 감마 0.45~0.75 / 적응형 (주간·야간), ACE (끔 / 낮음 / 중간 / 높음, 강도), 디포그 (끔 / 수동 / 자동), ACE·디포그 밝기, 3D·2D DNR, 2D DNR 엣지 레벨 |
@@ -351,3 +352,4 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 | v1.07 | 2026.12.18 | 모델 표기를 하드웨어 모델명(MK-E…)으로 통일, 모델별 사양 표에 제품 모델명 행 |
 | v1.08 | 2026.12.19 | 출시 예정 모델 MK-E2625·MK-E5655(EN675E2) 추가, 모델별 사양 표에 SoC·AI 분석 행 |
 | v1.09 | 2026.12.19 | 모델별 사양 표에서 MK-E2525·MK-E2625, MK-E5555·MK-E5655의 같은 사양을 한 칸으로 합침, 출시 예정 연도 표기 삭제, AI 분석 행을 O·X 아이콘으로, MK-E2625·MK-E5655의 개별 사양 칸 노란 배경, 최대 해상도를 스트림 1·2·3으로 나눔, 머리말의 MK-E2625·MK-E5655 안내 삭제, 코덱·프레임레이트·비트레이트를 펌웨어에 맞춤(모든 스트림 H.264·H.265·MJPEG, 64~16,384kbps) |
+| v1.10 | 2026.12.19 | MK-E5655는 WDR 지원 안 함(모델별 사양 표, 3.3 영상 조정) |
