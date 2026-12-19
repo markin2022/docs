@@ -8,8 +8,6 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 > 이 문서는 **MK 시리즈 IP 카메라 모듈**의 하드웨어와 소프트웨어 사양을 정리합니다. 모든 모델이 같은 SoC(Eyenix EN675)와 같은 펌웨어를 쓰므로 대부분의 사양이 같고, 이미지 센서에 따라 달라지는 항목만 모델별로 나눠 적었습니다.
 >
 > MK-E2625, MK-E2532, MK-E5555, MK-E5655, MK-E8515는 출시 예정 모델이며, 사양은 출시 전에 바뀔 수 있습니다.
->
-> MK-E2625와 MK-E5655는 MK-E2525·MK-E5555 모듈을 메모리가 작은 EN675E2(DDR 256MB)에 올린 모델로, AI 분석이 없고 스트림 2·3 해상도가 704×576 이하입니다. 펌웨어 v0.9.2는 아직 이 두 모델을 지원하지 않습니다.
 
 {::options toc_levels="2..3" /}
 
@@ -114,13 +112,24 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
       <td style="text-align: center">0.01 Lux</td>
     </tr>
     <tr>
-      <td>최대 해상도</td>
-      <td colspan="2" style="text-align: center">1920×1080</td>
+      <td>최대 해상도<br>스트림 1</td>
+      <td rowspan="3" style="text-align: center">1920×1080</td>
       <td style="text-align: center">1920×1080</td>
-      <td style="text-align: center">2048×1536</td>
+      <td rowspan="3" style="text-align: center">1920×1080</td>
+      <td rowspan="3" style="text-align: center">2048×1536</td>
+      <td rowspan="3" style="text-align: center">2592×1944</td>
+      <td rowspan="3" style="text-align: center">2592×1944</td>
       <td style="text-align: center">2592×1944</td>
-      <td colspan="2" style="text-align: center">2592×1944</td>
       <td style="text-align: center">3840×2160</td>
+    </tr>
+    <tr>
+      <td>최대 해상도<br>스트림 2</td>
+      <td class="hl" rowspan="2" style="text-align: center">704×576</td>
+      <td class="hl" rowspan="2" style="text-align: center">704×576</td>
+      <td rowspan="2" style="text-align: center">미정</td>
+    </tr>
+    <tr>
+      <td>최대 해상도<br>스트림 3</td>
     </tr>
     <tr>
       <td>최대 프레임레이트</td>
@@ -163,6 +172,7 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
   </tbody>
 </table>
 
+- 최대 해상도는 스트림 하나만 쓸 때의 값입니다. 세 스트림의 화소율 합(가로×세로×fps)은 인코더 용량(약 220M 화소/s) 안이어야 하므로, 스트림 1을 최대 해상도로 쓰면 스트림 2·3에서 고를 수 있는 해상도가 줄어듭니다. 스트림 3(MJPEG)은 최대 15fps입니다.
 - 항목 이름의 <sup class="opt">옵션</sup> 표시는 제품 구성에 따라 장착하는 하드웨어입니다. 오디오, 알람 입출력, microSD, 줌·포커스 렌즈가 없는 제품에서는 해당 기능과 설정 메뉴가 나오지 않습니다.
 
 ## 2. 하드웨어 공통 사양
@@ -340,4 +350,4 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 | v1.06 | 2026.12.18 | 펌웨어 v0.9.2 반영: 컬러 저조도 보정을 게인 구간 방식의 저조도 보정으로, 감마 적응형·ACE 강도·색 억제 세부. 개정 이력을 문서 끝으로 옮김 |
 | v1.07 | 2026.12.18 | 모델 표기를 하드웨어 모델명(MK-E…)으로 통일, 모델별 사양 표에 제품 모델명 행 |
 | v1.08 | 2026.12.19 | 출시 예정 모델 MK-E2625·MK-E5655(EN675E2) 추가, 모델별 사양 표에 SoC·AI 분석 행 |
-| v1.09 | 2026.12.19 | 모델별 사양 표에서 MK-E2525·MK-E2625, MK-E5555·MK-E5655의 같은 사양을 한 칸으로 합침, 출시 예정 연도 표기 삭제, AI 분석 행을 O·X 아이콘으로, MK-E2625·MK-E5655의 개별 사양 칸 노란 배경 |
+| v1.09 | 2026.12.19 | 모델별 사양 표에서 MK-E2525·MK-E2625, MK-E5555·MK-E5655의 같은 사양을 한 칸으로 합침, 출시 예정 연도 표기 삭제, AI 분석 행을 O·X 아이콘으로, MK-E2625·MK-E5655의 개별 사양 칸 노란 배경, 최대 해상도를 스트림 1·2·3으로 나눔, 머리말의 MK-E2625·MK-E5655 안내 삭제 |
