@@ -26,12 +26,12 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
     <tr>
       <th>항목</th>
       <th style="text-align: center">MK-E2525</th>
-      <th style="text-align: center">MK-E2625</th>
+      <th class="hl" style="text-align: center">MK-E2625</th>
       <th style="text-align: center">MK-E2532</th>
       <th style="text-align: center">MK-E3590</th>
       <th style="text-align: center">MK-E5535</th>
       <th style="text-align: center">MK-E5555</th>
-      <th style="text-align: center">MK-E5655</th>
+      <th class="hl" style="text-align: center">MK-E5655</th>
       <th style="text-align: center">MK-E8515</th>
     </tr>
   </thead>
@@ -39,7 +39,7 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
     <tr>
       <td>상태</td>
       <td style="text-align: center">양산</td>
-      <td style="text-align: center"><strong>출시 예정</strong></td>
+      <td class="hl" style="text-align: center"><strong>출시 예정</strong></td>
       <td style="text-align: center"><strong>출시 예정</strong></td>
       <td style="text-align: center">양산</td>
       <td style="text-align: center">양산</td>
@@ -49,23 +49,23 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
     <tr>
       <td>제품 모델명</td>
       <td style="text-align: center">MK-CAM_V100 MK-E2525</td>
-      <td style="text-align: center">MK-CAM_V100 MK-E2625</td>
+      <td class="hl" style="text-align: center">MK-CAM_V100 MK-E2625</td>
       <td style="text-align: center">MK-CAM_V100 MK-E2532</td>
       <td style="text-align: center">MK-CAM_V100 MK-E3590</td>
       <td style="text-align: center">MK-CAM_V100 MK-E5535</td>
       <td style="text-align: center">MK-CAM_V100 MK-E5555</td>
-      <td style="text-align: center">MK-CAM_V100 MK-E5655</td>
+      <td class="hl" style="text-align: center">MK-CAM_V100 MK-E5655</td>
       <td style="text-align: center">MK-CAM_V100 MK-E8515</td>
     </tr>
     <tr>
       <td>SoC</td>
       <td style="text-align: center">EN675E1</td>
-      <td style="text-align: center">EN675E2</td>
+      <td class="hl" style="text-align: center">EN675E2</td>
       <td style="text-align: center">EN675E1</td>
       <td style="text-align: center">EN675E1</td>
       <td style="text-align: center">EN675E1</td>
       <td style="text-align: center">EN675E1</td>
-      <td style="text-align: center">EN675E2</td>
+      <td class="hl" style="text-align: center">EN675E2</td>
       <td style="text-align: center">EN675E1</td>
     </tr>
     <tr>
@@ -143,12 +143,12 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
     <tr>
       <td>AI 분석</td>
       <td style="text-align: center"><span class="ox-o" title="지원">O</span></td>
-      <td style="text-align: center"><span class="ox-x" title="없음">X</span></td>
+      <td class="hl" style="text-align: center"><span class="ox-x" title="없음">X</span></td>
       <td style="text-align: center"><span class="ox-o" title="지원">O</span></td>
       <td style="text-align: center"><span class="ox-o" title="지원">O</span></td>
       <td style="text-align: center"><span class="ox-o" title="지원">O</span></td>
       <td style="text-align: center"><span class="ox-o" title="지원">O</span></td>
-      <td style="text-align: center"><span class="ox-x" title="없음">X</span></td>
+      <td class="hl" style="text-align: center"><span class="ox-x" title="없음">X</span></td>
       <td style="text-align: center"><span class="ox-o" title="지원">O</span></td>
     </tr>
     <tr>
@@ -340,4 +340,4 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 | v1.06 | 2026.12.18 | 펌웨어 v0.9.2 반영: 컬러 저조도 보정을 게인 구간 방식의 저조도 보정으로, 감마 적응형·ACE 강도·색 억제 세부. 개정 이력을 문서 끝으로 옮김 |
 | v1.07 | 2026.12.18 | 모델 표기를 하드웨어 모델명(MK-E…)으로 통일, 모델별 사양 표에 제품 모델명 행 |
 | v1.08 | 2026.12.19 | 출시 예정 모델 MK-E2625·MK-E5655(EN675E2) 추가, 모델별 사양 표에 SoC·AI 분석 행 |
-| v1.09 | 2026.12.19 | 모델별 사양 표에서 MK-E2525·MK-E2625, MK-E5555·MK-E5655의 같은 사양을 한 칸으로 합침, 출시 예정 연도 표기 삭제, AI 분석 행을 O·X 아이콘으로 |
+| v1.09 | 2026.12.19 | 모델별 사양 표에서 MK-E2525·MK-E2625, MK-E5555·MK-E5655의 같은 사양을 한 칸으로 합침, 출시 예정 연도 표기 삭제, AI 분석 행을 O·X 아이콘으로, MK-E2625·MK-E5655의 개별 사양 칸 노란 배경 |

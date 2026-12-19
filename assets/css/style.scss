@@ -210,6 +210,14 @@ body {
 .markdown-body .ox-o { background: #1a7f37; }
 .markdown-body .ox-x { background: #cf222e; }
 
+/* 표에서 강조할 칸(예: 제품 사양의 EN675E2 모델 열) */
+.markdown-body table th.hl,
+.markdown-body table td.hl {
+  background: #fff8c5;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
 @media print {
   body {
     padding-top: 0;
