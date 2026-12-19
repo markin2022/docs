@@ -192,6 +192,24 @@ body {
   print-color-adjust: exact;
 }
 
+/* 지원 여부 아이콘: <span class="ox-o" title="지원">O</span> / <span class="ox-x" title="없음">X</span> */
+.markdown-body .ox-o,
+.markdown-body .ox-x {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  line-height: 1.5em;
+  border-radius: 50%;
+  font-size: 0.85em;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.markdown-body .ox-o { background: #1a7f37; }
+.markdown-body .ox-x { background: #cf222e; }
+
 @media print {
   body {
     padding-top: 0;

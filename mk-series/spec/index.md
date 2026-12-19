@@ -142,14 +142,14 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
     </tr>
     <tr>
       <td>AI 분석</td>
-      <td style="text-align: center">지원</td>
-      <td style="text-align: center">없음</td>
-      <td style="text-align: center">지원</td>
-      <td style="text-align: center">지원</td>
-      <td style="text-align: center">지원</td>
-      <td style="text-align: center">지원</td>
-      <td style="text-align: center">없음</td>
-      <td style="text-align: center">지원</td>
+      <td style="text-align: center"><span class="ox-o" title="지원">O</span></td>
+      <td style="text-align: center"><span class="ox-x" title="없음">X</span></td>
+      <td style="text-align: center"><span class="ox-o" title="지원">O</span></td>
+      <td style="text-align: center"><span class="ox-o" title="지원">O</span></td>
+      <td style="text-align: center"><span class="ox-o" title="지원">O</span></td>
+      <td style="text-align: center"><span class="ox-o" title="지원">O</span></td>
+      <td style="text-align: center"><span class="ox-x" title="없음">X</span></td>
+      <td style="text-align: center"><span class="ox-o" title="지원">O</span></td>
     </tr>
     <tr>
       <td>렌즈 모듈<sup class="opt">옵션</sup></td>
@@ -340,4 +340,4 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 | v1.06 | 2026.12.18 | 펌웨어 v0.9.2 반영: 컬러 저조도 보정을 게인 구간 방식의 저조도 보정으로, 감마 적응형·ACE 강도·색 억제 세부. 개정 이력을 문서 끝으로 옮김 |
 | v1.07 | 2026.12.18 | 모델 표기를 하드웨어 모델명(MK-E…)으로 통일, 모델별 사양 표에 제품 모델명 행 |
 | v1.08 | 2026.12.19 | 출시 예정 모델 MK-E2625·MK-E5655(EN675E2) 추가, 모델별 사양 표에 SoC·AI 분석 행 |
-| v1.09 | 2026.12.19 | 모델별 사양 표에서 MK-E2525·MK-E2625, MK-E5555·MK-E5655의 같은 사양을 한 칸으로 합침, 출시 예정 연도 표기 삭제 |
+| v1.09 | 2026.12.19 | 모델별 사양 표에서 MK-E2525·MK-E2625, MK-E5555·MK-E5655의 같은 사양을 한 칸으로 합침, 출시 예정 연도 표기 삭제, AI 분석 행을 O·X 아이콘으로 |
