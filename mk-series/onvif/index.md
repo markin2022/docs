@@ -550,7 +550,7 @@ Profile T·M 클라이언트와 최신 NVR은 Media2를 씁니다. Profile S만 
 | --- | --- | --- | --- |
 | `Profile_1` | `VideoEncoderConfig_0` | H.264 2592×1944 30fps 6144kbps | 오디오, PTZ, 분석, 메타데이터, 오디오 출력 |
 | `Profile_2` | `VideoEncoderConfig_1` | H.264 640×480 30fps 1024kbps | 오디오, 오디오 출력 |
-| `Profile_3` | `VideoEncoderConfig_2` | JPEG 640×480 15fps | 오디오, 오디오 출력 |
+| `Profile_3` | `VideoEncoderConfig_2` | JPEG 640×480 15fps 2048kbps | 오디오, 오디오 출력 |
 
 모든 프로파일이 같은 영상 소스(`VideoSourceConfig_0` → `VideoSource_0`)와 오디오(`AudioSourceConfig_0`, `AudioEncoderConfig_0`)를 씁니다.
 
@@ -664,9 +664,8 @@ curl --digest -u admin:비밀번호 -o snap.jpg http://192.168.0.100/snapshot/Pr
     <tt:QualityRange><tt:Min>0</tt:Min><tt:Max>10</tt:Max></tt:QualityRange>
     <tt:ResolutionsAvailable><tt:Width>2592</tt:Width><tt:Height>1944</tt:Height></tt:ResolutionsAvailable>
     <tt:ResolutionsAvailable><tt:Width>2560</tt:Width><tt:Height>1440</tt:Height></tt:ResolutionsAvailable>
-    <tt:ResolutionsAvailable><tt:Width>1920</tt:Width><tt:Height>1080</tt:Height></tt:ResolutionsAvailable>
-    <tt:ResolutionsAvailable><tt:Width>1280</tt:Width><tt:Height>720</tt:Height></tt:ResolutionsAvailable>
-    <tt:BitrateRange><tt:Min>512</tt:Min><tt:Max>16384</tt:Max></tt:BitrateRange>
+    <!-- … 320×240까지 16개 -->
+    <tt:BitrateRange><tt:Min>64</tt:Min><tt:Max>16384</tt:Max></tt:BitrateRange>
   </tr2:Options>
   <tr2:Options GovLengthRange="1 120" FrameRatesSupported="30 25 20 15 10 5 1"
                ProfilesSupported="Main" ConstantBitRateSupported="true">
@@ -680,16 +679,19 @@ curl --digest -u admin:비밀번호 -o snap.jpg http://192.168.0.100/snapshot/Pr
 
 | 항목 | 스트림 1 (`VideoEncoderConfig_0`) | 스트림 2 (`_1`) | 스트림 3 (`_2`) |
 | --- | --- | --- | --- |
-| `Encoding` | `H264` / `H265` | `H264` / `H265` | `JPEG` |
-| `Resolution` | 2592×1944, 2560×1440, 1920×1080, 1280×720 | 640×480, 640×360, 320×240 | 640×480, 640×360, 320×240 |
-| `FrameRateLimit` | 30, 25, 20, 15, 10, 5, 1 (MK-2525·MK-2625·MK-3590은 60도) | 30, 25, 20, 15, 10, 5, 1 (MK-2525·MK-2625·MK-3590은 60도) | 15, 10, 5, 1 |
-| `BitrateLimit` (kbps) | 512~16384 | 64~2048 | 128~4096 |
-| `GovLength` | 1~120 | 1~120 | 없음 |
-| `Profile` | H264: `Baseline` `Main` `High` / H265: `Main` | 같음 | 없음 |
+| `Encoding` | `H264` / `H265` / `JPEG` | 같음 | 같음 |
+| `Resolution` | 2592×1944, 2560×1440, 2304×1296, 2048×1536, 1920×1200, 1920×1080, 1600×1200, 1280×960, 1280×720, 1024×768, 800×600, 704×576, 640×480, 640×360, 352×288, 320×240 | 스트림 1과 같음 | 스트림 1과 같음 |
+| `FrameRateLimit` | 30, 25, 20, 15, 10, 5, 1 (MK-2525·MK-2625·MK-2532·MK-3590은 60도) | 같음 | 같음 |
+| `BitrateLimit` (kbps) | 64~16384 | 같음 | 같음 |
+| `GovLength` | 1~120 (JPEG는 없음) | 같음 | 같음 |
+| `Profile` | H264: `Baseline` `Main` `High` / H265: `Main` (JPEG는 없음) | 같음 | 같음 |
 | `ConstantBitRate` | `true`(CBR) / `false`(VBR) | 같음 | 같음 |
-| `Quality` | 0~10 (VBR 화질), 기본 5 | 0~10, 기본 5 | 0~10, 기본 7 |
+| `Quality` | 0~10 (VBR 화질). 기본 H264·H265 5, JPEG 7 | 같음 | 같음 |
+| 기본값 | H.264 2592×1944 30fps 6144kbps | H.264 640×480 30fps 1024kbps | JPEG 640×480 15fps 2048kbps |
 
-MK-3590 / MK-2525 / MK-2625는 해상도 목록이 다르고, MK-2625 / MK-5655는 스트림 2·3이 704×576 이하입니다. 항상 `GetVideoEncoderConfigurationOptions`로 확인하십시오.
+다른 모델의 해상도 목록은 [사용자 설명서 4.8.1](../#481-스트림)을 보십시오. MK-2625 / MK-5655는 스트림 2·3이 704×576 이하입니다.
+
+세 스트림은 칩의 인코더 하나를 나눠 씁니다. 세 스트림의 화소율 합(가로×세로×fps)은 약 220M 화소/s 이하여야 하고, JPEG는 한 번에 한 스트림만 쓸 수 있습니다. `GetVideoEncoderConfigurationOptions`는 다른 두 스트림의 지금 설정을 뺀 남은 용량 안에 드는 코덱·해상도·프레임레이트만 줍니다(다른 스트림이 JPEG이면 `JPEG` 옵션이 없음). 항상 이것으로 확인하십시오.
 
 **SetVideoEncoderConfiguration** (스트림 2를 H.265 640×360 15fps 512kbps로):
 
@@ -713,7 +715,7 @@ MK-3590 / MK-2525 / MK-2625는 해상도 목록이 다르고, MK-2625 / MK-5655�
 <tr2:SetVideoEncoderConfigurationResponse/>
 ```
 
-목록에 없는 값(예: 스트림 2에 1280×720)을 보내면 `ter:InvalidArgVal` / `ter:ConfigModify`가 옵니다. 바꾸면 그 스트림을 보던 RTSP 클라이언트는 새 설정으로 다시 받습니다. 이벤트 `tns1:Media/ConfigurationChanged`가 나갑니다.
+목록에 없는 값이나 인코더 용량을 넘는 값(예: 스트림 1이 2592×1944 30fps일 때 스트림 2에 2592×1944 30fps)을 보내면 `ter:InvalidArgVal` / `ter:ConfigModify`가 옵니다. 바꾸면 그 스트림을 보던 RTSP 클라이언트는 새 설정으로 다시 받습니다. 이벤트 `tns1:Media/ConfigurationChanged`가 나갑니다.
 
 ### 3.5 영상 소스 (회전·미러)
 
@@ -1812,3 +1814,4 @@ AI 종류와 ONVIF 분류:
 | v1.06 | 2026.12.18 | 개정 이력을 문서 끝으로 옮김 |
 | v1.07 | 2026.12.18 | 대상 표기를 'MK 시리즈 IP 카메라'로 통합, 모델명은 모델 구분이 필요한 곳(모델별 사양·기본값·예시)에만 남김 |
 | v1.08 | 2026.12.19 | 출시 예정 모델 MK-2625 60fps 표기, MK-2625·MK-5655 스트림 2·3 해상도 |
+| v1.09 | 2026.12.19 | 영상 인코더 값 범위를 펌웨어에 맞춤: 모든 스트림 H264·H265·JPEG, 비트레이트 64~16384, 해상도 전체 목록, 인코더 용량·JPEG 1개 제한 |

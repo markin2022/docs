@@ -796,22 +796,23 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 { "encoding": "H265", "profile": "Main", "rateControl": { "bitrateLimit": 4096 } }
 ```
 
-`options` 응답 (`VideoEncoderConfig_0`, 코덱마다 하나):
+`options` 응답 (`VideoEncoderConfig_0`, 코덱마다 하나. 모든 스트림이 `H264`·`H265`·`JPEG` 셋을 줍니다):
 
 ```json
 [
   {
     "encoding": "H264",
-    "resolutionsAvailable": [ { "width": 2592, "height": 1944 }, { "width": 2560, "height": 1440 }, { "width": 1920, "height": 1080 }, { "width": 1280, "height": 720 } ],
+    "resolutionsAvailable": [ { "width": 2592, "height": 1944 }, { "width": 2560, "height": 1440 }, "… 320×240까지 16개" ],
     "frameRatesSupported": [30.0, 25.0, 20.0, 15.0, 10.0, 5.0, 1.0],
-    "bitrateRange": { "min": 512, "max": 16384 },
+    "bitrateRange": { "min": 64, "max": 16384 },
     "govLengthRange": { "min": 1, "max": 120 },
     "qualityRange": { "min": 0.0, "max": 10.0 },
     "profilesSupported": ["Baseline", "Main", "High"],
     "constantBitRateSupported": true,
     "guaranteedFrameRateSupported": false
   },
-  { "encoding": "H265", "profilesSupported": ["Main"], "...": "나머지는 H264와 같음" }
+  { "encoding": "H265", "profilesSupported": ["Main"], "...": "나머지는 H264와 같음" },
+  { "encoding": "JPEG", "profilesSupported": [], "...": "해상도·프레임레이트·비트레이트는 H264와 같음" }
 ]
 ```
 
@@ -819,20 +820,24 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 
 | 필드 | 메인 (`_0`) | 서브 (`_1`) | JPEG (`_2`) |
 | --- | --- | --- | --- |
-| `encoding` | `H264` / `H265` | `H264` / `H265` | `JPEG` |
-| `resolution` | 2592×1944, 2560×1440, 1920×1080, 1280×720 | 640×480, 640×360, 320×240 | 640×480, 640×360, 320×240 |
-| `rateControl.frameRateLimit` | 30, 25, 20, 15, 10, 5, 1 (MK-2525·MK-2625·MK-3590은 60도) | 30, 25, 20, 15, 10, 5, 1 (MK-2525·MK-2625·MK-3590은 60도) | 15, 10, 5, 1 |
-| `rateControl.bitrateLimit` (kbps) | 512~16384 | 64~2048 | 128~4096 |
+| `encoding` | `H264` / `H265` / `JPEG` | 같음 | 같음 |
+| `resolution` | 2592×1944, 2560×1440, 2304×1296, 2048×1536, 1920×1200, 1920×1080, 1600×1200, 1280×960, 1280×720, 1024×768, 800×600, 704×576, 640×480, 640×360, 352×288, 320×240 | 메인과 같음 | 메인과 같음 |
+| `rateControl.frameRateLimit` | 30, 25, 20, 15, 10, 5, 1 (MK-2525·MK-2625·MK-2532·MK-3590은 60도) | 같음 | 같음 |
+| `rateControl.bitrateLimit` (kbps) | 64~16384 | 같음 | 같음 |
 | `rateControl.constantBitRate` | `true` CBR / `false` VBR | 같음 | 같음 |
-| `govLength` | 1~120 | 1~120 | (쓰지 않음) |
-| `profile` | H.264 `Baseline` / `Main` / `High`, H.265 `Main` | 같음 | — |
-| `quality` | 0~10 (VBR 화질, 클수록 좋음). 기본 5 | 같음 | 0~10, 기본 7 |
+| `govLength` | 1~120 (JPEG는 쓰지 않음) | 같음 | 같음 |
+| `profile` | H.264 `Baseline` / `Main` / `High`, H.265 `Main` (JPEG는 없음) | 같음 | 같음 |
+| `quality` | 0~10 (VBR 화질, 클수록 좋음). 기본 H264·H265 5, JPEG 7 | 같음 | 같음 |
+| 기본값 | H264 2592×1944 30fps 6144kbps | H264 640×480 30fps 1024kbps | JPEG 640×480 15fps 2048kbps |
 | `multicast.address.address` | 224.0.0.0~239.255.255.255 (IPv4) | 같음 | 같음 |
 | `multicast.port` | 짝수, 1024~65534 (0은 사용 안 함) | 같음 | 같음 |
 | `multicast.ttl` | 1~255 | 같음 | 같음 |
 | `multicast.autoStart` | 장치가 켜지면 멀티캐스트 송출 시작 | 같음 | 같음 |
 
 `resolution`은 목록의 값과 정확히 같아야 합니다. `token`, `name`, `useCount`는 바꿀 수 없습니다.
+
+- 다른 모델의 해상도 목록은 [사용자 설명서 4.8.1](../#481-스트림)을 보십시오. MK-2625 / MK-5655는 서브·JPEG 스트림(`_1`, `_2`)이 704×576 이하입니다.
+- 세 스트림은 칩의 인코더 하나를 나눠 씁니다. 세 스트림의 화소율 합(가로×세로×fps)은 약 220M 화소/s 이하여야 하고, JPEG는 한 번에 한 스트림만 쓸 수 있습니다. `options`는 이 제한과 관계없이 그 스트림이 받는 값을 모두 주고, `PUT`에서 검사합니다. 넘으면 `400 {"error":{"code":"ConfigModify","message":"encoder load 123% of the chip's capacity"}}`, JPEG 스트림이 둘이 되면 `message`가 `at most 1 JPEG stream(s) at once`입니다.
 
 `stream-stats` 응답:
 
@@ -2328,3 +2333,4 @@ NVR·VMS 연동에는 이 API 대신 ONVIF를 쓰는 것이 표준입니다. MK 
 | v1.08 | 2026.12.18 | 펌웨어 v0.9.2 반영: 영상 조정 `ext` 표 다시 작성(저조도 구간 `shpAgc*`·`shpBig*`·`shpSmall*`·`lowAgc*`·`lowSat*`·`lowBrt*`, `gammaDay`·`gammaNight`, `aceStrength`·`aceBrightness`, `highlightSupLevel`·`edgeSuppression`·`edgeSuppressionWdr`, 기본값은 MK-5535 공장 기본값), `ext.lowlight`·`options.lowlight`·`live.lowlight` 삭제, `options`의 `agcRange`·`agcMax`·`shpBand`, `status`의 `live.agcPercent`, 백업 파일 이름은 하드웨어 모델명. 개정 이력을 문서 끝으로 옮김 |
 | v1.09 | 2026.12.18 | 대상 표기를 'MK 시리즈 IP 카메라'로 통합, 모델명은 모델 구분이 필요한 곳(모델별 사양·기본값·예시)에만 남김 |
 | v1.10 | 2026.12.19 | 출시 예정 모델 MK-2625 60fps 표기 |
+| v1.11 | 2026.12.19 | 영상 인코더 값 범위를 펌웨어에 맞춤: 모든 스트림 H264·H265·JPEG, 비트레이트 64~16384, 해상도 전체 목록, 인코더 용량·JPEG 1개 제한(`PUT`에서 검사) |
