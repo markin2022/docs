@@ -2112,10 +2112,10 @@ curl -k --digest -u admin:<비밀번호> -H "Content-Type: audio/wav" \
 | `brokers` | 최대 2개. 전체 목록을 보냄 | |
 | `address` | `mqtt://호스트[:포트]` 또는 `mqtts://호스트[:포트]` (IPv6는 `[주소]`). 포트 1~65535, 생략 시 1883 / 8883 | |
 | `topicPrefix` | 1~128자, `#` `+` 금지 (필수) | |
-| `qos` | 0 / 1 | 0 |
+| `qos` | 0 / 1 / 2 | 0 |
 | `userName` | 64자 이하 | |
 | `password` | 128자 이하. 빈 값이면 주소·사용자가 같을 때 저장된 값 유지 | |
-| `caCert` | `mqtts://`일 때 서버 검증용 PEM 인증서, 64 KB 이하. 빈 값은 장치 기본 CA | |
+| `caCert` | `mqtts://`일 때 서버 검증용 PEM 인증서, 64 KB 이하. 빈 값은 암호화만 하고 검증하지 않음 | |
 | `publishFilter` | 보낼 이벤트 토픽(`\|` 구분). 빈 값은 전부 | `""` |
 | `publishMetadata` | AI 객체 메타데이터도 발행(`<접두사>/VideoAnalytics`). 객체 스냅샷이 있으면 객체마다 `ImageRef`(이미지 주소)가 붙음 | `false` |
 | `state.status` | 조회 전용: `Connected` / `Connecting` / `Offline` | |
@@ -2385,4 +2385,4 @@ NVR·VMS 연동에는 이 API 대신 ONVIF를 쓰는 것이 표준입니다. MK 
 | v1.10 | 2026.12.19 | 출시 예정 모델 MK-2625 60fps 표기 |
 | v1.11 | 2026.12.19 | 영상 인코더 값 범위를 펌웨어에 맞춤: 모든 스트림 H264·H265·JPEG, 비트레이트 64~16384, 해상도 전체 목록, 인코더 용량·JPEG 1개 제한(`PUT`에서 검사) |
 | v1.12 | 2026.12.22 | 펌웨어 v0.9.7 이후(c4040f1) 반영: 제품명 `MK-E-CAM_V100`, 감사기록 전체 삭제 `DELETE /system/auditlog`, `smartBackground`(5.2), `ext.awbGainR`·`awbGainG`·`awbGainB`(`colorSaturation`은 영상에 쓰지 않음), `live.extInput`·`extInputGpio`, `edgeSuppression` 기본값 20과 MK-2525·MK-2625 기본값(5.5), `maxSessions` 최대·기본 16(MK-2625·MK-5655 12)과 `hardware.rtspMaxSessions`, `storage.spaceKnown`, `firmwareHash`는 설치한 패키지 파일의 SHA-512, 업로드 `507 NoSpace`, `mdnsName`의 MAC 끝 6자리, 생산 모드 공장 초기화. `/capabilities` 예의 스트림 값과 영상 조정 기본값을 펌웨어에 맞춤 |
-| v1.13 | 2026.12.22 | 펌웨어 v0.9.8 반영: 스케줄 오디오 출력 `/audio/schedules`(6.7), 주야간 조도 센서 `ext.dnAdcThreshold`·`dnAdcMargin`·`dnAdcPolarity`(`dnExt*`는 삭제), `ext.irLed`의 뜻과 기본값 2, `options.irLedModeMax`·`live.extInputGpio` 삭제(5.5), WebSocket 스트림은 감사기록에 남기지 않음 |
+| v1.13 | 2026.12.22 | 펌웨어 v0.9.8 반영: 스케줄 오디오 출력 `/audio/schedules`(6.7), 주야간 조도 센서 `ext.dnAdcThreshold`·`dnAdcMargin`·`dnAdcPolarity`(`dnExt*`는 삭제), `ext.irLed`의 뜻과 기본값 2, `options.irLedModeMax`·`live.extInputGpio` 삭제(5.5), WebSocket 스트림은 감사기록에 남기지 않음. MQTT QoS 2, CA 인증서를 비웠을 때의 동작 |

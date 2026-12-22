@@ -1324,10 +1324,10 @@ curl --digest -u admin:비밀번호 -o obj.jpg http://192.168.0.100/snapshot/obj
 
 | 항목 | 값 범위 |
 | --- | --- |
-| `Address` | `mqtt://호스트[:포트]` 또는 `mqtts://호스트[:포트]` (TLS, 서버 인증서 검증). 포트를 빼면 1883 / 8883 |
+| `Address` | `mqtt://호스트[:포트]` 또는 `mqtts://호스트[:포트]` (TLS. 서버 인증서는 HTTP API나 웹에서 CA 인증서를 넣었을 때만 검증). 포트를 빼면 1883 / 8883 |
 | `TopicPrefix` | 1~128자, `#` `+` 금지 (필수) |
 | `UserName` / `Password` | 64자 / 128자 이하 |
-| `QoS` | 0 / 1 |
+| `QoS` | 0 / 1 / 2 |
 | `Status` | `Connecting` / `Connected` / `Offline` |
 
 MQTT 토픽은 ONVIF 규격(Core 9.12)의 `onvif-ej` 형식입니다. `<TopicPrefix>/onvif-ej/<토픽에서 tns1: 뺀 것>/&<Source 값>`
@@ -1818,4 +1818,4 @@ AI 종류와 ONVIF 분류:
 | v1.08 | 2026.12.19 | 출시 예정 모델 MK-2625 60fps 표기, MK-2625·MK-5655 스트림 2·3 해상도 |
 | v1.09 | 2026.12.19 | 영상 인코더 값 범위를 펌웨어에 맞춤: 모든 스트림 H264·H265·JPEG, 비트레이트 64~16384, 해상도 전체 목록, 인코더 용량·JPEG 1개 제한 |
 | v1.10 | 2026.12.22 | 펌웨어 v0.9.7 이후(c4040f1) 반영: 제품명 `MK-E-CAM_V100`(`Model`, hardware scope), `ColorSaturation`은 영상에 쓰지 않음, 코덱을 바꿀 때 `Profile` 기본값, 자격 증명 없는 첫 Digest 요청은 감사기록에 남기지 않음, `MaxGain` 기본값 255 |
-| v1.11 | 2026.12.22 | 펌웨어 버전 예를 v0.9.8로 바꿈 |
+| v1.11 | 2026.12.22 | 펌웨어 버전 예를 v0.9.8로 바꿈. MQTT QoS 2, CA 인증서를 비웠을 때의 동작 |
