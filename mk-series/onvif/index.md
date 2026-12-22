@@ -11,7 +11,7 @@ description: NVR·VMS에서 MK 시리즈 카메라를 ONVIF(Profile S·T·M)로 
 >
 > 각 요청은 SOAP 본문(`<s:Body>` 안)만 보여 줍니다. 봉투(Envelope)와 인증 헤더는 1.4절과 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.3.0에서 실제로 받은 응답입니다(객체 크기·`ImageRef`·회전 90°는 v0.5.0, realm·마스크 수는 v0.7.0, 장치 정보·scope는 v0.9.0 기준). 카메라 주소는 `192.168.0.100`, 포트는 기본값으로 바꿔 적었고, 읽기 좋게 줄을 나눴습니다.
+> 예시는 MK-5535 펌웨어 v0.3.0에서 실제로 받은 응답입니다(객체 크기·`ImageRef`·회전 90°는 v0.5.0, realm·마스크 수는 v0.7.0, 장치 정보·scope는 v0.9.7 이후 기준). 카메라 주소는 `192.168.0.100`, 포트는 기본값으로 바꿔 적었고, 읽기 좋게 줄을 나눴습니다.
 >
 > 웹 화면이나 스크립트에서 쓰는 JSON API는 [HTTP API](../api/) 문서를 보십시오. ONVIF와 HTTP API는 같은 설정을 다루므로, 어느 쪽에서 바꿔도 결과가 같습니다.
 
@@ -73,7 +73,7 @@ HTTP·HTTPS·RTSP 포트는 바꿀 수 있습니다(2.4절 `SetNetworkProtocols`
 | `onvif://www.onvif.org/Profile/Streaming` | Profile S |
 | `onvif://www.onvif.org/Profile/T` | Profile T |
 | `onvif://www.onvif.org/Profile/M` | Profile M |
-| `onvif://www.onvif.org/hardware/MK-CAM_V100%20MK-E5535` | 모델 (제품 모델명, 공백은 `%20`) |
+| `onvif://www.onvif.org/hardware/MK-E-CAM_V100%20MK-E5535` | 모델 (제품 모델명, 공백은 `%20`) |
 | `onvif://www.onvif.org/name/MK-E5535` | 장치 이름 (바꿀 수 있음, 기본값은 하드웨어 모델명) |
 | `onvif://www.onvif.org/type/video_encoder` 등 | 장치 종류 |
 | `onvif://www.onvif.org/location/country/korea` | 설치 위치 (바꿀 수 있음) |
@@ -195,7 +195,7 @@ print(onvif("/onvif/media2_service",
 
 | Subcode | 원인 |
 | --- | --- |
-| `ter:NotAuthorized` | 인증 실패, 권한 부족. 인증 실패는 카메라 감사기록에 `ONVIF sign-in failed`로 남음(같은 IP·사용자의 반복은 10분 단위로 묶음) |
+| `ter:NotAuthorized` | 인증 실패, 권한 부족. 인증 실패는 카메라 감사기록에 `ONVIF sign-in failed`로 남음(같은 IP·사용자의 반복은 10분 단위로 묶음). 사용자 이름이 없는 요청(HTTP Digest의 첫 요청)은 남기지 않음(v0.9.7부터) |
 | `ter:InvalidArgVal` / `ter:NoProfile` | 없는 프로파일 토큰 |
 | `ter:InvalidArgVal` / `ter:NoConfig` | 없는 설정 토큰 |
 | `ter:InvalidArgVal` / `ter:ConfigModify` | 지원하지 않는 값 (예: 그 스트림에 없는 해상도) |
@@ -233,8 +233,8 @@ NVR·VMS에서 카메라를 등록할 때 보통 다음 순서로 부릅니다.
 ```xml
 <tds:GetDeviceInformationResponse>
   <tds:Manufacturer>MARKIN</tds:Manufacturer>
-  <tds:Model>MK-CAM_V100 MK-E5535</tds:Model>
-  <tds:FirmwareVersion>0.9.0-37a29fe</tds:FirmwareVersion>
+  <tds:Model>MK-E-CAM_V100 MK-E5535</tds:Model>
+  <tds:FirmwareVersion>0.9.7-c4040f1</tds:FirmwareVersion>
   <tds:SerialNumber>0ceee012-8308-4093-8dce-1b34375f50b9</tds:SerialNumber>
   <tds:HardwareId>MK-E5535</tds:HardwareId>
 </tds:GetDeviceInformationResponse>
@@ -715,6 +715,8 @@ curl --digest -u admin:비밀번호 -o snap.jpg http://192.168.0.100/snapshot/Pr
 <tr2:SetVideoEncoderConfigurationResponse/>
 ```
 
+코덱을 바꾸면서 `Profile`을 보내지 않으면 H.264는 `High`, H.265는 `Main`이 됩니다(v0.9.4부터).
+
 목록에 없는 값이나 인코더 용량을 넘는 값(예: 스트림 1이 2592×1944 30fps일 때 스트림 2에 2592×1944 30fps)을 보내면 `ter:InvalidArgVal` / `ter:ConfigModify`가 옵니다. 바꾸면 그 스트림을 보던 RTSP 클라이언트는 새 설정으로 다시 받습니다. 이벤트 `tns1:Media/ConfigurationChanged`가 나갑니다.
 
 ### 3.5 영상 소스 (회전·미러)
@@ -1017,7 +1019,7 @@ H.265 스트림은 Media(ver10) 스키마로 표현할 수 없어 Media2로 보�
     <tt:Priority>LowNoise</tt:Priority>
     <tt:MinExposureTime>33.3</tt:MinExposureTime>
     <tt:MaxExposureTime>33333.0</tt:MaxExposureTime>
-    <tt:MinGain>0.0</tt:MinGain><tt:MaxGain>100.0</tt:MaxGain>
+    <tt:MinGain>0.0</tt:MinGain><tt:MaxGain>255.0</tt:MaxGain>
     <tt:MinIris>-20.0</tt:MinIris><tt:MaxIris>0.0</tt:MaxIris>
     <tt:ExposureTime>33333.0</tt:ExposureTime><tt:Gain>0.0</tt:Gain><tt:Iris>0.0</tt:Iris>
   </tt:Exposure>
@@ -1050,7 +1052,7 @@ H.265 스트림은 Media(ver10) 스키마로 표현할 수 없어 Media2로 보�
 | 항목 | 값 범위 | 기본값 |
 | --- | --- | --- |
 | `Brightness` | 0~255 | 100 |
-| `ColorSaturation` | 0~255 | 180 |
+| `ColorSaturation` | 0~255. v0.9.6부터 저장만 되고 영상에는 쓰지 않음(색의 진하기는 웹이나 HTTP API의 자동 화이트밸런스 R·G·B 게인으로 조정) | 180 (MK-2525·MK-2625 140, MK-2532 128) |
 | `Contrast` | 0~255 | 64 |
 | `Sharpness` | 0~255 | 128 |
 | `BacklightCompensation/Mode` | `OFF` / `ON` | `OFF` |
@@ -1058,7 +1060,7 @@ H.265 스트림은 Media(ver10) 스키마로 표현할 수 없어 Media2로 보�
 | `Exposure/Mode` | `AUTO` / `MANUAL` | `AUTO` |
 | `Exposure/Priority` | `LowNoise` / `FrameRate` | `LowNoise` |
 | `Min/MaxExposureTime`, `ExposureTime` | 10~1000000 (μs) | 33.3 / 33333 |
-| `Min/MaxGain`, `Gain` | 0~255 | 0 / 100 |
+| `Min/MaxGain`, `Gain` | 0~255 | 0 / 255 |
 | `Min/MaxIris`, `Iris` | -22~0 (dB, 0이 가장 열림. DC 아이리스 모델) | -20 / 0 |
 | `Focus/AutoFocusMode` | `AUTO` / `MANUAL` (전동 포커스 모델) | `MANUAL` |
 | `IrCutFilter` | `ON`(주간 컬러) / `OFF`(야간 흑백) / `AUTO` | `AUTO` |
@@ -1067,7 +1069,7 @@ H.265 스트림은 Media(ver10) 스키마로 표현할 수 없어 Media2로 보�
 
 범위 밖 값은 `ter:InvalidArgVal` / `ter:SettingsInvalid`로 거부합니다.
 
-WDR, Defog, DNR, 주야간 전환 시간 같은 세부 설정은 ONVIF 항목에 없어 웹이나 HTTP API(5.5절 `ext`)에서 바꿉니다.
+WDR, Defog, DNR, 자동 화이트밸런스 게인, 주야간 전환 시간 같은 세부 설정은 ONVIF 항목에 없어 웹이나 HTTP API(5.5절 `ext`)에서 바꿉니다.
 
 ### 5.2 포커스 이동
 
@@ -1815,3 +1817,4 @@ AI 종류와 ONVIF 분류:
 | v1.07 | 2026.12.18 | 대상 표기를 'MK 시리즈 IP 카메라'로 통합, 모델명은 모델 구분이 필요한 곳(모델별 사양·기본값·예시)에만 남김 |
 | v1.08 | 2026.12.19 | 출시 예정 모델 MK-2625 60fps 표기, MK-2625·MK-5655 스트림 2·3 해상도 |
 | v1.09 | 2026.12.19 | 영상 인코더 값 범위를 펌웨어에 맞춤: 모든 스트림 H264·H265·JPEG, 비트레이트 64~16384, 해상도 전체 목록, 인코더 용량·JPEG 1개 제한 |
+| v1.10 | 2026.12.22 | 펌웨어 v0.9.7 이후(c4040f1) 반영: 제품명 `MK-E-CAM_V100`(`Model`, hardware scope), `ColorSaturation`은 영상에 쓰지 않음, 코덱을 바꿀 때 `Profile` 기본값, 자격 증명 없는 첫 Digest 요청은 감사기록에 남기지 않음, `MaxGain` 기본값 255 |

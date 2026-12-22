@@ -11,7 +11,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 >
 > MK 시리즈는 `xxx.cgi?action=...` 형태의 CGI 대신 **JSON REST API**(`/api/v1/...`)를 씁니다. 웹 화면도 이 API만으로 동작하므로, 웹에서 할 수 있는 일은 모두 API로 할 수 있습니다. ONVIF와 같은 기능을 부르므로 웹·API·ONVIF의 설정과 동작이 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예, 장치 정보·`brand`·`deviceName`·프로파일 추가는 v0.9.0, `sysFreq`·`lineHdr`는 v0.9.1, 영상 조정 `ext`·`options`·`status`는 v0.9.2), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
+> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예, 장치 정보·`brand`·`deviceName`·프로파일 추가는 v0.9.0, `sysFreq`·`lineHdr`는 v0.9.1, 영상 조정 `ext`·`options`·`status`는 v0.9.2, 제품명·`awbGain*`·`smartBackground`·`spaceKnown`은 v0.9.7 이후), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
 
 ## 목차
 {: .no_toc}
@@ -104,6 +104,7 @@ WWW-Authenticate: Digest realm="mkin_cam", qop="auth", algorithm=MD5, nonce="000
 | 405 | `MethodNotAllowed` | 경로는 있으나 메서드가 틀림 |
 | 409 | `Busy` | 다른 작업(업로드 등) 진행 중 |
 | 413 | `TooLarge` | 파일이 너무 큼 |
+| 507 | `NoSpace` | 데이터 파티션에 업로드한 펌웨어 파일을 저장할 공간이 없음 |
 | 503 | `NotReady`, `PushLimit` 등 | 아직 준비되지 않음(SD 카드 없음 등), 펌웨어 업그레이드 중 |
 
 예:
@@ -182,6 +183,7 @@ r.raise_for_status()
     "profile": "High",
     "quality": 5.0,
     "guaranteedFrameRate": false,
+    "smartBackground": true,
     "multicast": { "address": { "type": "IPv4", "address": "" }, "port": 0, "ttl": 1, "autoStart": false },
     "useCount": 1
   }
@@ -216,7 +218,7 @@ r.raise_for_status()
   "rtsps": false,
   "rtspsPort": 322,
   "rtspsListening": 0,
-  "maxSessions": 20,
+  "maxSessions": 16,
   "sessionTimeoutSec": 60,
   "rtpPortBase": 22000,
   "paths": {}
@@ -242,7 +244,7 @@ r.raise_for_status()
 | `rtsps` | bool | RTSPS(TLS) | `false` |
 | `rtspsPort` | int | 1~65535, HTTP·HTTPS·RTSP 포트와 달라야 함 | 322 |
 | `rtspsListening` | int | 조회 전용. 지금 RTSPS가 듣는 포트(꺼져 있으면 0) | |
-| `maxSessions` | int | 1~30 | 20 |
+| `maxSessions` | int | 1~16 (MK-2625·MK-5655는 1~12). 최대값은 `/capabilities`의 `hardware.rtspMaxSessions`. 넘으면 `400 InvalidArgVal`(`maxSessions: 1..16`). 예전 펌웨어에서 저장한 더 큰 값은 최대값으로 동작 | 16 (MK-2625·MK-5655는 12) |
 | `sessionTimeoutSec` | int | 10~3600 | 60 |
 | `rtpPortBase` | int | 짝수, 1024~64735 | 22000 |
 | `paths` | object | `{"프로파일 토큰": "경로"}`. 기본 프로파일(`Profile_1`~`_3`)만. 경로는 2~64자, `/`로 시작, `/`로 끝나지 않음, `//` 없음, 영문·숫자·`- . _ ~ /`만, 프로파일마다 달라야 함. 빈 값은 기본 경로 `/<토큰>` | `{}` |
@@ -310,6 +312,7 @@ SD 카드의 녹화는 **녹화 파일** 목록으로 찾고, HTTP로 받아 재
     "path": "/mnt/sd",
     "totalBytes": 31104958464,
     "freeBytes": 31056994823,
+    "spaceKnown": true,
     "recordingBytes": 47963641,
     "count": 3,
     "oldestMs": 1796810583682,
@@ -337,6 +340,7 @@ SD 카드의 녹화는 **녹화 파일** 목록으로 찾고, HTTP로 받아 재
 | `recording.codec` | 지금 파일의 코덱 (RFC 6381) |
 | `recording.eventUntilMs` | 이벤트 녹화가 이어지는 시각 (epoch ms) |
 | `storage.state` | `Ok` / `Full` / `NotMounted` / `ReadOnly` / `Error` |
+| `storage.spaceKnown` | `totalBytes`·`freeBytes`를 쟀는지. 카드를 넣은 직후에는 몇 분 동안 `false`일 수 있으며, 그동안 두 값은 쓰지 말 것 (v0.9.4부터) |
 | `storage.count` | 녹화 파일 수 |
 | `storage.oldestMs`, `newestMs` | 가장 오래된·최근 녹화 시각 |
 | `sdcard.state` | `NoCard` / `Mounted` / `Unformatted` / `Formatting` / `Error` |
@@ -532,27 +536,24 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 {
   "model": "MK-5535",
   "deviceName": "MK-E5535",
-  "brand": { "manufacturer": "MARKIN", "modelName": "MK-CAM_V100 MK-E5535" },
+  "brand": { "manufacturer": "MARKIN", "modelName": "MK-E-CAM_V100 MK-E5535" },
   "onvifProfiles": ["S", "T", "M"],
   "hardware": {
     "audioIn": true, "audioOut": true,
     "digitalInputs": 1, "relayOutputs": 1,
-    "irCut": true, "irLed": true, "dayNightExtern": true,
+    "irCut": true, "irLed": true, "dayNightExtern": true, "rtspMaxSessions": 16,
     "lens": { "type": "mfz", "zoom": true, "focus": true, "iris": true, "modules": true, "moduleName": "YTOT YT30028 (2.7~13.5mm)" },
     "ptz": { "pan": false, "tilt": false, "zoom": true, "presets": 64 }
   },
   "menu": { "ai": true, "ddns": true, "deviceio": true, "dot1x": true, "mqtt": true, "ptz": true, "qrng": false, "recording": true },
-  "software": { "forcePasswordChange": true, "onvifAuthOption": true, "onvifWsSecurity": true, "rtspAuthOption": true, "rtspBasicAuth": true },
+  "software": { "forcePasswordChange": false, "onvifAuthOption": true, "onvifWsSecurity": true, "rtspAuthOption": true, "rtspBasicAuth": true },
   "video": {
     "sensorResolution": { "width": 2592, "height": 1944 },
     "fps": [30.0, 25.0, 20.0, 15.0, 10.0, 5.0, 1.0],
     "streams": [
-      { "encodings": ["H264", "H265"], "maxFps": 30.0, "bitrateKbps": { "min": 512, "max": 16384 }, "govLength": { "min": 1, "max": 120 },
-        "resolutions": [ { "width": 2592, "height": 1944 }, { "width": 2560, "height": 1440 }, { "width": 1920, "height": 1080 }, { "width": 1280, "height": 720 } ] },
-      { "encodings": ["H264", "H265"], "maxFps": 30.0, "bitrateKbps": { "min": 64, "max": 2048 }, "govLength": { "min": 1, "max": 120 },
-        "resolutions": [ { "width": 640, "height": 480 }, { "width": 640, "height": 360 }, { "width": 320, "height": 240 } ] },
-      { "encodings": ["JPEG"], "maxFps": 15.0, "bitrateKbps": { "min": 128, "max": 4096 }, "govLength": { "min": 1, "max": 120 },
-        "resolutions": [ { "width": 640, "height": 480 }, { "width": 640, "height": 360 }, { "width": 320, "height": 240 } ] }
+      { "encodings": ["H264", "H265", "JPEG"], "maxFps": 30.0, "bitrateKbps": { "min": 64, "max": 16384 }, "govLength": { "min": 1, "max": 120 },
+        "resolutions": [ { "width": 2592, "height": 1944 }, { "width": 2560, "height": 1440 }, "… 320×240까지 16개" ] },
+      "… 스트림 2·3도 같은 형식"
     ]
   }
 }
@@ -561,6 +562,8 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 `menu`가 `false`인 기능의 API는 그 모델에서 쓸 수 없습니다(`404 ActionNotSupported`).
 
 - `model`은 모델 id(`MK-5535`)로, 펌웨어 파일·백업 파일과 맞출 때 씁니다. `brand.modelName`은 제품 모델명(`<제품명> <하드웨어 모델명>`)입니다.
+- `hardware.rtspMaxSessions`는 RTSP 최대 동시 세션(2.2 `maxSessions`)의 최대값입니다(v0.9.4부터 나오며, 16은 v0.9.6부터. MK-2625·MK-5655는 12).
+- AI 분석이 없는 모델(MK-2625·MK-5655)은 `menu.ai`가 `false`입니다.
 - `deviceName`은 웹 화면 왼쪽 위에 표시하는 장치 이름입니다(4.2의 `name`, v0.9.0부터).
 - `video.fps`와 `video.streams[].maxFps`는 지금 시스템 주파수(5.3 `sysFreq`) 기준입니다(v0.9.1부터). 50Hz이면 30 → 25, 60 → 50으로 바뀝니다.
 
@@ -576,13 +579,13 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 ```json
 {
   "manufacturer": "MARKIN",
-  "model": "MK-CAM_V100 MK-E5535",
+  "model": "MK-E-CAM_V100 MK-E5535",
   "name": "MK-E5535",
-  "productName": "MK-CAM_V100",
-  "productModel": "MK-CAM_V100 MK-E5535",
+  "productName": "MK-E-CAM_V100",
+  "productModel": "MK-E-CAM_V100 MK-E5535",
   "hardwareId": "MK-E5535",
-  "firmwareVersion": "0.9.0-37a29fe",
-  "firmwareHash": "",
+  "firmwareVersion": "0.9.7-c4040f1",
+  "firmwareHash": "91ecdbed4a44...(16진수 128자)",
   "serialNumber": "92e4bb90-62ab-4347-....-............",
   "macAddress": "18:66:96:xx:xx:xx",
   "ipAddress": "192.168.0.100",
@@ -605,10 +608,10 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 | 필드 | 내용 |
 | --- | --- |
 | `model`, `productModel` | 제품 모델명 `<제품명> <하드웨어 모델명>`. ONVIF `Model`과 같음 |
-| `productName` | 제품명. 모든 모델 `MK-CAM_V100` (OEM 프로파일로 바꿀 수 있음) |
+| `productName` | 제품명. 모든 모델 `MK-E-CAM_V100` (OEM 프로파일로 바꿀 수 있음) |
 | `hardwareId` | 하드웨어 모델명 `MK-E<모델 번호>`. ONVIF `HardwareId`와 같음 |
 | `firmwareVersion` | `<major>.<minor>.<patch>-<커밋 7자리>`. v0.9.0부터 앞에 `v`가 없음(웹은 붙여서 표시). 이전 펌웨어는 `v0.8.0-ef3aba7`처럼 `v`가 붙음 |
-| `firmwareHash` | 실행 중인 앱 이미지의 SHA-512. 개발용 장비(NFS 실행)는 빈 값 |
+| `firmwareHash` | 지금 펌웨어를 설치한 패키지 파일(`.mkfw`) 전체의 SHA-512. 배포한 `.sha512` 값과 같음(v0.9.5부터, 이전은 앱 이미지의 SHA-512). 패키지로 설치한 기록이 없는 장비(flash writer로 구운 장비, 이전 세대(icm) 펌웨어에서 전환한 장비, NFS로 실행하는 개발용 장비)는 빈 값 |
 
 ### 4.3 사용자 관리
 
@@ -785,6 +788,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
   "profile": "High",
   "quality": 5.0,
   "guaranteedFrameRate": false,
+  "smartBackground": true,
   "multicast": { "address": { "type": "IPv4", "address": "" }, "port": 0, "ttl": 1, "autoStart": false },
   "useCount": 1
 }
@@ -827,6 +831,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 | `rateControl.constantBitRate` | `true` CBR / `false` VBR | 같음 | 같음 |
 | `govLength` | 1~120 (JPEG는 쓰지 않음) | 같음 | 같음 |
 | `profile` | H.264 `Baseline` / `Main` / `High`, H.265 `Main` (JPEG는 없음) | 같음 | 같음 |
+| `smartBackground` | bool. 움직임이 없는 배경을 매 프레임 다시 압축하지 않음 (JPEG는 쓰지 않음, ONVIF에 없는 항목, v0.9.4부터). 기본 `true` | 같음 | 같음 |
 | `quality` | 0~10 (VBR 화질, 클수록 좋음). 기본 H264·H265 5, JPEG 7 | 같음 | 같음 |
 | 기본값 | H264 2592×1944 30fps 6144kbps | H264 640×480 30fps 1024kbps | JPEG 640×480 15fps 2048kbps |
 | `multicast.address.address` | 224.0.0.0~239.255.255.255 (IPv4) | 같음 | 같음 |
@@ -1004,7 +1009,8 @@ ONVIF 항목:
 
 | 필드 | 값 범위 | 기본값 |
 | --- | --- | --- |
-| `brightness`, `contrast`, `colorSaturation`, `sharpness` | 0~255 | 128 |
+| `brightness`, `contrast`, `sharpness` | 0~255 | 100 / 64 / 128 |
+| `colorSaturation` | 0~255. v0.9.6부터 저장만 되고 영상에는 쓰지 않음. 색의 진하기는 `ext.awbGainR`·`awbGainG`·`awbGainB`로 조정 | 180 (MK-2525·MK-2625 140, MK-2532 128) |
 | `irCutFilter` | `ON`(주간) / `OFF`(야간) / `AUTO`. IR 컷 필터가 없는 모델은 `ON`만 | `AUTO` |
 | `irCutFilterAutoAdjustment.responseTime` | 전환 지연 xs:duration, 0~30초 | `PT5S` |
 | `exposure.mode` | `AUTO` / `MANUAL` | `AUTO` |
@@ -1018,7 +1024,7 @@ ONVIF 항목:
 | `wideDynamicRange.level` | 0~100 (3단계로 적용) | 50 |
 | `defogging.mode` | `OFF` / `ON` / `AUTO` | `OFF` |
 | `defogging.level` | 0~1 (3단계로 적용) | 0 |
-| `noiseReduction.level` | 0~1 | 0.5 |
+| `noiseReduction.level` | 0~1. `ext.nr3d` / 255와 같음 | 0.04 (MK-2525·MK-2625 0.196) |
 | `focus.autoFocusMode` | `AUTO` / `MANUAL` | `MANUAL` |
 | `focus.defaultSpeed` | 0~1 (AF 속도) | 1 |
 
@@ -1040,11 +1046,12 @@ ONVIF 항목:
 | `wdrAgcMode` / `wdrAgcOffset` | 0~1 / 0~255 | 1 / 150 | WDR 게인 오프셋 대상(0 모든 채널, 1 장노출 채널만)과 크기(0.1 dB) (WAOM / WAOF) |
 | `hlc` / `hlcLevel` / `hlcColor` | 0~1 / 0~20 / 0~8 | 0 / 18 / 7 | 강한 빛 마스크(HLC), 임계값, 색(흰·노랑·청록·초록·자홍·빨강·파랑·검정·사용자) (BLHO / BLHT / BLHC) |
 | `awbExtended` | bool | `false` | 자동 화이트밸런스 확장 범위 (웹 '자동 (확장 범위)', WBMD 1) |
+| `awbGainR` / `awbGainG` / `awbGainB` | 0~255 | 180 (MK-2532 128) | 자동 화이트밸런스의 R·G·B 게인, 128 = ×1 (WBSR / WBSG / WBSB). 셋을 함께 올리면 전체 색이 진해짐. v0.9.6부터. 이전 펌웨어에서 업그레이드하면 저장된 `colorSaturation`과 상관없이 모델 기본값으로 시작함 |
 | `awbManualTemp` | 0~2 | 1 | 수동 화이트밸런스 색온도: 0 3000K, 1 5000K, 2 8000K (WBMT) |
 | `redHue` `yellowHue` `greenHue` `blueHue` | 0~255 | 128 / 130 / 128 / 120 | 색별 색상 (HRYB / HYRG / HGBY / HBGR) |
 | `redChroma` `yellowChroma` `greenChroma` `blueChroma` | 0~255 | 125 / 112 / 128 / 130 | 색별 채도 (HRCH / HYCH / HGCH / HBCH) |
 | `highlightSuppression` / `highlightSupLevel` | 0~1 / 0~255 | 1 / 100 | 밝은 영역 색 억제와 임계값 (CSHO / CSHT) |
-| `edgeSuppression` / `edgeSuppressionWdr` | 0~40 | 2 / 20 | 경계 색 억제, WDR 꺼짐·켜짐 (CSEN / CSEW) |
+| `edgeSuppression` / `edgeSuppressionWdr` | 0~40 | 20 / 20 (v0.9.4 전은 2 / 20) | 경계 색 억제, WDR 꺼짐·켜짐 (CSEN / CSEW) |
 | `lowlightSuppression` | 0~1 | 1 | 저조도 색 억제 (CSLO) |
 | `shpEdgeBoost` | 0~255 | 8 | 엣지 강조 (SPEB) |
 | `shpBigEdge` / `shpSmallEdge` | 0~255 | 64 / 200 | 큰·작은 엣지 선명도 (SPBE / SPSE) |
@@ -1076,6 +1083,7 @@ ONVIF 항목:
 | `afSpeed` | 0~255 | 렌즈 값 | AF 속도 (`focus.defaultSpeed`와 연동) |
 | `lensLock` | bool | `false` | 렌즈 잠금 |
 
+- MK-2525·MK-2625는 다음 기본값이 다릅니다(v0.9.4부터): `agcTarget` 50, `nr3d` 50, `shpBigEdge` 24, `shpSmallEdge` 100, `redChroma` 110, `greenHue` 118. MK-2532는 색별 색상·채도가 모두 128입니다.
 - 정수 항목에 `-1`을 보내면 그 항목은 바꾸지 않습니다.
 - 저조도 구간의 세 지점은 시작 ≤ 중간 ≤ 최대가 되게 보내십시오(장비는 순서를 검사하지 않습니다).
 - v0.9.1까지 있던 `ext.lowlight`(컬러 저조도 보정 객체)는 v0.9.2에서 없어졌습니다. 보내도 무시합니다. 같은 목적은 저조도 구간 항목(`shpAgc*`, `nr*Night`, `lowAgc*`, `lowSat*`, `lowBrt*`, `agcTarget`)으로 조정합니다.
@@ -1085,11 +1093,13 @@ ONVIF 항목:
 ```json
 {
   "focusStatus": { "moveStatus": "IDLE", "position": 0.908 },
-  "live": { "agc": 3, "agcPercent": 1, "exposureUs": 33333.3, "sensorFps": 30.0, "shutterRaw": 4015, "wdr": false }
+  "live": { "agc": 3, "agcPercent": 1, "exposureUs": 33333.3, "sensorFps": 30.0, "shutterRaw": 4015, "wdr": false, "extInput": -1, "extInputGpio": false }
 }
 ```
 
 `live.agcPercent`는 지금 게인을 센서 최대 게인(`options.agcMax`) 대비 %로 나타낸 값이며, 저조도 구간(`ext.shpAgc*`, `lowAgc*`)과 같은 단위입니다(v0.9.2부터, 모르면 -1). `agc`는 게인(AGC 코드), `exposureUs`는 셔터 시간(µs), `sensorFps`는 센서 출력 fps입니다. v0.9.1까지 있던 `live.lowlight`는 없어졌습니다.
+
+`live.extInput`은 외부 주야 입력의 지금 값입니다(v0.9.6부터). `ext.dnExtern`이 켜져 외부 입력으로 주야를 판단할 때만 값이 있고, 아니면 `-1`입니다. `extInputGpio`가 `false`이면 ADC 값(0~1023)이며 4로 나누면 `dnExtToNight`·`dnExtToDay`와 같은 단위가 됩니다. `true`이면 GPIO 레벨(0 / 1)입니다.
 
 `POST /imaging/focus` 요청 (하나만, 응답 `{}`):
 
@@ -1313,10 +1323,10 @@ MK-5535의 이벤트 토픽:
 | `tns1:Device/Trigger/Relay` | 상태 | `LogicalState` | 릴레이 출력 |
 | `tns1:PTZController/PTZPresets/PresetReached` | 순간 | `PresetToken` | 프리셋 도착 |
 | `tns1:Device/HardwareFailure/StorageFailure` | 상태 | `Failed` | SD 카드 오류 |
-
-AI 규칙 이벤트의 `ImageRef`는 그 객체의 스냅샷 주소입니다(6.5절 객체 스냅샷). 스냅샷이 꺼져 있거나 아직 없으면 빈 값입니다.
 | `tns1:Device/mk:Recording/State` | 상태 | `State` | 녹화 상태 |
 | `tns1:Device/mk:Ddns/Status` | 상태 | `Result` | DDNS 갱신 결과 |
+
+AI 규칙 이벤트의 `ImageRef`는 그 객체의 스냅샷 주소입니다(6.5절 객체 스냅샷). 스냅샷이 꺼져 있거나 아직 없으면 빈 값입니다.
 
 `events` 응답 (일부):
 
@@ -1925,7 +1935,7 @@ curl -k --digest -u admin:<비밀번호> -H "Content-Type: audio/wav" \
 `discovery` 응답:
 
 ```json
-{ "mode": "Discoverable", "ipSearch": true, "upnp": true, "zeroConfiguration": true, "mdnsName": "MK-5535.local", "zeroConfAddresses": ["169.254.109.174"] }
+{ "mode": "Discoverable", "ipSearch": true, "upnp": true, "zeroConfiguration": true, "mdnsName": "MK-5535-D21559.local", "zeroConfAddresses": ["169.254.109.174"] }
 ```
 
 | 필드 | 값 범위 | 기본값 |
@@ -1934,7 +1944,7 @@ curl -k --digest -u admin:<비밀번호> -H "Content-Type: audio/wav" \
 | `ipSearch` | 장치 검색 툴(M 프로토콜) 응답 | `true` |
 | `upnp` | UPnP(SSDP) 알림 | `true` |
 | `zeroConfiguration` | 링크 로컬 주소(169.254.x.x)와 mDNS | `true` |
-| `mdnsName`, `zeroConfAddresses` | 조회 전용 | |
+| `mdnsName`, `zeroConfAddresses` | 조회 전용. 호스트 이름이 기본값(모델 id)이면 `mdnsName`에 MAC 끝 6자리가 붙음(v0.9.6부터) | |
 
 ### 7.4 IEEE 802.1X
 
@@ -2142,6 +2152,7 @@ curl -k --digest -u admin:<비밀번호> -H "Content-Type: audio/wav" \
 | `POST /api/v1/system/backup` | Administrator | 설정 백업 |
 | `POST /api/v1/system/restore` | Administrator | 설정 복원 |
 | `GET /api/v1/system/auditlog` | Administrator | 감사기록 |
+| `DELETE /api/v1/system/auditlog` | Administrator | 감사기록 전체 삭제 |
 | `GET /api/v1/system/auditlog/download` | Administrator | 감사기록 CSV |
 | `GET` / `DELETE /api/v1/system/alerts` | Administrator | 웹 화면 알림(로그인 잠금 등) 조회·지우기 |
 
@@ -2206,7 +2217,7 @@ curl -k --digest -u admin:<비밀번호> -H "Content-Type: audio/wav" \
 
 | 필드 | 값 범위 |
 | --- | --- |
-| `categories` | `network`(네트워크) / `users`(사용자) / `system`(시스템) / `media`(영상·오디오) / `imaging`(영상 조정) / `ptz` / `recording`(녹화) / `event`(이벤트·AI·오디오 감지·오디오 파일). 생략하거나 빈 목록은 **전부** |
+| `categories` | `network`(네트워크) / `users`(사용자) / `system`(시스템) / `media`(영상·오디오) / `imaging`(영상 조정) / `ptz` / `recording`(녹화) / `event`(이벤트·AI·오디오 감지·오디오 파일). 생략하거나 빈 목록은 **전부**. 생산 모드 장비에서는 고른 항목에 `users`가 항상 더해짐(v0.9.4부터, 이전은 항상 전부) |
 
 > ⚠️ `network`를 초기화하면 IP가 DHCP로 돌아가고, `users`를 초기화하면 admin 비밀번호가 공장 비밀번호(OEM 초기 비밀번호 또는 `1234`)로 돌아갑니다. OEM 프로파일로 변경 강제를 켠 제품은 초기 비밀번호를 다시 정해야 합니다.
 
@@ -2215,22 +2226,22 @@ curl -k --digest -u admin:<비밀번호> -H "Content-Type: audio/wav" \
 `GET /system/firmware` 응답:
 
 ```json
-{ "model": "MK-5535", "version": "v0.2.0-d6c8ca9", "status": { "state": "Idle", "progress": 0, "message": "", "version": "" } }
+{ "model": "MK-5535", "version": "0.9.7-c4040f1", "status": { "state": "Idle", "progress": 0, "message": "", "version": "" } }
 ```
 
 `POST /system/firmware` — 본문에 `.mkfw` 파일을 그대로 보냅니다 (최대 64 MB).
 
 ```bash
-curl -k --digest -u admin:<비밀번호> --data-binary @MK-5535_v0.2.0.mkfw -H 'Content-Type: application/octet-stream' https://192.168.0.100/api/v1/system/firmware
+curl -k --digest -u admin:<비밀번호> --data-binary @MK-E-CAM-v0.9.7-c4040f1.mkfw -H 'Content-Type: application/octet-stream' https://192.168.0.100/api/v1/system/firmware
 ```
 
 장치는 파일을 다 받은 뒤 서명·해시를 확인하고 플래시에 쓴 다음 응답합니다(약 9.5 MB 기준 업로드부터 약 15초). 성공하면 약 2초 뒤 재부팅합니다.
 
 ```json
-{ "rebooting": true, "version": "v0.2.1-xxxxxxx" }
+{ "rebooting": true, "version": "0.9.7-c4040f1" }
 ```
 
-실패하면 `400`과 이유를 돌려주고 기존 펌웨어를 그대로 둡니다. 예: `firmware: bad signature`, `firmware: for model ...`(다른 모델용), `firmware: not a firmware file (.mkfw)`, `firmware: file size does not match (incomplete upload?)`. 다른 업로드가 진행 중이면 `409 Busy`, 파일이 64 MB를 넘으면 `413 TooLarge`입니다.
+실패하면 `400`과 이유를 돌려주고 기존 펌웨어를 그대로 둡니다. 예: `firmware: bad signature`, `firmware: for model ...`(다른 모델용), `firmware: not a firmware file (.mkfw)`, `firmware: file size does not match (incomplete upload?)`. 다른 업로드가 진행 중이면 `409 Busy`, 파일이 64 MB를 넘으면 `413 TooLarge`, 장치의 데이터 파티션에 저장할 공간이 없으면 `507 NoSpace`입니다(v0.9.4부터).
 
 진행 중에는 다른 요청으로 `GET /system/firmware`를 조회해 `status`를 볼 수 있습니다. 업그레이드 중에는 다른 API가 `503`을 돌려주고 RTSP 새 연결을 받지 않습니다.
 
@@ -2306,7 +2317,9 @@ curl -k --digest -u admin:<비밀번호> --data-binary @MK-5535_v0.2.0.mkfw -H '
 
 `/auditlog/download`는 같은 내용을 CSV 파일로 돌려줍니다.
 
-같은 `who`의 같은 내용이 되풀이되는 기록(웹·ONVIF 로그인 실패, 거부된 요청, RTSP 스트림 시작·종료)은 첫 건만 바로 남고, 이후 10분 동안의 반복은 `"<내용> - repeated 12 times, 10:01:05 to 10:10:58"` 한 줄로 남습니다(v0.9.1부터). RTSP는 `RTSP stream started: Profile_1 (TCP)` / `RTSP stream ended: ...`, ONVIF 인증 실패는 `ONVIF sign-in failed (<동작>)`입니다.
+`DELETE /system/auditlog`는 감사기록을 모두 지웁니다(v0.9.7부터, 응답 `{}`). 되돌릴 수 없으므로 필요하면 먼저 CSV로 받아 두십시오. 지운 요청 자체가 `System log cleared`로 첫 기록이 되며, 웹 화면 알림 등 다른 기록은 그대로입니다. 웹 화면에는 이 기능이 없습니다.
+
+같은 `who`의 같은 내용이 되풀이되는 기록(웹·ONVIF 로그인 실패, 거부된 요청, RTSP 스트림 시작·종료)은 첫 건만 바로 남고, 이후 10분 동안의 반복은 `"<내용> - repeated 12 times, 10:01:05 to 10:10:58"` 한 줄로 남습니다(v0.9.1부터). RTSP는 `RTSP stream started: Profile_1 (TCP)` / `RTSP stream ended: ...`, ONVIF 인증 실패는 `ONVIF sign-in failed (<동작>)`입니다. 사용자 이름 없이 보낸 ONVIF 요청(HTTP Digest의 첫 요청)은 실패로 남기지 않습니다(v0.9.7부터). 네트워크 케이블이 끊기거나 다시 연결되면 `system`의 `Network link down (eth0)` / `Network link up (eth0, 100 Mbps full duplex)`로 남습니다(v0.9.6부터).
 
 ## 9. ONVIF
 
@@ -2334,3 +2347,4 @@ NVR·VMS 연동에는 이 API 대신 ONVIF를 쓰는 것이 표준입니다. MK 
 | v1.09 | 2026.12.18 | 대상 표기를 'MK 시리즈 IP 카메라'로 통합, 모델명은 모델 구분이 필요한 곳(모델별 사양·기본값·예시)에만 남김 |
 | v1.10 | 2026.12.19 | 출시 예정 모델 MK-2625 60fps 표기 |
 | v1.11 | 2026.12.19 | 영상 인코더 값 범위를 펌웨어에 맞춤: 모든 스트림 H264·H265·JPEG, 비트레이트 64~16384, 해상도 전체 목록, 인코더 용량·JPEG 1개 제한(`PUT`에서 검사) |
+| v1.12 | 2026.12.22 | 펌웨어 v0.9.7 이후(c4040f1) 반영: 제품명 `MK-E-CAM_V100`, 감사기록 전체 삭제 `DELETE /system/auditlog`, `smartBackground`(5.2), `ext.awbGainR`·`awbGainG`·`awbGainB`(`colorSaturation`은 영상에 쓰지 않음), `live.extInput`·`extInputGpio`, `edgeSuppression` 기본값 20과 MK-2525·MK-2625 기본값(5.5), `maxSessions` 최대·기본 16(MK-2625·MK-5655 12)과 `hardware.rtspMaxSessions`, `storage.spaceKnown`, `firmwareHash`는 설치한 패키지 파일의 SHA-512, 업로드 `507 NoSpace`, `mdnsName`의 MAC 끝 6자리, 생산 모드 공장 초기화. `/capabilities` 예의 스트림 값과 영상 조정 기본값을 펌웨어에 맞춤 |

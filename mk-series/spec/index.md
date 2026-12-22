@@ -46,14 +46,14 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
     </tr>
     <tr>
       <td>제품 모델명</td>
-      <td style="text-align: center">MK-CAM_V100 MK-E2525</td>
-      <td class="hl" style="text-align: center">MK-CAM_V100 MK-E2625</td>
-      <td style="text-align: center">MK-CAM_V100 MK-E2532</td>
-      <td style="text-align: center">MK-CAM_V100 MK-E3590</td>
-      <td style="text-align: center">MK-CAM_V100 MK-E5535</td>
-      <td style="text-align: center">MK-CAM_V100 MK-E5555</td>
-      <td class="hl" style="text-align: center">MK-CAM_V100 MK-E5655</td>
-      <td style="text-align: center">MK-CAM_V100 MK-E8515</td>
+      <td style="text-align: center">MK-E-CAM_V100 MK-E2525</td>
+      <td class="hl" style="text-align: center">MK-E-CAM_V100 MK-E2625</td>
+      <td style="text-align: center">MK-E-CAM_V100 MK-E2532</td>
+      <td style="text-align: center">MK-E-CAM_V100 MK-E3590</td>
+      <td style="text-align: center">MK-E-CAM_V100 MK-E5535</td>
+      <td style="text-align: center">MK-E-CAM_V100 MK-E5555</td>
+      <td class="hl" style="text-align: center">MK-E-CAM_V100 MK-E5655</td>
+      <td style="text-align: center">MK-E-CAM_V100 MK-E8515</td>
     </tr>
     <tr>
       <td>SoC</td>
@@ -199,9 +199,9 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 
 ## 3. 소프트웨어 사양
 
-모든 모델에 같은 펌웨어가 들어가며, 부팅할 때 센서를 읽어 모델을 자동으로 판별합니다. 아래 사양은 펌웨어 v0.9.2 기준입니다.
+모든 모델에 같은 펌웨어가 들어가며, 부팅할 때 센서를 읽어 모델을 자동으로 판별합니다. 아래 사양은 펌웨어 v0.9.7 기준입니다.
 
-- 제품명은 모든 모델이 같은 **MK-CAM_V100**이고, 모델은 하드웨어 모델명(MK-E&lt;모델 번호&gt;)으로 구분합니다. ONVIF·VMS에 나오는 모델명은 제품 모델명 '제품명 하드웨어 모델명'(예: MK-CAM_V100 MK-E5535)입니다.
+- 제품명은 모든 모델이 같은 **MK-E-CAM_V100**이고, 모델은 하드웨어 모델명(MK-E&lt;모델 번호&gt;)으로 구분합니다. ONVIF·VMS에 나오는 모델명은 제품 모델명 '제품명 하드웨어 모델명'(예: MK-E-CAM_V100 MK-E5535)입니다.
 
 ### 3.1 영상
 
@@ -215,7 +215,7 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 | 프레임레이트 | 최대 60fps (2MP·3MP) / 30fps (5MP·4K). 세 스트림 합이 인코더 용량(약 220M 화소/s) 안 |
 | 시스템 주파수 | 60Hz (30 / 60fps, 기본) / 50Hz (25 / 50fps) |
 | 비트레이트 | CBR / VBR. 모든 스트림 64~16,384kbps |
-| GOP / 화질 | GOP 1~120, 화질 0~10 |
+| GOP / 화질 | GOP 1~120, 화질 0~10, 스마트 배경 (H.264·H.265, 기본 켬) |
 | 회전 / 반전 | 0° / 90°(세로 영상, H.264·H.265) / 180°, 좌우 반전 |
 | OSD | 최대 8개. 텍스트(한글·중국어 간체·번체 가능, 64자), 날짜, 시간, 날짜·시간, 렌즈 동작<br>날짜 형식 4가지, 시간 24시간 / 12시간, 위치 4모서리 / 사용자 지정, 글자 크기 32~100, 글자·배경색 7가지 |
 | 프라이버시 마스크 | 최대 4개, 사각형, 색 3가지 (검정 / 회색 / 흰색) |
@@ -240,8 +240,8 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 | DC 아이리스 | ELC (아이리스 열고 셔터·게인으로 조절) / ALC (아이리스로 조절) |
 | WDR | FRAME WDR (MK-E2532는 LINE HDR 2·3프레임도 선택), 강도 0~100, 영역별 목표 밝기. 켜면 두 프레임을 합성하므로 스트림은 최대 30fps ([1. 모델별 사양](#1-모델별-사양) 참고). MK-E5655는 WDR이 없음 |
 | 역광 | BLC, HLC (강한 빛 마스크, 임계값 0~20) |
-| 색상 | 화이트밸런스 자동 / 자동 (확장 범위) / 수동 (3000K·5000K·8000K, R·B 게인), 색별(빨강·노랑·초록·파랑) 색상·채도, 색 억제 (밝은 영역·임계값, 경계 색 억제 일반·WDR, 저조도) |
-| 화질 | 밝기·대비·채도·선명도 0~255, 선명도 세부 (엣지 강조·큰 엣지·작은 엣지·문턱값), 감마 0.45~0.75 / 적응형 (주간·야간), ACE (끔 / 낮음 / 중간 / 높음, 강도), 디포그 (끔 / 수동 / 자동), ACE·디포그 밝기, 3D·2D DNR, 2D DNR 엣지 레벨 |
+| 색상 | 화이트밸런스 자동 / 자동 (확장 범위) (R·G·B 게인) / 수동 (3000K·5000K·8000K, R·B 게인), 색별(빨강·노랑·초록·파랑) 색상·채도, 색 억제 (밝은 영역·임계값, 경계 색 억제 일반·WDR, 저조도) |
+| 화질 | 밝기·대비·선명도 0~255, 선명도 세부 (엣지 강조·큰 엣지·작은 엣지·문턱값), 감마 0.45~0.75 / 적응형 (주간·야간), ACE (끔 / 낮음 / 중간 / 높음, 강도), 디포그 (끔 / 수동 / 자동), ACE·디포그 밝기, 3D·2D DNR, 2D DNR 엣지 레벨 |
 | 저조도 보정 | 게인 구간(시작·중간·최대)에 따라 선명도·2D/3D DNR·ACE·디포그와 채도·밝기 목표를 단계적으로 조정. 구간, 구간별 샤프니스, 저조도 3D·2D DNR, 중간·최대 채도와 밝기 목표, 저조도 밝기, 프리셋 (기본값 / 1~3단계). [화질 튜닝 가이드](../tuning/) |
 | 주야간 | 주간 / 야간 / 자동 / 외부 입력, 전환 대기 0~30초, IR LED (자동 / 켬 / 끔, 밝기) |
 
@@ -290,6 +290,7 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 | --- | --- |
 | IP | IPv4 (DHCP / 고정), IPv6 (RA, DHCPv6 Stateful / Stateless, 고정), DNS, 호스트명, MTU 576~1500 |
 | 프로토콜 | HTTP / HTTPS, RTSP / RTSPS, RTP (UDP / TCP), RTSP over HTTP / WebSocket, 멀티캐스트, NTP, DHCP |
+| RTSP 동시 세션 | 최대 16 (MK-E2625·MK-E5655는 12). 웹 실시간 보기 포함 |
 | 장치 검색 | WS-Discovery, UPnP, Zeroconf (mDNS·링크로컬), [M 프로토콜](../../protocol/m/) ([mInstaller](../../mInstaller/), AES-256-GCM 암호화) |
 | DDNS | DynDNS v2 (Dyn, No-IP 등), Duck DNS, Custom URL |
 | IEEE 802.1X | PEAP / TTLS (MSCHAPv2, GTC, PAP), EAP-TLS, EAP-MD5 |
@@ -315,9 +316,9 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 | 로그인 보안 | 로그인 실패 제한 (5~20회, 5~1,440분), 자동 로그아웃 (5~1,440분). 출하 기본 모두 꺼짐 |
 | 암호화 통신 | HTTPS·RTSPS (TLS), MQTTS, IEEE 802.1X |
 | 인증 | ONVIF WS-Security / HTTP Digest, RTSP Digest (Basic 선택), 요청별 사용자 등급 검사 |
-| 감사기록 | 로그인·설정 변경·유지보수, RTSP 스트림 시작·종료 기록, 반복 기록 10분 단위 집계, 검색, CSV 다운로드 |
+| 감사기록 | 로그인·설정 변경·유지보수, RTSP 스트림 시작·종료, 네트워크 케이블 연결 끊김·복구 기록, 반복 기록 10분 단위 집계, 검색, CSV 다운로드 |
 | 비밀번호 복구 | 리셋 버튼(전체 초기화)으로 최고관리자 비밀번호 재설정 |
-| 펌웨어 보호 | 전자 서명된 펌웨어만 설치, SHA-512 확인, 동작 중인 펌웨어 해시 표시 |
+| 펌웨어 보호 | 전자 서명된 펌웨어만 설치, SHA-512 확인, 설치한 펌웨어 파일의 SHA-512 표시 |
 
 ### 3.11 유지보수
 
@@ -326,7 +327,7 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 | 펌웨어 업그레이드 | 웹 (HTTPS), ONVIF. 설정 유지 |
 | 백업 / 복원 | 전체 설정 백업 (비밀값은 백업 비밀번호로 암호화), 같은 모델에 복원 |
 | 초기화 / 재부팅 | 항목별 공장 초기화 (네트워크, 사용자, 시간, 영상, 이미지, PTZ, 녹화, 이벤트), 리셋 버튼 전체 초기화 (5초), 재부팅 |
-| 상태 / 알림 | CPU·메모리·네트워크 사용량, 스트림 상태, 접속자 목록, 워치독, 관리자 알림 |
+| 상태 / 알림 | CPU·메모리 상태(여유 / 보통 / 높음 / 위험), 네트워크 송수신량, 스트림 상태, 접속자 목록, 워치독, 관리자 알림 |
 
 ### 3.12 웹 UI
 
@@ -353,3 +354,4 @@ description: MK 시리즈 IP 카메라 모듈(MK-E2525 / MK-E2625 / MK-E2532 / M
 | v1.08 | 2026.12.19 | 출시 예정 모델 MK-E2625·MK-E5655(EN675E2) 추가, 모델별 사양 표에 SoC·AI 분석 행 |
 | v1.09 | 2026.12.19 | 모델별 사양 표에서 MK-E2525·MK-E2625, MK-E5555·MK-E5655의 같은 사양을 한 칸으로 합침, 출시 예정 연도 표기 삭제, AI 분석 행을 O·X 아이콘으로, MK-E2625·MK-E5655의 개별 사양 칸 노란 배경, 최대 해상도를 스트림 1·2·3으로 나눔, 머리말의 MK-E2625·MK-E5655 안내 삭제, 코덱·프레임레이트·비트레이트를 펌웨어에 맞춤(모든 스트림 H.264·H.265·MJPEG, 64~16,384kbps) |
 | v1.10 | 2026.12.19 | MK-E5655는 WDR 지원 안 함(모델별 사양 표, 3.3 영상 조정) |
+| v1.11 | 2026.12.22 | 펌웨어 v0.9.7 이후(c4040f1) 반영: 제품명 MK-E-CAM_V100, 스마트 배경, 자동 화이트밸런스 R·G·B 게인(채도 항목 삭제), RTSP 동시 세션 16·12, 감사기록의 케이블 연결 기록, 펌웨어 해시, 상태 화면 표시 |

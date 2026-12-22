@@ -65,7 +65,7 @@ OEM 프로파일은 같은 하드웨어를 고객사 제품으로 출하할 때 
 | 항목 | JSON 키 | 범위 | 표시되는 곳 |
 | --- | --- | --- | --- |
 | 제조사 | `information.manufacturer` | 1~64자 | 웹 장치 정보, ONVIF `GetDeviceInformation`, VMS 검색 목록 |
-| 제품명 | `information.productName` | 1~64자, 적은 그대로 씀(예 `AC-CAM_V100`). 생략하면 `MK-CAM_V100` | 웹 장치 정보, 장치 검색. 제품 모델명의 앞부분 |
+| 제품명 | `information.productName` | 1~64자, 적은 그대로 씀(예 `AC-CAM_V100`). 생략하면 `MK-E-CAM_V100` | 웹 장치 정보, 장치 검색. 제품 모델명의 앞부분 |
 | 하드웨어 모델명 | `information.hardwareModel` | 1~64자. 생략하면 `MK-E5535` 등 | 웹 장치 정보, ONVIF `HardwareId`, 장치 검색 툴의 모델. 제품 모델명의 뒷부분. `deviceName`이 없으면 장치 이름 기본값 |
 | 장치 이름 | `information.deviceName` | 1~64자. 생략하면 하드웨어 모델명 (v0.9.1부터) | 장치 이름 기본값: 웹 왼쪽 위·장치 정보의 이름, 로그인 화면, ONVIF name scope |
 | 로그인 화면 문구 | `information.loginTitle` | 1~64자, 생략하면 장치 이름 | 로그인 창·초기 비밀번호 설정 창 위 |
@@ -265,7 +265,7 @@ OEM 파일로 줌/포커스 모듈이 바뀌면(적용 또는 삭제), 다음 �
 | ntp.fromDHCP | bool | true/false | false | 저장만 됨. DHCP 옵션 42를 쓰지 않으므로 동작에 영향 없음 |
 | ntp.ntpManual[] | 문자열 배열 | 호스트명 또는 IPv4/IPv6. 검사 없음. 웹은 1개만 편집 | `["pool.ntp.org"]` | NTP 서버 목록(비면 pool.ntp.org) |
 | hostname.fromDHCP | bool | true/false | false | true면 호스트명을 설정하지 않음(커널 기본 유지). 웹 설정은 항상 false로 저장 |
-| hostname.name | 문자열 | 웹/ONVIF: 1~63자, 영문·숫자·`-`. OEM/시작 시에는 검사 없음 | `"MK-5535"` (모델 id) | 장비 호스트 이름(DHCP·mDNS에 쓰임). 기본값은 **MAC 등으로 만들지 않고 모델 id 고정**(OEM이 모델명을 바꿔도 `MK-5535`) |
+| hostname.name | 문자열 | 웹/ONVIF: 1~63자, 영문·숫자·`-`. OEM/시작 시에는 검사 없음 | `"MK-5535"` (모델 id) | 장비 호스트 이름(DHCP·mDNS에 쓰임). 기본값은 **MAC 등으로 만들지 않고 모델 id 고정**(OEM이 모델명을 바꿔도 `MK-5535`). mDNS 이름만 기본값일 때 MAC 끝 6자리를 붙임(예 `MK-5535-D21559.local`, v0.9.6부터) |
 
 #### 8.1.2 device.networkInterface / gateway / dns  (장치별 값 — 주의)
 
@@ -323,7 +323,7 @@ OEM 파일로 줌/포커스 모듈이 바뀌면(적용 또는 삭제), 다음 �
 | rtsp.http | bool | true/false | true | RTSP over HTTP 터널 |
 | rtsp.websocket | bool | true/false | true | RTSP over WebSocket(**웹 라이브 영상에 필요**) |
 | rtsp.multicast | bool | true/false. udp·tcp·http·websocket·multicast 중 하나 이상 true | false | RTP 멀티캐스트 허용 |
-| rtsp.maxSessions | 정수 | 1~30 | 20 | 동시 RTSP 세션(웹 라이브 포함) |
+| rtsp.maxSessions | 정수 | 1~16 (MK-2625·MK-5655는 1~12) | 16 (MK-2625·MK-5655 12) | 동시 RTSP 세션(웹 라이브 포함). 더 큰 값을 넣으면 최대값으로 동작 |
 | rtsp.sessionTimeoutSec | 정수 | 10~3600 | 60 | 클라이언트 무응답 시 세션 종료(초) |
 | rtsp.rtsps | bool | true/false | false | RTSP over TLS(rtsps://, 웹 인증서) |
 | rtsp.rtspsPort | 정수 | 1~65535, 사용 중인 HTTP/HTTPS/RTSP 포트와 달라야 함 | 322 | RTSPS 포트(RTSP 서버 시작 시 읽음) |
@@ -362,6 +362,7 @@ media에서 쓸 수 있는 키는 `videoEncoders`, `audio`, `osds`, `profiles` �
 | videoEncoders[i].profile | 문자열 | H264: `Baseline`/`Main`/`High`, H265: `Main`. **검사 없음**(H264에 다른 값이면 High로 동작) | High / High / Main | 코덱 프로파일. JPEG·H265에서는 무시 |
 | videoEncoders[i].quality | 실수 | 0~10 | 5 / 5 / 7 | 화질. **JPEG에서만 동작**(높을수록 낮은 QP). H.264/H.265는 무시 |
 | videoEncoders[i].guaranteedFrameRate | bool | — | false | 저장만 됨(지원 안 함) |
+| videoEncoders[i].smartBackground | bool | true/false | true | 스마트 배경: 움직임이 없는 배경을 매 프레임 다시 압축하지 않음. JPEG에서는 무시. 생략하면 true (v0.9.4부터) |
 | videoEncoders[i].multicast.address.type | 문자열 | `IPv4`/`IPv6` | `"IPv4"` | 멀티캐스트 주소 종류 |
 | videoEncoders[i].multicast.address.address | 문자열 | 빈 값(사용 안 함) 또는 IPv4 224.0.0.0~239.255.255.255 / IPv6 ff00::/8 | `""` | RTP 멀티캐스트 그룹. **같은 값을 여러 장치에 넣으면 같은 그룹으로 송출되어 영상이 섞임** |
 | videoEncoders[i].multicast.port | 정수 | 0(사용 안 함) 또는 짝수 1024~65534 | 0 | 멀티캐스트 포트 |
@@ -429,7 +430,19 @@ media에서 쓸 수 있는 키는 `videoEncoders`, `audio`, `osds`, `profiles` �
 
 ### 8.3 imaging 문서 (모든 키)
 
-MK-5535, MK-3590, MK-2525, MK-2625, MK-5555의 이미지 기본값은 같습니다. MK-2532는 채도(`colorSaturation`)와 색별 색상·채도(`ext.yellowHue` 등)가 모두 128이고 나머지는 같습니다. 모든 모델이 IR 컷, 외부 주야 입력, DC 조리개, 전동 줌/포커스, 저조도 구간(8.3.5) 기능이 있고, MK-5655를 뺀 모든 모델에 WDR이 있습니다. 대부분의 값은 영상 처리(ISP) 파라미터로 바로 쓰입니다. 괄호 안의 영문 약어는 ISP 파라미터 이름입니다.
+MK-5535, MK-3590, MK-5555, MK-5655의 이미지 기본값은 같습니다. 다른 모델은 아래 항목만 다릅니다.
+
+| 키 | MK-5535 등 | MK-2525 / MK-2625 (v0.9.4부터) | MK-2532 |
+|---|---|---|---|
+| colorSaturation | 180 | 140 | 128 |
+| ext.awbGainR / awbGainG / awbGainB | 180 | 180 | 128 |
+| noiseReduction.level / ext.nr3d | 0.04 / 10 | 0.196 / 50 | 0.04 / 10 |
+| ext.shpBigEdge / shpSmallEdge | 64 / 200 | 24 / 100 | 64 / 200 |
+| ext.agcTarget | -1 (60) | 50 | -1 (60) |
+| ext.redChroma / greenHue | 125 / 128 | 110 / 118 | 128 / 128 |
+| 나머지 색별 색상·채도 | 아래 표 | 아래 표와 같음 | 모두 128 |
+
+모든 모델이 IR 컷, 외부 주야 입력, DC 조리개, 전동 줌/포커스, 저조도 구간(8.3.5) 기능이 있고, MK-5655를 뺀 모든 모델에 WDR이 있습니다. 대부분의 값은 영상 처리(ISP) 파라미터로 바로 쓰입니다. 괄호 안의 영문 약어는 ISP 파라미터 이름입니다.
 
 #### 8.3.1 imaging 기본 항목
 
@@ -437,7 +450,7 @@ MK-5535, MK-3590, MK-2525, MK-2625, MK-5555의 이미지 기본값은 같습니�
 |---|---|---|---|---|
 | brightness | 실수(정수로 사용) | 0~255 | 100 | 밝기(EBTD) |
 | contrast | 실수 | 0~255 | 64 | 대비(CNTL, WDR 켜짐 시 WCNT) |
-| colorSaturation | 실수 | 0~255 | 180 | 채도(WBSR/WBSG/WBSB에 같은 값) |
+| colorSaturation | 실수 | 0~255 | 180 | ONVIF 채도 값. v0.9.6부터 영상에는 쓰지 않음(색의 진하기는 `ext.awbGainR`·`awbGainG`·`awbGainB`). `ext.awbGain*`이 -1이면 시작할 때 이 값이 채워짐 |
 | sharpness | 실수 | 0~255 | 128 | 선명도(SPLV) |
 | irCutFilter | 문자열 | `ON`(주간·컬러), `OFF`(야간·흑백), `AUTO` | `"AUTO"` | 주야 전환. IR 컷 없는 모델은 ON만 |
 | irCutFilterAutoAdjustment.responseTime | 문자열 | `PT<n>S`, n 0~30 (초 단위 형식만 정확히 해석) | `"PT5S"` | 주야 전환 지연(TNDL) |
@@ -506,6 +519,7 @@ MK-5535, MK-3590, MK-2525, MK-2625, MK-5555의 이미지 기본값은 같습니�
 | ext.hlcLevel | 정수 | 0~20, -1 | -1 | 18 | HLC 기준(BLHT) |
 | ext.hlcColor | 정수 | 0~8 = 흰·노랑·청록·초록·자홍·빨강·파랑·검정·사용자, -1 | -1 | 7 | HLC 마스크 색(BLHC) |
 | ext.awbExtended | bool | true/false | false | — | AUTO 화이트 밸런스 확장 범위(WBMD 1) |
+| ext.awbGainR / awbGainG / awbGainB | 정수 | 0~255 (128 = ×1), -1 | 180 | colorSaturation 값 | AUTO 화이트 밸런스의 R·G·B 게인(WBSR / WBSG / WBSB). 셋을 함께 올리면 전체 색이 진해짐. v0.9.6부터 |
 | ext.awbManualTemp | 정수 | 0=3000K, 1=5000K, 2=8000K, -1 | -1 | 1 | MANUAL 화이트 밸런스 기준 색온도(WBMT) |
 | ext.yellowHue | 정수 | 0~255, -1 | 130 | 128 | 노랑 색상(빨강↔초록, HYRG) |
 | ext.yellowChroma | 정수 | 0~255, -1 | 112 | 128 | 노랑 채도(HYCH) |
@@ -517,7 +531,7 @@ MK-5535, MK-3590, MK-2525, MK-2625, MK-5555의 이미지 기본값은 같습니�
 | ext.greenChroma | 정수 | 0~255, -1 | 128 | 128 | 초록 채도(HGCH) |
 | ext.highlightSuppression | 정수 | 0/1, -1 | -1 | 1 | 밝은 부분 색 억제(CSHO) |
 | ext.highlightSupLevel | 정수 | 0~255, -1 | -1 | 100 | 밝은 부분 색 억제 임계값(CSHT). v0.9.2부터 |
-| ext.edgeSuppression | 정수 | 0~40, -1 | -1 | 2 | 경계 색 억제, WDR 꺼짐(CSEN). v0.9.2부터 |
+| ext.edgeSuppression | 정수 | 0~40, -1 | -1 | 20 (v0.9.4 전은 2) | 경계 색 억제, WDR 꺼짐(CSEN). v0.9.2부터 |
 | ext.edgeSuppressionWdr | 정수 | 0~40, -1 | -1 | 20 | 경계 색 억제, WDR 켜짐(CSEW). v0.9.2부터 |
 | ext.lowlightSuppression | 정수 | 0/1, -1 | -1 | 1 | 저조도 색 억제(CSLO). 웹 저조도 탭 |
 | ext.shpEdgeBoost | 정수 | 0~255, -1 | 8 | 0 | 윤곽 강조(SPEB) |
@@ -563,6 +577,7 @@ MK-5535, MK-3590, MK-2525, MK-2625, MK-5555의 이미지 기본값은 같습니�
 | ext.lowSatMid / lowSatMax | 정수 | 0~255 (256 = 100 %), -1 | 179 / 77 | 중간·최대 지점의 채도(WBDV / WBDW) |
 | ext.lowBrtMid / lowBrtMax | 정수 | 0~255 (128 = ×1), -1 | 128 / 64 | 중간·최대 지점의 밝기 목표 배율(EBMD / EBMX) |
 
+- 예전 OEM 파일에 `colorSaturation`만 있고 `ext.awbGain*`이 없으면, 모델 기본값의 `awbGain*`이 쓰여 `colorSaturation`은 영상에 나타나지 않습니다. 색의 진하기를 바꾼 파일은 `ext.awbGainR`·`awbGainG`·`awbGainB`에 같은 값을 넣어 다시 만드십시오.
 - 저조도 밝기(ext.agcTarget)와 저조도 색 억제(ext.lowlightSuppression)는 8.3.4에 있습니다.
 - v0.9.1까지 있던 `ext.lowlight`(컬러 저조도 보정)는 없어졌습니다. 예전 OEM 파일에 들어 있어도 쓰이지 않습니다.
 
@@ -646,7 +661,7 @@ MK-2625·MK-5655는 AI 객체 감지가 없어 이 문서를 쓰지 않습니다
 | device.networkInterface.ipv6.manual | 같은 IPv6 주소 충돌 |
 | device.gateway / device.dns.dnsManual / dns.fromDHCP=false | 현장 네트워크 전용 값. 다른 현장에서는 통신 불가 |
 | device.networkInterface.mtu / token | 범위 밖이거나 token이 바뀌면 시작 시 네트워크 적용 전체가 실패 |
-| device.hostname.name | 바꿔 넣으면 모든 장치가 같은 호스트명. mDNS는 충돌 시 `<이름>-<MAC 끝 6자리>`로 피하지만 DHCP/리눅스 호스트명은 그대로 겹침. (기본값 자체도 모델 id로 모든 장치 동일) |
+| device.hostname.name | 바꿔 넣으면 모든 장치가 같은 호스트명. mDNS는 충돌 시 `<이름>-<MAC 끝 6자리>`로 피하지만 DHCP/리눅스 호스트명은 그대로 겹침. (기본값 자체도 모델 id로 모든 장치 동일하지만, mDNS에서는 처음부터 MAC 끝 6자리를 붙임) |
 | device.ntp.ntpManual | 사내 NTP 주소 등 현장 값 |
 | device.protocols 포트 | 장치별은 아니지만 배열 통째 교체 — 하나라도 빠지면 해당 서비스 포트 정보가 없어짐 |
 | device.onvif.requireAuth=false, rtsp.requireAuth=false | 모든 장치가 인증 없이 출고 |
@@ -675,3 +690,4 @@ MK-2625·MK-5655는 AI 객체 감지가 없어 이 문서를 쓰지 않습니다
 | v1.05 | 2026.12.18 | 대상 표기를 'MK 시리즈 IP 카메라'로 통합, 모델명은 모델 구분이 필요한 곳(모델별 사양·기본값·예시)에만 남김 |
 | v1.06 | 2026.12.19 | 출시 예정 모델 MK-2625·MK-5655(EN675E2) 추가: 기본 OEM 프로파일, 모델별 영상 값(스트림 2·3 704×576 이하), AI 없음(8.6) |
 | v1.07 | 2026.12.19 | MK-5655는 WDR 없음(`wideDynamicRange.mode`는 `OFF`만) |
+| v1.08 | 2026.12.22 | 펌웨어 v0.9.7 이후(c4040f1) 반영: 제품명 기본값 `MK-E-CAM_V100`, 모델별로 다른 이미지 기본값 표(8.3), `ext.awbGainR`·`awbGainG`·`awbGainB` 추가와 `colorSaturation`의 뜻 변경, `ext.edgeSuppression` 20, `videoEncoders[].smartBackground`, `rtsp.maxSessions` 최대·기본 16(MK-2625·MK-5655 12), mDNS 이름 |
