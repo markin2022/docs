@@ -11,7 +11,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 >
 > MK 시리즈는 `xxx.cgi?action=...` 형태의 CGI 대신 **JSON REST API**(`/api/v1/...`)를 씁니다. 웹 화면도 이 API만으로 동작하므로, 웹에서 할 수 있는 일은 모두 API로 할 수 있습니다. ONVIF와 같은 기능을 부르므로 웹·API·ONVIF의 설정과 동작이 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예, 장치 정보·`brand`·`deviceName`·프로파일 추가는 v0.9.0, `sysFreq`·`lineHdr`는 v0.9.1, 영상 조정 `ext`·`options`·`status`는 v0.9.2, 제품명·`awbGain*`·`smartBackground`·`spaceKnown`은 v0.9.7 이후), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
+> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예, 장치 정보·`brand`·`deviceName`·프로파일 추가는 v0.9.0, `sysFreq`·`lineHdr`는 v0.9.1, 영상 조정 `ext`·`options`·`status`는 v0.9.2, 제품명·`awbGain*`·`smartBackground`·`spaceKnown`은 v0.9.7 이후, 주야간 ADC·IR LED·오디오 스케줄은 v0.9.8), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
 
 ## 목차
 {: .no_toc}
@@ -584,7 +584,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
   "productName": "MK-E-CAM_V100",
   "productModel": "MK-E-CAM_V100 MK-E5535",
   "hardwareId": "MK-E5535",
-  "firmwareVersion": "0.9.7-c4040f1",
+  "firmwareVersion": "0.9.8-5cebf69",
   "firmwareHash": "91ecdbed4a44...(16진수 128자)",
   "serialNumber": "92e4bb90-62ab-4347-....-............",
   "macAddress": "18:66:96:xx:xx:xx",
@@ -965,7 +965,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
   "defogging": { "mode": "OFF", "level": 0.0 },
   "noiseReduction": { "level": 0.04 },
   "focus": { "autoFocusMode": "MANUAL", "afMode": "OnceAfterMove", "defaultSpeed": 0.0, "nearLimit": 0.0, "farLimit": 0.0 },
-  "ext": { "agcTarget": 60, "slowShutter": 0, "irLed": 0, "...": "아래 표" }
+  "ext": { "agcTarget": 60, "slowShutter": 0, "irLed": 2, "...": "아래 표" }
 }
 ```
 
@@ -984,7 +984,6 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
   "colorSaturation": { "min": 0.0, "max": 255.0 },
   "sharpness": { "min": 0.0, "max": 255.0 },
   "irCutFilterModes": ["ON", "OFF", "AUTO"],
-  "irLedModeMax": 1,
   "wdr": true,
   "lineHdr": false,
   "agcRange": true,
@@ -1072,10 +1071,10 @@ ONVIF 항목:
 | `lowBrtMid` / `lowBrtMax` | 0~255 | 128 / 64 | 중간·최대 지점의 밝기 목표 배율 (128 = ×1) (EBMD / EBMX) |
 | `agcTarget` | 0~100 | 60 | 저조도 밝기: 게인이 올라갈 때의 밝기 목표, 평소 대비 % (EBTN) |
 | `dnThreshold` / `dnMargin` | 0~20 | 7 / 12 | 자동 주야 전환 기준·여유 (TNAT / TNAM) |
-| `dnExtern` | bool | `false` | 외부 주야 입력 사용 (입력이 있는 모델만, TNMD 3) |
-| `dnExtPolarity` | 0~1 | 0 | 외부 입력 극성: 0 GPIO Low = 주간, 1 High = 주간 (TNSW) |
-| `dnExtToNight` / `dnExtToDay` | 0~255 | 110 / 60 | 외부 입력 전환 기준 (TNNT / TNDT) |
-| `irLed` | 0~`options.irLedModeMax` (최대 2) | 0 | IR LED 모드: 0 끔, 1 켬, 2 자동 (TNLO) |
+| `dnExtern` | bool | `false` | `true`면 `irCutFilter: AUTO`를 게인 대신 조도 센서(ADC) 값으로 판단 (TNMD 3). 웹의 '자동 (ADC)' |
+| `dnAdcThreshold` / `dnAdcMargin` | 0~255 / 1~127 | 85 / 25 | 조도 센서 전환 기준(ADC / 4 단위). 임계값 - 마진과 임계값 + 마진에서 전환 (TNNT / TNDT). v0.9.8부터 |
+| `dnAdcPolarity` | 0~1 | 1 | 0 낮은 값이 주간(+ 마진에서 야간으로), 1 높은 값이 주간(- 마진에서 야간으로). v0.9.8부터 |
+| `irLed` | 0~2 | 2 | IR LED 모드: 0 항상 끔, 1 항상 켬, 2 자동(`irCutFilter: OFF`이거나 `dnExtern`으로 판단한 야간에 켬. 게인으로 판단하는 `AUTO`에서는 켜지 않음) (TNLO / IRSW) |
 | `irLedReverse` | 0~1 | 1 | IR LED 제어 반전 (IRSW) |
 | `irLedPower` | 0~255 | 255 | IR LED 세기 (TNLP) |
 | `irLedSat` | 0~255 | 5 | IR LED 켜짐 때 채도 (TNLS) |
@@ -1084,6 +1083,7 @@ ONVIF 항목:
 | `lensLock` | bool | `false` | 렌즈 잠금 |
 
 - MK-2525·MK-2625는 다음 기본값이 다릅니다(v0.9.4부터): `agcTarget` 50, `nr3d` 50, `shpBigEdge` 24, `shpSmallEdge` 100, `redChroma` 110, `greenHue` 118. MK-2532는 색별 색상·채도가 모두 128입니다.
+- v0.9.8에서 `dnExtPolarity`·`dnExtToNight`·`dnExtToDay`가 `dnAdcThreshold`·`dnAdcMargin`·`dnAdcPolarity`로 바뀌고 GPIO 입력은 없어졌습니다. `irLed` 1의 뜻도 '야간에 켬'에서 '항상 켬'으로 바뀌었고, 예전의 1은 업그레이드하면 2가 됩니다. `options.irLedModeMax`는 없어졌습니다. 연동 프로그램이 이 항목을 쓰면 고쳐야 합니다.
 - 정수 항목에 `-1`을 보내면 그 항목은 바꾸지 않습니다.
 - 저조도 구간의 세 지점은 시작 ≤ 중간 ≤ 최대가 되게 보내십시오(장비는 순서를 검사하지 않습니다).
 - v0.9.1까지 있던 `ext.lowlight`(컬러 저조도 보정 객체)는 v0.9.2에서 없어졌습니다. 보내도 무시합니다. 같은 목적은 저조도 구간 항목(`shpAgc*`, `nr*Night`, `lowAgc*`, `lowSat*`, `lowBrt*`, `agcTarget`)으로 조정합니다.
@@ -1093,13 +1093,13 @@ ONVIF 항목:
 ```json
 {
   "focusStatus": { "moveStatus": "IDLE", "position": 0.908 },
-  "live": { "agc": 3, "agcPercent": 1, "exposureUs": 33333.3, "sensorFps": 30.0, "shutterRaw": 4015, "wdr": false, "extInput": -1, "extInputGpio": false }
+  "live": { "agc": 3, "agcPercent": 1, "exposureUs": 33333.3, "sensorFps": 30.0, "shutterRaw": 4015, "wdr": false, "extInput": -1 }
 }
 ```
 
 `live.agcPercent`는 지금 게인을 센서 최대 게인(`options.agcMax`) 대비 %로 나타낸 값이며, 저조도 구간(`ext.shpAgc*`, `lowAgc*`)과 같은 단위입니다(v0.9.2부터, 모르면 -1). `agc`는 게인(AGC 코드), `exposureUs`는 셔터 시간(µs), `sensorFps`는 센서 출력 fps입니다. v0.9.1까지 있던 `live.lowlight`는 없어졌습니다.
 
-`live.extInput`은 외부 주야 입력의 지금 값입니다(v0.9.6부터). `ext.dnExtern`이 켜져 외부 입력으로 주야를 판단할 때만 값이 있고, 아니면 `-1`입니다. `extInputGpio`가 `false`이면 ADC 값(0~1023)이며 4로 나누면 `dnExtToNight`·`dnExtToDay`와 같은 단위가 됩니다. `true`이면 GPIO 레벨(0 / 1)입니다.
+`live.extInput`은 조도 센서의 지금 ADC 값(0~1023)입니다(v0.9.6부터). `ext.dnExtern`이 켜져 조도 센서로 주야를 판단할 때만 값이 있고, 아니면 `-1`입니다. 4로 나누면 `dnAdcThreshold`·`dnAdcMargin`과 같은 단위가 됩니다. v0.9.7까지 있던 `extInputGpio`는 없어졌습니다.
 
 `POST /imaging/focus` 요청 (하나만, 응답 `{}`):
 
@@ -1797,7 +1797,7 @@ print(active_cells([[1] * 22 for _ in range(18)]))   # 모든 칸
 | `GET /api/v1/audio/clips` | User | 파일 목록과 재생 상태 |
 | `POST /api/v1/audio/clips?name=<이름>` | Operator | 파일 올리기. 본문은 WAV 파일 그대로 (`Content-Type: audio/wav`), 응답은 새 파일 `{id, name, durationMs}` |
 | `PUT /api/v1/audio/clips/{id}` | Operator | 이름 바꾸기 `{"name": "..."}` |
-| `DELETE /api/v1/audio/clips/{id}` | Operator | 지우기 (이벤트 동작이 쓰는 파일은 거부) |
+| `DELETE /api/v1/audio/clips/{id}` | Operator | 지우기 (이벤트 동작이나 스케줄이 쓰는 파일은 거부) |
 | `GET /api/v1/audio/clips/{id}/wav` | User | 파일을 8 kHz 16비트 WAV로 받기 (미리 듣기) |
 | `POST /api/v1/audio/clips/{id}/play` | Operator | 카메라 스피커로 재생 `{"repeat": 1}` |
 | `POST /api/v1/audio/play` | Operator | 연동용 재생 `{"clip": "<id 또는 이름>", "repeat": 1}` |
@@ -1828,11 +1828,48 @@ curl -k --digest -u admin:<비밀번호> -H "Content-Type: audio/wav" \
 | 크기 | 파일 4MB까지(넘으면 `413 TooLarge`), 한 파일 0.1~60초, 최대 16개, 합계 300초 |
 | 이름 | 1~40자, 제어 문자 불가, 다른 파일과 겹치면 안 됨 |
 | `id` | 장치가 정함 (`clip1`, `clip2` …) |
-| `playing` | 재생 중이면 파일·요청자(`by`: `web <사용자>`, `api <사용자>`, `action <동작 이름>`)·반복 회차·위치, 아니면 `null` |
+| `playing` | 재생 중이면 파일·요청자(`by`: `web <사용자>`, `api <사용자>`, `action <동작 이름>`, `schedule <스케줄 이름>`)·반복 회차·위치, 아니면 `null` |
 | `lastError` | 마지막 재생의 스피커 오류 (없으면 빈 문자열) |
 
 - 한 번에 한 파일만 재생합니다. 재생 요청은 재생 중인 소리를 바꿉니다(이벤트 동작은 재생 중이면 건너뜀). 반복 사이에는 0.5초 쉽니다.
 - 스피커가 꺼져 있으면(5.4절 `outputEnabled`) 재생 요청은 `404 ActionNotSupported` (`the speaker is off`)입니다.
+
+#### 스케줄 오디오 출력
+
+장비의 현지 시각이 정한 시:분이 되면 오디오 파일을 재생합니다(v0.9.8부터). 스피커가 없는 모델은 `404 NoEntity`입니다.
+
+| 요청 | 권한 | 설명 |
+| --- | --- | --- |
+| `GET /api/v1/audio/schedules` | User | 스케줄 목록과 다음 재생 시각 |
+| `PUT /api/v1/audio/schedules` | Operator | 목록 전체를 바꿈 `{"schedules": [...]}`. 응답은 `GET`과 같음 |
+
+`GET` 응답:
+
+```json
+{
+  "schedules": [
+    { "name": "Opening", "enabled": true, "type": "Weekly", "weekdays": "0111110", "date": "", "time": "09:00", "clipId": "clip1", "repeat": 1,
+      "nextUtc": 1798070400, "lastUtc": 0, "lastError": "" },
+    { "name": "Notice", "enabled": true, "type": "Date", "weekdays": "0000000", "date": "2026-12-31", "time": "18:00", "clipId": "clip2", "repeat": 2,
+      "nextUtc": 1798707600, "lastUtc": 0, "lastError": "" }
+  ],
+  "limits": { "maxSchedules": 16 }
+}
+```
+
+| 항목 | 값 |
+| --- | --- |
+| `name` | 1~40자, 제어 문자 불가 |
+| `type` | `Weekly`(고른 요일마다) / `Date`(그 날짜에 한 번) |
+| `weekdays` | `Weekly`일 때 `0`/`1` 7자리, 일요일부터. 사용하는 스케줄은 하루 이상 골라야 함 |
+| `date` / `time` | `YYYY-MM-DD` (`Date`일 때) / `HH:MM`, 장비 현지 시각 |
+| `clipId` / `repeat` | 오디오 파일 `id` / 1~10 |
+| `nextUtc` | 다음 재생 시각(UTC 초). 0이면 재생 예정 없음 (조회 전용) |
+| `lastUtc` / `lastError` | 시작하거나 저장한 뒤 마지막으로 재생한 시각과 실패 이유. 아직 없으면 0 / 빈 문자열 (조회 전용) |
+
+- 스케줄은 재생 중인 소리를 바꿉니다. 같은 시각의 스케줄은 차례로 재생합니다.
+- 장비가 꺼져 있던 동안 지난 시각은 재생하지 않습니다.
+- 스케줄이 쓰는 오디오 파일은 지울 수 없습니다(`400 used by the schedule <이름>`).
 - 파일은 장치에 저장되어 재부팅해도 남고, 공장 초기화 `event`에서 지워집니다.
 
 ## 7. 네트워크·시간
@@ -2217,7 +2254,7 @@ curl -k --digest -u admin:<비밀번호> -H "Content-Type: audio/wav" \
 
 | 필드 | 값 범위 |
 | --- | --- |
-| `categories` | `network`(네트워크) / `users`(사용자) / `system`(시스템) / `media`(영상·오디오) / `imaging`(영상 조정) / `ptz` / `recording`(녹화) / `event`(이벤트·AI·오디오 감지·오디오 파일). 생략하거나 빈 목록은 **전부**. 생산 모드 장비에서는 고른 항목에 `users`가 항상 더해짐(v0.9.4부터, 이전은 항상 전부) |
+| `categories` | `network`(네트워크) / `users`(사용자) / `system`(시스템) / `media`(영상·오디오) / `imaging`(영상 조정) / `ptz` / `recording`(녹화) / `event`(이벤트·AI·오디오 감지·오디오 파일·오디오 스케줄). 생략하거나 빈 목록은 **전부**. 생산 모드 장비에서는 고른 항목에 `users`가 항상 더해짐(v0.9.4부터, 이전은 항상 전부) |
 
 > ⚠️ `network`를 초기화하면 IP가 DHCP로 돌아가고, `users`를 초기화하면 admin 비밀번호가 공장 비밀번호(OEM 초기 비밀번호 또는 `1234`)로 돌아갑니다. OEM 프로파일로 변경 강제를 켠 제품은 초기 비밀번호를 다시 정해야 합니다.
 
@@ -2226,19 +2263,19 @@ curl -k --digest -u admin:<비밀번호> -H "Content-Type: audio/wav" \
 `GET /system/firmware` 응답:
 
 ```json
-{ "model": "MK-5535", "version": "0.9.7-c4040f1", "status": { "state": "Idle", "progress": 0, "message": "", "version": "" } }
+{ "model": "MK-5535", "version": "0.9.8-5cebf69", "status": { "state": "Idle", "progress": 0, "message": "", "version": "" } }
 ```
 
 `POST /system/firmware` — 본문에 `.mkfw` 파일을 그대로 보냅니다 (최대 64 MB).
 
 ```bash
-curl -k --digest -u admin:<비밀번호> --data-binary @MK-E-CAM-v0.9.7-c4040f1.mkfw -H 'Content-Type: application/octet-stream' https://192.168.0.100/api/v1/system/firmware
+curl -k --digest -u admin:<비밀번호> --data-binary @MK-E-CAM-v0.9.8-5cebf69.mkfw -H 'Content-Type: application/octet-stream' https://192.168.0.100/api/v1/system/firmware
 ```
 
 장치는 파일을 다 받은 뒤 서명·해시를 확인하고 플래시에 쓴 다음 응답합니다(약 9.5 MB 기준 업로드부터 약 15초). 성공하면 약 2초 뒤 재부팅합니다.
 
 ```json
-{ "rebooting": true, "version": "0.9.7-c4040f1" }
+{ "rebooting": true, "version": "0.9.8-5cebf69" }
 ```
 
 실패하면 `400`과 이유를 돌려주고 기존 펌웨어를 그대로 둡니다. 예: `firmware: bad signature`, `firmware: for model ...`(다른 모델용), `firmware: not a firmware file (.mkfw)`, `firmware: file size does not match (incomplete upload?)`. 다른 업로드가 진행 중이면 `409 Busy`, 파일이 64 MB를 넘으면 `413 TooLarge`, 장치의 데이터 파티션에 저장할 공간이 없으면 `507 NoSpace`입니다(v0.9.4부터).
@@ -2319,7 +2356,7 @@ curl -k --digest -u admin:<비밀번호> --data-binary @MK-E-CAM-v0.9.7-c4040f1.
 
 `DELETE /system/auditlog`는 감사기록을 모두 지웁니다(v0.9.7부터, 응답 `{}`). 되돌릴 수 없으므로 필요하면 먼저 CSV로 받아 두십시오. 지운 요청 자체가 `System log cleared`로 첫 기록이 되며, 웹 화면 알림 등 다른 기록은 그대로입니다. 웹 화면에는 이 기능이 없습니다.
 
-같은 `who`의 같은 내용이 되풀이되는 기록(웹·ONVIF 로그인 실패, 거부된 요청, RTSP 스트림 시작·종료)은 첫 건만 바로 남고, 이후 10분 동안의 반복은 `"<내용> - repeated 12 times, 10:01:05 to 10:10:58"` 한 줄로 남습니다(v0.9.1부터). RTSP는 `RTSP stream started: Profile_1 (TCP)` / `RTSP stream ended: ...`, ONVIF 인증 실패는 `ONVIF sign-in failed (<동작>)`입니다. 사용자 이름 없이 보낸 ONVIF 요청(HTTP Digest의 첫 요청)은 실패로 남기지 않습니다(v0.9.7부터). 네트워크 케이블이 끊기거나 다시 연결되면 `system`의 `Network link down (eth0)` / `Network link up (eth0, 100 Mbps full duplex)`로 남습니다(v0.9.6부터).
+같은 `who`의 같은 내용이 되풀이되는 기록(웹·ONVIF 로그인 실패, 거부된 요청, RTSP 스트림 시작·종료)은 첫 건만 바로 남고, 이후 10분 동안의 반복은 `"<내용> - repeated 12 times, 10:01:05 to 10:10:58"` 한 줄로 남습니다(v0.9.1부터). RTSP는 `RTSP stream started: Profile_1 (TCP)` / `RTSP stream ended: ...`(웹 실시간 보기 같은 WebSocket 스트림은 v0.9.8부터 남기지 않음), ONVIF 인증 실패는 `ONVIF sign-in failed (<동작>)`입니다. 사용자 이름 없이 보낸 ONVIF 요청(HTTP Digest의 첫 요청)은 실패로 남기지 않습니다(v0.9.7부터). 네트워크 케이블이 끊기거나 다시 연결되면 `system`의 `Network link down (eth0)` / `Network link up (eth0, 100 Mbps full duplex)`로 남습니다(v0.9.6부터).
 
 ## 9. ONVIF
 
@@ -2348,3 +2385,4 @@ NVR·VMS 연동에는 이 API 대신 ONVIF를 쓰는 것이 표준입니다. MK 
 | v1.10 | 2026.12.19 | 출시 예정 모델 MK-2625 60fps 표기 |
 | v1.11 | 2026.12.19 | 영상 인코더 값 범위를 펌웨어에 맞춤: 모든 스트림 H264·H265·JPEG, 비트레이트 64~16384, 해상도 전체 목록, 인코더 용량·JPEG 1개 제한(`PUT`에서 검사) |
 | v1.12 | 2026.12.22 | 펌웨어 v0.9.7 이후(c4040f1) 반영: 제품명 `MK-E-CAM_V100`, 감사기록 전체 삭제 `DELETE /system/auditlog`, `smartBackground`(5.2), `ext.awbGainR`·`awbGainG`·`awbGainB`(`colorSaturation`은 영상에 쓰지 않음), `live.extInput`·`extInputGpio`, `edgeSuppression` 기본값 20과 MK-2525·MK-2625 기본값(5.5), `maxSessions` 최대·기본 16(MK-2625·MK-5655 12)과 `hardware.rtspMaxSessions`, `storage.spaceKnown`, `firmwareHash`는 설치한 패키지 파일의 SHA-512, 업로드 `507 NoSpace`, `mdnsName`의 MAC 끝 6자리, 생산 모드 공장 초기화. `/capabilities` 예의 스트림 값과 영상 조정 기본값을 펌웨어에 맞춤 |
+| v1.13 | 2026.12.22 | 펌웨어 v0.9.8 반영: 스케줄 오디오 출력 `/audio/schedules`(6.7), 주야간 조도 센서 `ext.dnAdcThreshold`·`dnAdcMargin`·`dnAdcPolarity`(`dnExt*`는 삭제), `ext.irLed`의 뜻과 기본값 2, `options.irLedModeMax`·`live.extInputGpio` 삭제(5.5), WebSocket 스트림은 감사기록에 남기지 않음 |

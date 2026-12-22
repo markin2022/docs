@@ -120,7 +120,7 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 | `manufacturer` | 문자열 | 제조사 |
 | `model` | 문자열 | 검색 도구에 보여 줄 모델명. MK 시리즈 v0.9.0부터 하드웨어 모델명 (예: `MK-E5535`, `hardwareModel`과 같음). 이전 펌웨어는 모델 (예: `MK-5535`) |
 | `productName`, `hardwareModel`, `serialNumber` | 문자열 | 제품명 (예: `MK-E-CAM_V100`), 하드웨어 모델명 (예: `MK-E5535`), 일련번호 |
-| `firmwareVersion` | 문자열 | 펌웨어 버전 (예: `0.9.7-c4040f1`. v0.9.0부터 앞에 `v` 없음, 이전은 `v0.8.0-ef3aba7`) |
+| `firmwareVersion` | 문자열 | 펌웨어 버전 (예: `0.9.8-5cebf69`. v0.9.0부터 앞에 `v` 없음, 이전은 `v0.8.0-ef3aba7`) |
 | `hostname` | 문자열 | 호스트 이름 |
 | `mac` | 문자열 | `aabbccddeeff` (콜론 없는 소문자 12자리) |
 | `ipv4.dhcp` | bool | DHCP 사용 |
@@ -510,3 +510,4 @@ static class MProtocol
 | v1.03 | 2026.12.17 | 펌웨어 v0.9.0 반영: 검색 응답 `model`은 하드웨어 모델명, `productName` 예, `firmwareVersion` 앞 `v` 없음 |
 | v1.04 | 2026.12.18 | 펌웨어 v0.9.2 기준 예시, 개정 이력을 문서 끝으로 옮김 |
 | v1.05 | 2026.12.22 | 펌웨어 v0.9.7 이후(c4040f1) 반영: 제품명 예 `MK-E-CAM_V100`, 생산 모드에서도 `keepNetwork` 적용(3.4), `setMac` 때 비밀값 다시 암호화(3.6), 게이트웨이가 없는 카메라의 검색 응답 |
+| v1.06 | 2026.12.22 | 펌웨어 버전 예를 v0.9.8로 바꿈 |

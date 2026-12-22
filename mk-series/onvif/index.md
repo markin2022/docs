@@ -11,7 +11,7 @@ description: NVR·VMS에서 MK 시리즈 카메라를 ONVIF(Profile S·T·M)로 
 >
 > 각 요청은 SOAP 본문(`<s:Body>` 안)만 보여 줍니다. 봉투(Envelope)와 인증 헤더는 1.4절과 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.3.0에서 실제로 받은 응답입니다(객체 크기·`ImageRef`·회전 90°는 v0.5.0, realm·마스크 수는 v0.7.0, 장치 정보·scope는 v0.9.7 이후 기준). 카메라 주소는 `192.168.0.100`, 포트는 기본값으로 바꿔 적었고, 읽기 좋게 줄을 나눴습니다.
+> 예시는 MK-5535 펌웨어 v0.3.0에서 실제로 받은 응답입니다(객체 크기·`ImageRef`·회전 90°는 v0.5.0, realm·마스크 수는 v0.7.0, 장치 정보·scope는 v0.9.8 기준). 카메라 주소는 `192.168.0.100`, 포트는 기본값으로 바꿔 적었고, 읽기 좋게 줄을 나눴습니다.
 >
 > 웹 화면이나 스크립트에서 쓰는 JSON API는 [HTTP API](../api/) 문서를 보십시오. ONVIF와 HTTP API는 같은 설정을 다루므로, 어느 쪽에서 바꿔도 결과가 같습니다.
 
@@ -234,7 +234,7 @@ NVR·VMS에서 카메라를 등록할 때 보통 다음 순서로 부릅니다.
 <tds:GetDeviceInformationResponse>
   <tds:Manufacturer>MARKIN</tds:Manufacturer>
   <tds:Model>MK-E-CAM_V100 MK-E5535</tds:Model>
-  <tds:FirmwareVersion>0.9.7-c4040f1</tds:FirmwareVersion>
+  <tds:FirmwareVersion>0.9.8-5cebf69</tds:FirmwareVersion>
   <tds:SerialNumber>0ceee012-8308-4093-8dce-1b34375f50b9</tds:SerialNumber>
   <tds:HardwareId>MK-E5535</tds:HardwareId>
 </tds:GetDeviceInformationResponse>
@@ -1818,3 +1818,4 @@ AI 종류와 ONVIF 분류:
 | v1.08 | 2026.12.19 | 출시 예정 모델 MK-2625 60fps 표기, MK-2625·MK-5655 스트림 2·3 해상도 |
 | v1.09 | 2026.12.19 | 영상 인코더 값 범위를 펌웨어에 맞춤: 모든 스트림 H264·H265·JPEG, 비트레이트 64~16384, 해상도 전체 목록, 인코더 용량·JPEG 1개 제한 |
 | v1.10 | 2026.12.22 | 펌웨어 v0.9.7 이후(c4040f1) 반영: 제품명 `MK-E-CAM_V100`(`Model`, hardware scope), `ColorSaturation`은 영상에 쓰지 않음, 코덱을 바꿀 때 `Profile` 기본값, 자격 증명 없는 첫 Digest 요청은 감사기록에 남기지 않음, `MaxGain` 기본값 255 |
+| v1.11 | 2026.12.22 | 펌웨어 버전 예를 v0.9.8로 바꿈 |
