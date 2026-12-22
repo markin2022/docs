@@ -1,6 +1,7 @@
 // 빌드된 _site의 각 문서 페이지를 PDF(목차 책갈피 포함)로 저장한다.
 // 사용: node build-pdf.js <_site 경로>
-// 버튼이 있는 페이지(.site-header-pdf)만 대상이며, 결과는 같은 폴더의 document.pdf.
+// 버튼이 있는 페이지(.site-header-pdf)만 대상이며, 결과는 같은 폴더의 <문서 제목>_<문서 버전>.pdf
+// (버튼의 download 이름). 예전 주소가 계속 열리도록 document.pdf로도 복사한다.
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -85,7 +86,9 @@ function findPages(dir, out = []) {
       const page = await browser.newPage();
       await page.goto(url, { waitUntil: 'networkidle0', timeout: 120000 });
       await page.evaluate(() => document.fonts.ready);
-      const out = path.join(path.dirname(file), 'document.pdf');
+      const name = await page.$eval('.site-header-pdf', (a) => a.getAttribute('download'));
+      if (!/_v\d+\.\d+\.pdf$/.test(name)) console.warn(`경고: 문서 버전을 찾지 못함: ${name}`);
+      const out = path.join(path.dirname(file), name.replace(/[\\/:*?"<>|]/g, '-'));
       await page.pdf({
         path: out,
         format: 'A4',
@@ -96,6 +99,7 @@ function findPages(dir, out = []) {
       });
       await page.close();
       await addPageNumbers(out);
+      fs.copyFileSync(out, path.join(path.dirname(file), 'document.pdf'));
       console.log(`${url} -> ${path.relative(siteDir, out)} (${fs.statSync(out).size} bytes)`);
     }
   } finally {
