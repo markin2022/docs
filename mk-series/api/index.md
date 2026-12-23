@@ -11,7 +11,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 >
 > MK 시리즈는 `xxx.cgi?action=...` 형태의 CGI 대신 **JSON REST API**(`/api/v1/...`)를 씁니다. 웹 화면도 이 API만으로 동작하므로, 웹에서 할 수 있는 일은 모두 API로 할 수 있습니다. ONVIF와 같은 기능을 부르므로 웹·API·ONVIF의 설정과 동작이 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예, 장치 정보·`brand`·`deviceName`·프로파일 추가는 v0.9.0, `sysFreq`·`lineHdr`는 v0.9.1, 영상 조정 `ext`·`options`·`status`는 v0.9.2, 제품명·`awbGain*`·`smartBackground`·`spaceKnown`은 v0.9.7 이후, 주야간 ADC·IR LED·오디오 스케줄은 v0.9.8), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
+> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예, 장치 정보·`brand`·`deviceName`·프로파일 추가는 v0.9.0, `sysFreq`·`lineHdr`는 v0.9.1, 영상 조정 `ext`·`options`·`status`는 v0.9.2, 제품명·`awbGain*`·`smartBackground`·`spaceKnown`은 v0.9.7 이후, 주야간 ADC·IR LED·오디오 스케줄은 v0.9.8, 전면 LED·LED 동작·주야간 스케줄·포커스 한계는 v0.9.8-aa9c657), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
 
 ## 목차
 {: .no_toc}
@@ -541,7 +541,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
   "hardware": {
     "audioIn": true, "audioOut": true,
     "digitalInputs": 1, "relayOutputs": 1,
-    "irCut": true, "irLed": true, "dayNightExtern": true, "rtspMaxSessions": 16,
+    "leds": ["LED1", "LED2", "LINK"], "irCut": true, "irLed": true, "dayNightExtern": true, "rtspMaxSessions": 16,
     "lens": { "type": "mfz", "zoom": true, "focus": true, "iris": true, "modules": true, "moduleName": "YTOT YT30028 (2.7~13.5mm)" },
     "ptz": { "pan": false, "tilt": false, "zoom": true, "presets": 64 }
   },
@@ -563,6 +563,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 
 - `model`은 모델 id(`MK-5535`)로, 펌웨어 파일·백업 파일과 맞출 때 씁니다. `brand.modelName`은 제품 모델명(`<제품명> <하드웨어 모델명>`)입니다.
 - `hardware.rtspMaxSessions`는 RTSP 최대 동시 세션(2.2 `maxSessions`)의 최대값입니다(v0.9.4부터 나오며, 16은 v0.9.6부터. MK-2625·MK-5655는 12).
+- `hardware.leds`는 있는 전면 LED의 이름입니다(6.8절, v0.9.8-aa9c657부터).
 - AI 분석이 없는 모델(MK-2625·MK-5655)은 `menu.ai`가 `false`입니다.
 - `deviceName`은 웹 화면 왼쪽 위에 표시하는 장치 이름입니다(4.2의 `name`, v0.9.0부터).
 - `video.fps`와 `video.streams[].maxFps`는 지금 시스템 주파수(5.3 `sysFreq`) 기준입니다(v0.9.1부터). 50Hz이면 30 → 25, 60 → 50으로 바뀝니다.
@@ -607,9 +608,9 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 
 | 필드 | 내용 |
 | --- | --- |
-| `model`, `productModel` | 제품 모델명 `<제품명> <하드웨어 모델명>`. ONVIF `Model`과 같음 |
+| `model`, `productModel` | 제품 모델명 `<제품명> <하드웨어 모델명>`. ONVIF 장치 검색의 hardware scope와 같음 |
 | `productName` | 제품명. 모든 모델 `MK-E-CAM_V100` (OEM 프로파일로 바꿀 수 있음) |
-| `hardwareId` | 하드웨어 모델명 `MK-E<모델 번호>`. ONVIF `HardwareId`와 같음 |
+| `hardwareId` | 하드웨어 모델명 `MK-E<모델 번호>`. ONVIF `HardwareId`와 같고, v0.9.8-aa9c657부터 `Model`과도 같음 |
 | `firmwareVersion` | `<major>.<minor>.<patch>-<커밋 7자리>`. v0.9.0부터 앞에 `v`가 없음(웹은 붙여서 표시). 이전 펌웨어는 `v0.8.0-ef3aba7`처럼 `v`가 붙음 |
 | `firmwareHash` | 지금 펌웨어를 설치한 패키지 파일(`.mkfw`) 전체의 SHA-512. 배포한 `.sha512` 값과 같음(v0.9.5부터, 이전은 앱 이미지의 SHA-512). 패키지로 설치한 기록이 없는 장비(flash writer로 구운 장비, 이전 세대(icm) 펌웨어에서 전환한 장비, NFS로 실행하는 개발용 장비)는 빈 값 |
 
@@ -842,7 +843,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 `resolution`은 목록의 값과 정확히 같아야 합니다. `token`, `name`, `useCount`는 바꿀 수 없습니다.
 
 - 다른 모델의 해상도 목록은 [사용자 설명서 4.8.1](../#481-스트림)을 보십시오. MK-2625 / MK-5655는 서브·JPEG 스트림(`_1`, `_2`)이 704×576 이하입니다.
-- 세 스트림은 칩의 인코더 하나를 나눠 씁니다. 세 스트림의 화소율 합(가로×세로×fps)은 약 220M 화소/s 이하여야 하고, JPEG는 한 번에 한 스트림만 쓸 수 있습니다. `options`는 이 제한과 관계없이 그 스트림이 받는 값을 모두 주고, `PUT`에서 검사합니다. 넘으면 `400 {"error":{"code":"ConfigModify","message":"encoder load 123% of the chip's capacity"}}`, JPEG 스트림이 둘이 되면 `message`가 `at most 1 JPEG stream(s) at once`입니다.
+- 세 스트림은 칩의 인코더 하나를 나눠 씁니다. 세 스트림의 화소율 합(가로×세로×fps)은 약 220M 화소/s 이하여야 하고, JPEG는 한 번에 한 스트림만 쓸 수 있습니다. MK-8515는 약 260M 화소/s이고 JPEG는 더하지 않습니다. `options`는 이 제한과 관계없이 그 스트림이 받는 값을 모두 주고, `PUT`에서 검사합니다. 넘으면 `400 {"error":{"code":"ConfigModify","message":"encoder load 123% of the chip's capacity"}}`, JPEG 스트림이 둘이 되면 `message`가 `at most 1 JPEG stream(s) at once`입니다.
 
 `stream-stats` 응답:
 
@@ -942,6 +943,8 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
 | `GET /api/v1/imaging/status` | User | 포커스 위치, 현재 노출 |
 | `POST /api/v1/imaging/focus` | Operator | 포커스 동작 |
 | `POST /api/v1/imaging/lens/init` | Operator | 줌·포커스 모터 초기화 |
+| `GET /api/v1/imaging/lens/focus-limit` | Operator | 포커스 한계 (v0.9.8-aa9c657부터) |
+| `PUT /api/v1/imaging/lens/focus-limit` | Administrator | 포커스 한계 변경 |
 
 `settings` 응답 (ONVIF 항목, `ext`는 아래 표):
 
@@ -1072,9 +1075,11 @@ ONVIF 항목:
 | `agcTarget` | 0~100 | 60 | 저조도 밝기: 게인이 올라갈 때의 밝기 목표, 평소 대비 % (EBTN) |
 | `dnThreshold` / `dnMargin` | 0~20 | 7 / 12 | 자동 주야 전환 기준·여유 (TNAT / TNAM) |
 | `dnExtern` | bool | `false` | `true`면 `irCutFilter: AUTO`를 게인 대신 조도 센서(ADC) 값으로 판단 (TNMD 3). 웹의 '자동 (ADC)' |
+| `dnSchedule` | bool | `false` | `true`면 `irCutFilter: AUTO`를 요일별 시각으로 판단. `dnExtern`보다 우선. 웹의 '스케줄'. v0.9.8-aa9c657부터 |
+| `dnDays` | 7개 배열 | 모두 `{"day": "06:00", "night": "18:00"}` | 일요일부터 요일별 주간·야간 시작 시각(`HH:MM`, 장치 현지 시각). 한 요일의 두 시각은 달라야 함. 생략하거나 빈 배열이면 지금 값 유지. v0.9.8-aa9c657부터 |
 | `dnAdcThreshold` / `dnAdcMargin` | 0~255 / 1~127 | 85 / 25 | 조도 센서 전환 기준(ADC / 4 단위). 임계값 - 마진과 임계값 + 마진에서 전환 (TNNT / TNDT). v0.9.8부터 |
 | `dnAdcPolarity` | 0~1 | 1 | 0 낮은 값이 주간(+ 마진에서 야간으로), 1 높은 값이 주간(- 마진에서 야간으로). v0.9.8부터 |
-| `irLed` | 0~2 | 2 | IR LED 모드: 0 항상 끔, 1 항상 켬, 2 자동(`irCutFilter: OFF`이거나 `dnExtern`으로 판단한 야간에 켬. 게인으로 판단하는 `AUTO`에서는 켜지 않음) (TNLO / IRSW) |
+| `irLed` | 0~2 | 2 | IR LED 모드: 0 항상 끔, 1 항상 켬, 2 자동(`irCutFilter: OFF`이거나 `dnExtern`·`dnSchedule`로 판단한 야간에 켬. 게인으로 판단하는 `AUTO`에서는 켜지 않음) (TNLO / IRSW) |
 | `irLedReverse` | 0~1 | 1 | IR LED 제어 반전 (IRSW) |
 | `irLedPower` | 0~255 | 255 | IR LED 세기 (TNLP) |
 | `irLedSat` | 0~255 | 5 | IR LED 켜짐 때 채도 (TNLS) |
@@ -1093,13 +1098,15 @@ ONVIF 항목:
 ```json
 {
   "focusStatus": { "moveStatus": "IDLE", "position": 0.908 },
-  "live": { "agc": 3, "agcPercent": 1, "exposureUs": 33333.3, "sensorFps": 30.0, "shutterRaw": 4015, "wdr": false, "extInput": -1 }
+  "live": { "agc": 3, "agcPercent": 1, "exposureUs": 33333.3, "sensorFps": 30.0, "shutterRaw": 4015, "wdr": false, "extInput": -1, "schedule": -1 }
 }
 ```
 
 `live.agcPercent`는 지금 게인을 센서 최대 게인(`options.agcMax`) 대비 %로 나타낸 값이며, 저조도 구간(`ext.shpAgc*`, `lowAgc*`)과 같은 단위입니다(v0.9.2부터, 모르면 -1). `agc`는 게인(AGC 코드), `exposureUs`는 셔터 시간(µs), `sensorFps`는 센서 출력 fps입니다. v0.9.1까지 있던 `live.lowlight`는 없어졌습니다.
 
 `live.extInput`은 조도 센서의 지금 ADC 값(0~1023)입니다(v0.9.6부터). `ext.dnExtern`이 켜져 조도 센서로 주야를 판단할 때만 값이 있고, 아니면 `-1`입니다. 4로 나누면 `dnAdcThreshold`·`dnAdcMargin`과 같은 단위가 됩니다. v0.9.7까지 있던 `extInputGpio`는 없어졌습니다.
+
+`live.schedule`은 `ext.dnSchedule`이 켜졌을 때의 지금 상태입니다: `0` 주간, `1` 야간. 스케줄을 쓰지 않거나 장치 시계가 설정되지 않아 게인으로 판단하는 동안은 `-1`입니다(v0.9.8-aa9c657부터).
 
 `POST /imaging/focus` 요청 (하나만, 응답 `{}`):
 
@@ -1109,6 +1116,20 @@ ONVIF 항목:
 | `{"absolute": 0.5, "speed": 1}` | 절대 위치로 (0~1) |
 | `{"continuous": 0.3}` | 속도로 이동 (-1~1, 음수는 가까이) |
 | `{"stop": true}` | 정지 |
+
+`GET /imaging/lens/focus-limit` 응답 (모터 스텝 단위):
+
+```json
+{ "limit": 450, "position": 1012, "max": 2800 }
+```
+
+`PUT` 요청 (응답 `{}`):
+
+```json
+{ "limit": 450 }
+```
+
+`limit`은 포커스의 최소 위치입니다(0~`max`, 0은 제한 없음). 광각에서 렌즈가 경통 밖으로 나오지 않게 하며 버튼 이동, 절대 이동, 프리셋, AF, 줌 추적에 모두 적용됩니다. 지금 위치가 한계보다 낮으면 한계까지 움직입니다. 값은 렌즈 모듈마다 저장되고 공장 초기화해도 유지됩니다. 포커스가 없는 모델은 `ActionNotSupported`입니다.
 
 ### 5.6 OSD (화면 글자)
 
@@ -1431,14 +1452,14 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 | 릴레이 `delayTime` | xs:duration, 0 이상 (예: `PT1S`, `PT0.5S`). `Monostable`일 때 켜져 있는 시간 | `PT1S` |
 | `state` | `active`(켜기) / `inactive`(끄기) | |
 
-### 6.4 이벤트 동작 (릴레이·오디오 재생)
+### 6.4 이벤트 동작 (릴레이·오디오 재생·LED)
 
 | 요청 | 권한 |
 | --- | --- |
 | `GET /api/v1/actions` | User |
 | `PUT /api/v1/actions` | Operator |
 
-요청 (모션이 감지되면 릴레이를 5초 켜기, 비명이 감지되면 오디오 파일 `clip1`을 두 번 재생):
+요청 (모션이 감지되면 릴레이를 5초 켜기, 비명이 감지되면 오디오 파일 `clip1`을 두 번 재생, 디지털 입력이 있는 동안 LED1을 빠르게 깜박임):
 
 ```json
 {
@@ -1447,6 +1468,9 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
   ],
   "audioActions": [
     { "name": "Warning", "enabled": true, "triggerFilter": "tns1:RuleEngine/AudioDetector/Class", "clipId": "clip1", "repeat": 2, "intervalSec": 10 }
+  ],
+  "ledActions": [
+    { "name": "Input LED", "enabled": true, "triggerFilter": "tns1:Device/Trigger/DigitalInput", "led": "LED1", "pattern": "FastBlink", "holdSec": 0 }
   ]
 }
 ```
@@ -1457,16 +1481,21 @@ data: {"columns":22,"rows":18,"cells":"0000...","motion":false,"level":0.0,"seq"
 | --- | --- | --- |
 | `relayActions` | 릴레이 동작, 최대 4개 (릴레이가 있는 모델) | `[]` |
 | `audioActions` | 오디오 재생 동작, 최대 4개 (스피커가 있는 모델. 없는 모델에 넣으면 `ActionNotSupported`) | `[]` |
+| `ledActions` | LED 동작, 최대 4개 (LED가 있는 모델, v0.9.8-aa9c657부터) | `[]` |
 | `name` | 1~32바이트 | |
 | `enabled` | 켜기 | `true` |
 | `triggerFilter` | 이벤트 토픽(6.2절), 여러 개는 `\|`로 구분. 켜져 있으면 비울 수 없음 | |
 | `relayToken` | (릴레이) 있는 릴레이 토큰 (`RelayOutput_0`) | |
-| `holdSec` | (릴레이) 0~3600. 0이면 이벤트가 이어지는 동안만 켬 | 0 |
+| `holdSec` | (릴레이·LED) 0~3600. 0이면 이벤트가 이어지는 동안만 켬 | 0 |
+| `led` | (LED) `LED1` / `LED2` / `LINK` | |
+| `pattern` | (LED) `On` / `Off` / `Blink` / `FastBlink` | `Blink` |
 | `clipId` | (오디오) 오디오 파일 `id` (6.7절). 없는 파일이면 `400` | |
 | `repeat` | (오디오) 1~10 (재생 횟수) | 1 |
 | `intervalSec` | (오디오) 0~3600. 마지막 재생이 끝나고 이 시간 안에는 다시 재생하지 않음 | 10 |
 
 - 오디오 동작은 트리거 이벤트가 **시작될 때** 한 번 재생합니다. 이미 소리가 재생 중이면 끊지 않고 건너뜁니다.
+- LED 동작은 동작하는 동안 LED 설정(6.8절)보다 우선합니다. 같은 LED를 쓰는 동작이 여럿이면 목록 앞쪽이 적용됩니다.
+- `PUT`은 전체를 바꿉니다. **뺀 목록은 비워지므로**, 예전 형식대로 `ledActions` 없이 보내면 LED 동작이 지워집니다. `GET`으로 읽은 값을 고쳐 보내십시오.
 - 동작이 쓰는 오디오 파일은 지울 수 없습니다(`400 used by the event action <이름>`).
 
 ### 6.5 AI·모션
@@ -1872,6 +1901,50 @@ curl -k --digest -u admin:<비밀번호> -H "Content-Type: audio/wav" \
 - 스케줄이 쓰는 오디오 파일은 지울 수 없습니다(`400 used by the schedule <이름>`).
 - 파일은 장치에 저장되어 재부팅해도 남고, 공장 초기화 `event`에서 지워집니다.
 
+### 6.8 전면 LED
+
+v0.9.8-aa9c657부터 있습니다. LED가 없는 모델은 `404 NoEntity`입니다.
+
+| 요청 | 권한 |
+| --- | --- |
+| `GET /api/v1/device/leds` | User |
+| `PUT /api/v1/device/leds` | Operator |
+
+`GET` 응답 (`conditions`는 일부만 표시):
+
+```json
+{
+  "leds": [
+    { "led": "LED1", "mode": "Conditions",
+      "rules": [ { "condition": "Motion", "pattern": "FastBlink", "holdSec": 3 }, { "condition": "ClientConnected", "pattern": "On", "holdSec": 3 } ],
+      "otherwise": "Off", "state": { "pattern": "On", "by": "ClientConnected" } },
+    { "led": "LED2", "mode": "Default", "rules": [], "otherwise": "Off", "state": { "pattern": "Off", "by": "Default" } },
+    { "led": "LINK", "mode": "Default", "rules": [], "otherwise": "Off", "state": { "pattern": "On", "by": "Default" } }
+  ],
+  "conditions": [ { "id": "LinkUp", "momentary": false }, { "id": "Audio", "momentary": true } ],
+  "limits": { "maxRules": 4, "maxHoldSec": 3600 }
+}
+```
+
+`PUT` 요청 (뺀 LED와 필드는 그대로 둠, 응답은 `GET`과 같음):
+
+```json
+{ "leds": [ { "led": "LINK", "mode": "Off" } ] }
+```
+
+| 필드 | 값 범위 | 기본값 |
+| --- | --- | --- |
+| `led` | `LED1`(상태 LED 녹색) / `LED2`(상태 LED 적색) / `LINK`(링크 LED) | |
+| `mode` | `Default`(기본 동작) / `On` / `Off` / `Blink`(1초 주기) / `FastBlink`(0.4초 주기) / `Conditions`(조건별 동작) | `Default` |
+| `rules` | `Conditions`의 조건, 우선순위 순서로 최대 4개 | `[]` |
+| `rules[].condition` | 아래 조건 id. 이 모델에서 쓸 수 있는 것은 응답의 `conditions` | |
+| `rules[].pattern` | `On` / `Off` / `Blink` / `FastBlink` | `Blink` |
+| `rules[].holdSec` | 1~3600. `momentary`가 `true`인 조건에서 표시할 시간(초) | 3 |
+| `otherwise` | 맞는 조건이 없을 때의 상태 (`pattern`과 같은 값) | `Off` |
+| `state.by` | (응답) 지금 상태의 이유: `System`(시작·종료 등) / `Action`(이벤트 동작) / `Default` / `Fixed`(항상 켬 등) / `Otherwise` / 조건 id | |
+
+조건 id: `LinkUp`, `LinkDown`, `ClientConnected`, `ClientNone`, `Recording`, `RecordingError`, `Motion`, `AiObject`, `AiIntrusion`, `AiLoitering`, `AiLineCrossing`, `AiAppearing`, `AiDisappearing`, `Audio`(비명), `DigitalInput`, `Relay`, `StorageFailure`. 이 가운데 `AiLineCrossing`, `AiAppearing`, `AiDisappearing`, `Audio`가 순간 조건(`momentary`)입니다.
+
 ## 7. 네트워크·시간
 
 > ⚠️ IP 주소나 포트를 바꾸면 응답 뒤 연결이 끊깁니다. 새 주소로 다시 접속하십시오.
@@ -2254,7 +2327,7 @@ curl -k --digest -u admin:<비밀번호> -H "Content-Type: audio/wav" \
 
 | 필드 | 값 범위 |
 | --- | --- |
-| `categories` | `network`(네트워크) / `users`(사용자) / `system`(시스템) / `media`(영상·오디오) / `imaging`(영상 조정) / `ptz` / `recording`(녹화) / `event`(이벤트·AI·오디오 감지·오디오 파일·오디오 스케줄). 생략하거나 빈 목록은 **전부**. 생산 모드 장비에서는 고른 항목에 `users`가 항상 더해짐(v0.9.4부터, 이전은 항상 전부) |
+| `categories` | `network`(네트워크) / `users`(사용자) / `system`(날짜·시간·언어·전면 LED) / `media`(영상·오디오) / `imaging`(영상 조정) / `ptz` / `recording`(녹화) / `event`(이벤트·AI·오디오 감지·오디오 파일·오디오 스케줄). 생략하거나 빈 목록은 **전부**. 생산 모드 장비에서는 고른 항목에 `users`가 항상 더해짐(v0.9.4부터, 이전은 항상 전부) |
 
 > ⚠️ `network`를 초기화하면 IP가 DHCP로 돌아가고, `users`를 초기화하면 admin 비밀번호가 공장 비밀번호(OEM 초기 비밀번호 또는 `1234`)로 돌아갑니다. OEM 프로파일로 변경 강제를 켠 제품은 초기 비밀번호를 다시 정해야 합니다.
 
@@ -2386,3 +2459,4 @@ NVR·VMS 연동에는 이 API 대신 ONVIF를 쓰는 것이 표준입니다. MK 
 | v1.11 | 2026.12.19 | 영상 인코더 값 범위를 펌웨어에 맞춤: 모든 스트림 H264·H265·JPEG, 비트레이트 64~16384, 해상도 전체 목록, 인코더 용량·JPEG 1개 제한(`PUT`에서 검사) |
 | v1.12 | 2026.12.22 | 펌웨어 v0.9.7 이후(c4040f1) 반영: 제품명 `MK-E-CAM_V100`, 감사기록 전체 삭제 `DELETE /system/auditlog`, `smartBackground`(5.2), `ext.awbGainR`·`awbGainG`·`awbGainB`(`colorSaturation`은 영상에 쓰지 않음), `live.extInput`·`extInputGpio`, `edgeSuppression` 기본값 20과 MK-2525·MK-2625 기본값(5.5), `maxSessions` 최대·기본 16(MK-2625·MK-5655 12)과 `hardware.rtspMaxSessions`, `storage.spaceKnown`, `firmwareHash`는 설치한 패키지 파일의 SHA-512, 업로드 `507 NoSpace`, `mdnsName`의 MAC 끝 6자리, 생산 모드 공장 초기화. `/capabilities` 예의 스트림 값과 영상 조정 기본값을 펌웨어에 맞춤 |
 | v1.13 | 2026.12.22 | 펌웨어 v0.9.8 반영: 스케줄 오디오 출력 `/audio/schedules`(6.7), 주야간 조도 센서 `ext.dnAdcThreshold`·`dnAdcMargin`·`dnAdcPolarity`(`dnExt*`는 삭제), `ext.irLed`의 뜻과 기본값 2, `options.irLedModeMax`·`live.extInputGpio` 삭제(5.5), WebSocket 스트림은 감사기록에 남기지 않음. MQTT QoS 2, CA 인증서를 비웠을 때의 동작 |
+| v1.14 | 2026.12.23 | 펌웨어 v0.9.8-aa9c657 반영: 전면 LED `/device/leds`(6.8)와 `hardware.leds`, 이벤트 동작 `ledActions`(6.4), 주야간 스케줄 `ext.dnSchedule`·`dnDays`와 `live.schedule`, 포커스 한계 `/imaging/lens/focus-limit`(5.5), MK-8515 인코더 용량, ONVIF `Model`은 하드웨어 모델명 |

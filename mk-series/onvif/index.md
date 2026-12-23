@@ -11,7 +11,7 @@ description: NVR·VMS에서 MK 시리즈 카메라를 ONVIF(Profile S·T·M)로 
 >
 > 각 요청은 SOAP 본문(`<s:Body>` 안)만 보여 줍니다. 봉투(Envelope)와 인증 헤더는 1.4절과 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.3.0에서 실제로 받은 응답입니다(객체 크기·`ImageRef`·회전 90°는 v0.5.0, realm·마스크 수는 v0.7.0, 장치 정보·scope는 v0.9.8 기준). 카메라 주소는 `192.168.0.100`, 포트는 기본값으로 바꿔 적었고, 읽기 좋게 줄을 나눴습니다.
+> 예시는 MK-5535 펌웨어 v0.3.0에서 실제로 받은 응답입니다(객체 크기·`ImageRef`·회전 90°는 v0.5.0, realm·마스크 수는 v0.7.0, 장치 정보·scope는 v0.9.8-aa9c657 기준). 카메라 주소는 `192.168.0.100`, 포트는 기본값으로 바꿔 적었고, 읽기 좋게 줄을 나눴습니다.
 >
 > 웹 화면이나 스크립트에서 쓰는 JSON API는 [HTTP API](../api/) 문서를 보십시오. ONVIF와 HTTP API는 같은 설정을 다루므로, 어느 쪽에서 바꿔도 결과가 같습니다.
 
@@ -233,8 +233,8 @@ NVR·VMS에서 카메라를 등록할 때 보통 다음 순서로 부릅니다.
 ```xml
 <tds:GetDeviceInformationResponse>
   <tds:Manufacturer>MARKIN</tds:Manufacturer>
-  <tds:Model>MK-E-CAM_V100 MK-E5535</tds:Model>
-  <tds:FirmwareVersion>0.9.8-5cebf69</tds:FirmwareVersion>
+  <tds:Model>MK-E5535</tds:Model>
+  <tds:FirmwareVersion>0.9.8-aa9c657</tds:FirmwareVersion>
   <tds:SerialNumber>0ceee012-8308-4093-8dce-1b34375f50b9</tds:SerialNumber>
   <tds:HardwareId>MK-E5535</tds:HardwareId>
 </tds:GetDeviceInformationResponse>
@@ -243,7 +243,7 @@ NVR·VMS에서 카메라를 등록할 때 보통 다음 순서로 부릅니다.
 | 필드 | 내용 |
 | --- | --- |
 | `SerialNumber` | 장치 고유 UUID. 공장 초기화해도 바뀌지 않음. NVR에서 장치를 구분할 때 쓰십시오 |
-| `Model` | 제품 모델명 `<제품명> <하드웨어 모델명>` (v0.9.0부터. 이전은 `MK-5535`) |
+| `Model` | 하드웨어 모델명 `MK-E<모델 번호>` (v0.9.8-aa9c657부터). v0.9.0부터 v0.9.8-5cebf69까지는 제품 모델명(`MK-E-CAM_V100 MK-E5535`), 그 이전은 `MK-5535` |
 | `FirmwareVersion` | `<major>.<minor>.<patch>-<커밋 7자리>` (v0.9.0부터 앞에 `v` 없음) |
 | `HardwareId` | 하드웨어 모델명 `MK-E<모델 번호>` (v0.9.0부터. 이전은 보드 이름 `MI-5A33`) |
 
@@ -691,7 +691,7 @@ curl --digest -u admin:비밀번호 -o snap.jpg http://192.168.0.100/snapshot/Pr
 
 다른 모델의 해상도 목록은 [사용자 설명서 4.8.1](../#481-스트림)을 보십시오. MK-2625 / MK-5655는 스트림 2·3이 704×576 이하입니다.
 
-세 스트림은 칩의 인코더 하나를 나눠 씁니다. 세 스트림의 화소율 합(가로×세로×fps)은 약 220M 화소/s 이하여야 하고, JPEG는 한 번에 한 스트림만 쓸 수 있습니다. `GetVideoEncoderConfigurationOptions`는 다른 두 스트림의 지금 설정을 뺀 남은 용량 안에 드는 코덱·해상도·프레임레이트만 줍니다(다른 스트림이 JPEG이면 `JPEG` 옵션이 없음). 항상 이것으로 확인하십시오.
+세 스트림은 칩의 인코더 하나를 나눠 씁니다. 세 스트림의 화소율 합(가로×세로×fps)은 약 220M 화소/s 이하여야 하고, JPEG는 한 번에 한 스트림만 쓸 수 있습니다. MK-8515는 약 260M 화소/s이고 JPEG는 더하지 않습니다. `GetVideoEncoderConfigurationOptions`는 다른 두 스트림의 지금 설정을 뺀 남은 용량 안에 드는 코덱·해상도·프레임레이트만 줍니다(다른 스트림이 JPEG이면 `JPEG` 옵션이 없음). 항상 이것으로 확인하십시오.
 
 **SetVideoEncoderConfiguration** (스트림 2를 H.265 640×360 15fps 512kbps로):
 
@@ -1063,7 +1063,7 @@ H.265 스트림은 Media(ver10) 스키마로 표현할 수 없어 Media2로 보�
 | `Min/MaxGain`, `Gain` | 0~255 | 0 / 255 |
 | `Min/MaxIris`, `Iris` | -22~0 (dB, 0이 가장 열림. DC 아이리스 모델) | -20 / 0 |
 | `Focus/AutoFocusMode` | `AUTO` / `MANUAL` (전동 포커스 모델) | `MANUAL` |
-| `IrCutFilter` | `ON`(주간 컬러) / `OFF`(야간 흑백) / `AUTO` | `AUTO` |
+| `IrCutFilter` | `ON`(주간 컬러) / `OFF`(야간 흑백) / `AUTO`(게인, 조도 센서, 스케줄 중 웹에서 고른 방식) | `AUTO` |
 | `WhiteBalance/Mode` | `AUTO` / `MANUAL` | `AUTO` |
 | `WhiteBalance/CrGain`, `CbGain` | 0~255 (`MANUAL`일 때) | |
 
@@ -1819,3 +1819,4 @@ AI 종류와 ONVIF 분류:
 | v1.09 | 2026.12.19 | 영상 인코더 값 범위를 펌웨어에 맞춤: 모든 스트림 H264·H265·JPEG, 비트레이트 64~16384, 해상도 전체 목록, 인코더 용량·JPEG 1개 제한 |
 | v1.10 | 2026.12.22 | 펌웨어 v0.9.7 이후(c4040f1) 반영: 제품명 `MK-E-CAM_V100`(`Model`, hardware scope), `ColorSaturation`은 영상에 쓰지 않음, 코덱을 바꿀 때 `Profile` 기본값, 자격 증명 없는 첫 Digest 요청은 감사기록에 남기지 않음, `MaxGain` 기본값 255 |
 | v1.11 | 2026.12.22 | 펌웨어 버전 예를 v0.9.8로 바꿈. MQTT QoS 2, CA 인증서를 비웠을 때의 동작 |
+| v1.12 | 2026.12.23 | 펌웨어 v0.9.8-aa9c657 반영: `GetDeviceInformation`의 `Model`은 하드웨어 모델명(hardware scope는 제품 모델명 그대로), `IrCutFilter` `AUTO`에 주야간 스케줄 포함, MK-8515 인코더 용량 |

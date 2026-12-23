@@ -53,7 +53,7 @@ OEM 프로파일은 같은 하드웨어를 고객사 제품으로 출하할 때 
 
 | 모델 | 기본 OEM 프로파일 |
 | --- | --- |
-| MK-5535 / MK-3590 / MK-2525 / MK-2625 / MK-2532 / MK-5555 / MK-5655 | 녹화 켜짐(`hardware.recording: true`, v0.9.1부터. v0.8.0~v0.9.0은 꺼짐), 첫 로그인 비밀번호 변경 강제 꺼짐(`software.forcePasswordChange: false`) |
+| MK-5535 / MK-3590 / MK-2525 / MK-2625 / MK-2532 / MK-5555 / MK-5655 / MK-8515 | 녹화 켜짐(`hardware.recording: true`, v0.9.1부터. v0.8.0~v0.9.0은 꺼짐), 첫 로그인 비밀번호 변경 강제 꺼짐(`software.forcePasswordChange: false`) |
 
 - 장비에 올린 OEM 파일은 이 기본 OEM 프로파일 **위에 합쳐집니다.** 파일에 적지 않은 항목은 기본 OEM 프로파일 값 그대로입니다.
 - 그래서 녹화를 쓰지 않는 제품은 OEM 파일에 `"hardware": { "recording": false }`를, 첫 로그인 때 비밀번호를 바꾸게 하려면 `"software": { "forcePasswordChange": true }`를 **직접 적어야** 합니다. 기본 OEM 프로파일이 끈 기능은 1.2의 '끄기만' 규칙과 달리 OEM 파일로 다시 켤 수 있습니다(모델 하드웨어에 있는 기능만).
@@ -67,7 +67,7 @@ OEM 프로파일은 같은 하드웨어를 고객사 제품으로 출하할 때 
 | --- | --- | --- | --- |
 | 제조사 | `information.manufacturer` | 1~64자 | 웹 장치 정보, ONVIF `GetDeviceInformation`, VMS 검색 목록 |
 | 제품명 | `information.productName` | 1~64자, 적은 그대로 씀(예 `AC-CAM_V100`). 생략하면 `MK-E-CAM_V100` | 웹 장치 정보, 장치 검색. 제품 모델명의 앞부분 |
-| 하드웨어 모델명 | `information.hardwareModel` | 1~64자. 생략하면 `MK-E5535` 등 | 웹 장치 정보, ONVIF `HardwareId`, 장치 검색 툴의 모델. 제품 모델명의 뒷부분. `deviceName`이 없으면 장치 이름 기본값 |
+| 하드웨어 모델명 | `information.hardwareModel` | 1~64자. 생략하면 `MK-E5535` 등 | 웹 장치 정보, ONVIF `Model`(v0.9.8-aa9c657부터)과 `HardwareId`, 장치 검색 툴의 모델. 제품 모델명의 뒷부분. `deviceName`이 없으면 장치 이름 기본값 |
 | 장치 이름 | `information.deviceName` | 1~64자. 생략하면 하드웨어 모델명 (v0.9.1부터) | 장치 이름 기본값: 웹 왼쪽 위·장치 정보의 이름, 로그인 화면, ONVIF name scope |
 | 로그인 화면 문구 | `information.loginTitle` | 1~64자, 생략하면 장치 이름 | 로그인 창 위 |
 | 로그인 화면 문구 사용 | `information.showLoginTitle` | 불리언, 기본 `true` | `false`면 로그인 화면에 문구를 표시하지 않음 |
@@ -78,7 +78,7 @@ OEM 프로파일은 같은 하드웨어를 고객사 제품으로 출하할 때 
 | 하이라이트 색상 | `information.accent` | `#rrggbb`. 빈 값은 테마의 기본 색(남색) | 버튼, 선택 표시, 링크, 막대의 색 |
 | 테마 / 색상 사용 | `information.useTheme` | 불리언, 기본 `true` | `false`면 테마와 색상을 보관만 하고 기본값으로 표시 |
 
-- 모델명(ONVIF `Model`, scope, UPnP, VMS 검색 목록)은 따로 정하지 않습니다. **제품 모델명 `<제품명> <하드웨어 모델명>`**(예 `AC-CAM_V100 AC-5000`)으로 만들어집니다.
+- 제품 모델명(ONVIF hardware scope, UPnP)은 따로 정하지 않습니다. **제품 모델명 `<제품명> <하드웨어 모델명>`**(예 `AC-CAM_V100 AC-5000`)으로 만들어집니다.
 - 장치 이름(웹 왼쪽 위, ONVIF name scope)의 기본값은 `information.deviceName`이고, 없으면 하드웨어 모델명입니다. 장비에서 바꾼 이름은 공장 초기화하면 이 기본값으로 돌아갑니다. OEM 창 정보 탭의 '장치 이름'에 넣습니다(비워 두면 하드웨어 모델명).
 - 로그인 화면 이미지와 테마·색상 항목은 v0.9.8부터 있습니다. **이 항목이 든 파일은 v0.9.7까지의 펌웨어가 모르는 키로 거부합니다.** 예전 펌웨어 장비에는 이 항목을 뺀 파일을 쓰십시오.
 - 이미지는 파일 안에 base64로 들어가므로 OEM 파일 하나로 다른 장비에 그대로 적용됩니다. 손으로 쓰지 말고 OEM 창에서 올려 'PC로 저장'으로 만드십시오.
@@ -382,7 +382,7 @@ media에서 쓸 수 있는 키는 `videoEncoders`, `audio`, `osds`, `profiles` �
 | videoEncoders[i].multicast.ttl | 정수 | 1~255 | 1 | 멀티캐스트 TTL |
 | videoEncoders[i].multicast.autoStart | bool | true/false | false | 부팅 시 멀티캐스트 자동 송출 |
 
-공통 제약: H.264/H.265 스트림의 화소율 합(가로×세로×fps)은 220,000,000/s 이하, JPEG 포함 시 둘의 비율 합이 100% 이하(JPEG 한도 ≈ 189.6 M화소/s). 이 제한은 웹·ONVIF에서 바꿀 때만 검사하고 OEM 파일을 올릴 때는 검사하지 않으므로, 넘지 않게 주의합니다.
+공통 제약: H.264/H.265 스트림의 화소율 합(가로×세로×fps)은 220,000,000/s 이하, JPEG 포함 시 둘의 비율 합이 100% 이하(JPEG 한도 ≈ 189.6 M화소/s). MK-8515는 260,000,000/s이고 JPEG는 더하지 않습니다. 이 제한은 웹·ONVIF에서 바꿀 때만 검사하고 OEM 파일을 올릴 때는 검사하지 않으므로, 넘지 않게 주의합니다.
 
 **모델별 값**
 
@@ -395,6 +395,7 @@ media에서 쓸 수 있는 키는 `videoEncoders`, `audio`, `osds`, `profiles` �
 | MK-2532 | IMX832 1920×1080 | MK-2525와 같음 | 60,30,25,20,15,10,5,1 / 60 (WDR 켜면 30까지) | MK-2525와 같음 |
 | MK-5555 | SC535 2592×1944 | MK-5535와 같음 | 30,25,20,15,10,5,1 / 30 | MK-5535와 같음 |
 | MK-5655 | SC535 2592×1944 | [0]은 MK-5535와 같음. [1]·[2]는 704×576, 640×480, 640×360, 352×288, 320×240 | 30,25,20,15,10,5,1 / 30 | MK-5535와 같음 |
+| MK-8515 | IMX415 3840×2160 | [0]: 3840×2160과 MK-5535의 목록. [1]·[2]: 1920×1080, 1600×1200, 1280×960, 1280×720, 1024×768, 800×600, 704×576, 640×480, 640×360, 352×288, 320×240 | 30,25,20,15,10,5,1 / 30 | H264 3840×2160 30fps 8192k / H264 640×360 30fps 1024k / JPEG 640×360 15fps 2048k |
 
 #### 8.2.2 media.audio
 
@@ -563,10 +564,12 @@ MK-5535, MK-3590, MK-5555, MK-5655의 이미지 기본값은 같습니다. 다�
 | ext.dnThreshold | 정수 | 0~20, -1 | -1 | 7 | 자동 주야 전환 기준(AGC, TNAT) |
 | ext.dnMargin | 정수 | 0~20, -1 | -1 | 12 | 자동 주야 전환 여유(TNAM) |
 | ext.dnExtern | bool | true/false (모델 hardware.dayNightExtern 필요 — 모든 모델 있음) | false | — | irCutFilter AUTO를 조도 센서(ADC) 값으로 판단(TNMD 3). 웹의 '자동 (ADC)' |
+| ext.dnSchedule | bool | true/false | false | — | irCutFilter AUTO를 요일별 시각으로 판단. dnExtern보다 우선. 웹의 '스케줄'. v0.9.8-aa9c657부터 |
+| ext.dnDays | 배열 7개 | `{"day": "HH:MM", "night": "HH:MM"}`, 일요일부터 | 모두 06:00 / 18:00 | — | 요일별 주간·야간 시작 시각(장치 현지 시각). 한 요일의 두 시각은 달라야 함. v0.9.8-aa9c657부터 |
 | ext.dnAdcThreshold | 정수 | 0~255, -1 | -1 | 85 | 조도 센서 전환 임계값(ADC / 4). 임계값 ± 마진에서 전환(TNNT / TNDT). v0.9.8부터 |
 | ext.dnAdcMargin | 정수 | 1~127, -1 | -1 | 25 | 조도 센서 전환 마진. v0.9.8부터 |
 | ext.dnAdcPolarity | 정수 | 0=낮은 값이 주간, 1=높은 값이 주간, -1 | -1 | 1 | 조도 센서 극성. v0.9.8부터 |
-| ext.irLed | 정수 | 0=항상 끔, 1=항상 켬, 2=자동(야간 모드이거나 조도 센서로 판단한 야간에 켬), -1 | -1 | 2 | IR LED 모드(TNLO / IRSW). v0.9.7까지는 1이 '야간에 켬'이고 기본값은 0 |
+| ext.irLed | 정수 | 0=항상 끔, 1=항상 켬, 2=자동(야간 모드이거나 조도 센서·스케줄로 판단한 야간에 켬), -1 | -1 | 2 | IR LED 모드(TNLO / IRSW). v0.9.7까지는 1이 '야간에 켬'이고 기본값은 0 |
 | ext.irLedReverse | 정수 | 0/1, -1 | -1 | 1 | IR LED 출력 반전(IRSW) |
 | ext.irLedPower | 정수 | 0~255, -1 | -1 | 255 | IR LED 밝기(TNLP) |
 | ext.irLedSat | 정수 | 0~255, -1 | -1 | 5 | IR LED 켜짐 시 채도(TNLS) |
@@ -705,3 +708,4 @@ MK-2625·MK-5655는 AI 객체 감지가 없어 이 문서를 쓰지 않습니다
 | v1.07 | 2026.12.19 | MK-5655는 WDR 없음(`wideDynamicRange.mode`는 `OFF`만) |
 | v1.08 | 2026.12.22 | 펌웨어 v0.9.7 이후(c4040f1) 반영: 제품명 기본값 `MK-E-CAM_V100`, 모델별로 다른 이미지 기본값 표(8.3), `ext.awbGainR`·`awbGainG`·`awbGainB` 추가와 `colorSaturation`의 뜻 변경, `ext.edgeSuppression` 20, `videoEncoders[].smartBackground`, `rtsp.maxSessions` 최대·기본 16(MK-2625·MK-5655 12), mDNS 이름 |
 | v1.09 | 2026.12.22 | 펌웨어 v0.9.8 반영: 로그인 화면(문구 사용 여부, 배너·배경 이미지)과 테마·하이라이트 색상(2.1, 3.1), 재부팅 없는 적용(4.2), `ext.dnAdcThreshold`·`dnAdcMargin`·`dnAdcPolarity`(`dnExt*` 대신), `ext.irLed`의 뜻과 기본값(8.3) |
+| v1.10 | 2026.12.23 | 펌웨어 v0.9.8-aa9c657 반영: `ext.dnSchedule`·`ext.dnDays`(8.3.4), 하드웨어 모델명이 ONVIF `Model`에도 쓰임(2.1), MK-8515 값(8.2.1). 상태 LED와 포커스 한계는 OEM 기본값으로 정할 수 없음 |
