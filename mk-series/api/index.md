@@ -11,7 +11,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 >
 > MK 시리즈는 `xxx.cgi?action=...` 형태의 CGI 대신 **JSON REST API**(`/api/v1/...`)를 씁니다. 웹 화면도 이 API만으로 동작하므로, 웹에서 할 수 있는 일은 모두 API로 할 수 있습니다. ONVIF와 같은 기능을 부르므로 웹·API·ONVIF의 설정과 동작이 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예, 장치 정보·`brand`·`deviceName`·프로파일 추가는 v0.9.0, `sysFreq`·`lineHdr`는 v0.9.1, 영상 조정 `ext`·`options`·`status`는 v0.9.2, 제품명·`awbGain*`·`smartBackground`·`spaceKnown`은 v0.9.7 이후, 주야간 ADC·IR LED·오디오 스케줄은 v0.9.8, 전면 LED·LED 동작·주야간 스케줄·포커스 한계는 v0.9.8-aa9c657), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
+> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예, 장치 정보·`brand`·`deviceName`·프로파일 추가는 v0.9.0, `sysFreq`·`lineHdr`는 v0.9.1, 영상 조정 `ext`·`options`·`status`는 v0.9.2, 제품명·`awbGain*`·`smartBackground`·`spaceKnown`은 v0.9.7 이후, 주야간 ADC·IR LED·오디오 스케줄은 v0.9.8, 전면 LED·LED 동작·주야간 스케줄·포커스 한계는 v0.9.8-aa9c657, HTTPS 인증서·펌웨어와 OEM 동시 업그레이드는 v0.9.8-0ad9e11 소스 기준), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
 
 ## 목차
 {: .no_toc}
@@ -27,7 +27,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 | --- | --- |
 | API 주소 | `https://<카메라 IP>/api/v1/<경로>` |
 | HTTP(80)로 요청하면 | `302`로 HTTPS 주소로 보냄. 처음부터 HTTPS를 쓰십시오 |
-| 인증서 | 장치가 만든 자체 서명 인증서. 클라이언트에서 인증서 검사를 끄거나(`curl -k`) 장치 인증서를 신뢰 목록에 넣으십시오 |
+| 인증서 | 기본은 장치가 만든 자체 서명 인증서(바꾸기: 7.8절). 자체 서명이면 클라이언트에서 인증서 검사를 끄거나(`curl -k`) 장치 인증서를 신뢰 목록에 넣으십시오 |
 | 데이터 형식 | 요청·응답 모두 JSON (`Content-Type: application/json`, UTF-8) |
 | 시간 형식 | 응답은 epoch 밀리초(`...Ms`), epoch 초(`utc`, `lastSeen` 등), ISO 8601 UTC(`2026-12-09T09:30:00.000Z`). 요청의 시간 값은 epoch 밀리초와 ISO 8601 UTC를 모두 받음 |
 | 좌표 | 영상 위의 위치. 항목마다 범위가 다름: AI·녹화 등은 `0~1`(왼쪽 위 0,0), OSD·마스크는 ONVIF 방식 `-1~1`(가운데 0,0, 위쪽이 +) |
@@ -585,7 +585,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
   "productName": "MK-E-CAM_V100",
   "productModel": "MK-E-CAM_V100 MK-E5535",
   "hardwareId": "MK-E5535",
-  "firmwareVersion": "0.9.8-5cebf69",
+  "firmwareVersion": "0.9.8-0ad9e11",
   "firmwareHash": "91ecdbed4a44...(16진수 128자)",
   "serialNumber": "92e4bb90-62ab-4347-....-............",
   "macAddress": "18:66:96:xx:xx:xx",
@@ -2099,7 +2099,7 @@ v0.9.8-aa9c657부터 있습니다. LED가 없는 모델은 `404 NoEntity`입니�
 | `caCert`, `clientCert` | PEM 인증서, 64 KB 이하 | |
 | `clientKey` | PEM 개인키 (`clientCert`와 짝). TLS는 인증서·키 필수 | |
 | `pkcs12` | `.p12`/`.pfx` 파일을 base64로, 64 KB 이하 (인증서·키 대신) | |
-| `keyPassphrase` | 개인키·PKCS#12 암호 | |
+| `keyPassphrase` | 개인키·`.p12`/`.pfx` 암호 | |
 | `clearClient` | `true`이면 클라이언트 인증서·키 삭제 | |
 
 `status.state`: `Disabled` / `Starting` / `Connecting` / `Authenticated` / `Failed` / `NoAuthenticator`(스위치가 802.1X를 쓰지 않음)
@@ -2249,6 +2249,57 @@ v0.9.8-aa9c657부터 있습니다. LED가 없는 모델은 `404 NoEntity`입니�
 | `fromDHCP` | DHCP가 주는 NTP 서버 사용 | `false` |
 | `ntpManual` | NTP 서버 이름·주소 목록 | `["pool.ntp.org"]` |
 
+### 7.8 HTTPS 인증서
+
+웹(HTTPS)과 RTSPS에 쓰는 인증서입니다(v0.9.8-0ad9e11부터).
+
+| 요청 | 권한 |
+| --- | --- |
+| `GET /api/v1/device/network/https-certificate` | Administrator |
+| `PUT /api/v1/device/network/https-certificate` | Administrator (인증서 교체) |
+| `DELETE /api/v1/device/network/https-certificate` | Administrator (새 자체 서명 인증서로 되돌림) |
+
+응답:
+
+```json
+{
+  "selfSigned": true,
+  "subject": "CN=mkin_cam",
+  "issuer": "CN=mkin_cam",
+  "notBefore": "2026-12-24T01:00:00Z",
+  "notAfter": "2036-12-21T02:00:00Z",
+  "names": [],
+  "key": "EC P-256",
+  "sha256": "3A:5F:...",
+  "chain": 0
+}
+```
+
+| 필드 | 설명 |
+| --- | --- |
+| `selfSigned` | 장치가 만든 자체 서명 인증서이면 `true` |
+| `names` | 인증서의 이름·IP 주소(SAN) |
+| `key` | 키 종류 (`EC P-256`, `RSA 2048` 등). 개인키는 돌려주지 않음 |
+| `chain` | 함께 저장된 중간 인증서 수 |
+| `applied` | `PUT`·`DELETE` 응답에만 있음. `true`이면 재부팅 없이 적용, `false`이면 재부팅 후 적용 |
+
+요청 예 (PEM):
+
+```json
+{ "cert": "-----BEGIN CERTIFICATE-----\n...", "key": "-----BEGIN PRIVATE KEY-----\n...", "keyPassphrase": "" }
+```
+
+| 필드 | 값 범위 |
+| --- | --- |
+| `cert` | PEM 인증서. 중간 인증서와 개인키가 함께 있어도 됨 |
+| `key` | PEM 개인키. `cert`에 들어 있으면 생략 |
+| `pkcs12` | `.p12`/`.pfx` 파일을 base64로, 64 KB 이하 (`cert`·`key` 대신) |
+| `keyPassphrase` | 개인키·`.p12`/`.pfx` 암호 (있을 때) |
+
+- 키는 RSA 2048~4096, EC P-256·P-384만 받습니다. 키가 인증서와 짝이 맞지 않거나 TLS 서버용이 아닌 인증서는 `400`과 이유를 돌려주고 쓰던 인증서를 그대로 둡니다. 만료된 인증서는 거부하지 않습니다.
+- `PUT`·`DELETE`는 바뀐 인증서 정보를 돌려준 뒤 웹 서버를 다시 시작하므로 HTTPS 연결이 2~3초 끊깁니다. RTSPS는 새 연결부터 새 인증서를 씁니다.
+- 설정 백업에는 들어가지 않습니다. 전체 또는 `network` 공장 초기화(8.2절)를 하면 자체 서명 인증서로 돌아갑니다.
+
 ## 8. 시스템
 
 | 요청 | 권한 | 설명 |
@@ -2327,7 +2378,7 @@ v0.9.8-aa9c657부터 있습니다. LED가 없는 모델은 `404 NoEntity`입니�
 
 | 필드 | 값 범위 |
 | --- | --- |
-| `categories` | `network`(네트워크) / `users`(사용자) / `system`(날짜·시간·언어·전면 LED) / `media`(영상·오디오) / `imaging`(영상 조정) / `ptz` / `recording`(녹화) / `event`(이벤트·AI·오디오 감지·오디오 파일·오디오 스케줄). 생략하거나 빈 목록은 **전부**. 생산 모드 장비에서는 고른 항목에 `users`가 항상 더해짐(v0.9.4부터, 이전은 항상 전부) |
+| `categories` | `network`(네트워크, 업로드한 HTTPS 인증서 포함) / `users`(사용자) / `system`(날짜·시간·언어·전면 LED) / `media`(영상·오디오) / `imaging`(영상 조정) / `ptz` / `recording`(녹화) / `event`(이벤트·AI·오디오 감지·오디오 파일·오디오 스케줄). 생략하거나 빈 목록은 **전부**. 생산 모드 장비에서는 고른 항목에 `users`가 항상 더해짐(v0.9.4부터, 이전은 항상 전부) |
 
 > ⚠️ `network`를 초기화하면 IP가 DHCP로 돌아가고, `users`를 초기화하면 admin 비밀번호가 공장 비밀번호(OEM 초기 비밀번호 또는 `1234`)로 돌아갑니다. OEM 프로파일로 변경 강제를 켠 제품은 초기 비밀번호를 다시 정해야 합니다.
 
@@ -2336,22 +2387,39 @@ v0.9.8-aa9c657부터 있습니다. LED가 없는 모델은 `404 NoEntity`입니�
 `GET /system/firmware` 응답:
 
 ```json
-{ "model": "MK-5535", "version": "0.9.8-5cebf69", "status": { "state": "Idle", "progress": 0, "message": "", "version": "" } }
+{ "model": "MK-5535", "version": "0.9.8-0ad9e11", "status": { "state": "Idle", "progress": 0, "message": "", "version": "" } }
 ```
 
 `POST /system/firmware` — 본문에 `.mkfw` 파일을 그대로 보냅니다 (최대 64 MB).
 
 ```bash
-curl -k --digest -u admin:<비밀번호> --data-binary @MK-E-CAM-v0.9.8-5cebf69.mkfw -H 'Content-Type: application/octet-stream' https://192.168.0.100/api/v1/system/firmware
+curl -k --digest -u admin:<비밀번호> --data-binary @MK-E-CAM-v0.9.8-0ad9e11.mkfw -H 'Content-Type: application/octet-stream' https://192.168.0.100/api/v1/system/firmware
 ```
 
 장치는 파일을 다 받은 뒤 서명·해시를 확인하고 플래시에 쓴 다음 응답합니다(약 9.5 MB 기준 업로드부터 약 15초). 성공하면 약 2초 뒤 재부팅합니다.
 
 ```json
-{ "rebooting": true, "version": "0.9.8-5cebf69" }
+{ "rebooting": true, "version": "0.9.8-0ad9e11", "oem": false }
 ```
 
+`oem`은 OEM 파일을 함께 적용했는지입니다(v0.9.8-0ad9e11부터).
+
 실패하면 `400`과 이유를 돌려주고 기존 펌웨어를 그대로 둡니다. 예: `firmware: bad signature`, `firmware: for model ...`(다른 모델용), `firmware: not a firmware file (.mkfw)`, `firmware: file size does not match (incomplete upload?)`. 다른 업로드가 진행 중이면 `409 Busy`, 파일이 64 MB를 넘으면 `413 TooLarge`, 장치의 데이터 파티션에 저장할 공간이 없으면 `507 NoSpace`입니다(v0.9.4부터).
+
+#### OEM 파일과 함께 올리기
+
+`POST /system/firmware?oem=<바이트 수>` — 본문은 `.mkfw` 바로 뒤에 OEM 파일(JSON / XML)을 이어 붙인 것이고, `oem`은 OEM 파일의 크기입니다(v0.9.8-0ad9e11부터). 재부팅 한 번으로 둘 다 적용합니다.
+
+```bash
+cat MK-E-CAM-v0.9.8-0ad9e11.mkfw oem.json | curl -k --digest -u admin:<비밀번호> --data-binary @- -H 'Content-Type: application/octet-stream' "https://192.168.0.100/api/v1/system/firmware?oem=$(stat -c %s oem.json)"
+```
+
+- 둘 다 검사를 통과해야 적용합니다. 하나라도 거부되면 `400`과 이유를 돌려주고 둘 다 적용하지 않습니다. OEM 파일 오류는 `OemInvalid: …`로 나옵니다.
+- OEM 파일은 **지금 실행 중인 펌웨어**가 검사합니다. 새 펌웨어에서 처음 생긴 키가 있으면 거부되므로 펌웨어를 먼저 올리십시오.
+- 이 기능이 없는 이전 펌웨어는 `firmware: file size does not match`로 거부하고 아무것도 바꾸지 않습니다. 펌웨어를 먼저 따로 올리십시오.
+- OEM 파일만 올릴 때는 `oem` 없이 본문에 OEM 파일을 그대로 보냅니다([OEM 프로파일 가이드](../oem/) 4.1).
+
+#### 진행 상태
 
 진행 중에는 다른 요청으로 `GET /system/firmware`를 조회해 `status`를 볼 수 있습니다. 업그레이드 중에는 다른 API가 `503`을 돌려주고 RTSP 새 연결을 받지 않습니다.
 
@@ -2460,3 +2528,4 @@ NVR·VMS 연동에는 이 API 대신 ONVIF를 쓰는 것이 표준입니다. MK 
 | v1.12 | 2026.12.22 | 펌웨어 v0.9.7 이후(c4040f1) 반영: 제품명 `MK-E-CAM_V100`, 감사기록 전체 삭제 `DELETE /system/auditlog`, `smartBackground`(5.2), `ext.awbGainR`·`awbGainG`·`awbGainB`(`colorSaturation`은 영상에 쓰지 않음), `live.extInput`·`extInputGpio`, `edgeSuppression` 기본값 20과 MK-2525·MK-2625 기본값(5.5), `maxSessions` 최대·기본 16(MK-2625·MK-5655 12)과 `hardware.rtspMaxSessions`, `storage.spaceKnown`, `firmwareHash`는 설치한 패키지 파일의 SHA-512, 업로드 `507 NoSpace`, `mdnsName`의 MAC 끝 6자리, 생산 모드 공장 초기화. `/capabilities` 예의 스트림 값과 영상 조정 기본값을 펌웨어에 맞춤 |
 | v1.13 | 2026.12.22 | 펌웨어 v0.9.8 반영: 스케줄 오디오 출력 `/audio/schedules`(6.7), 주야간 조도 센서 `ext.dnAdcThreshold`·`dnAdcMargin`·`dnAdcPolarity`(`dnExt*`는 삭제), `ext.irLed`의 뜻과 기본값 2, `options.irLedModeMax`·`live.extInputGpio` 삭제(5.5), WebSocket 스트림은 감사기록에 남기지 않음. MQTT QoS 2, CA 인증서를 비웠을 때의 동작 |
 | v1.14 | 2026.12.23 | 펌웨어 v0.9.8-aa9c657 반영: 전면 LED `/device/leds`(6.8)와 `hardware.leds`, 이벤트 동작 `ledActions`(6.4), 주야간 스케줄 `ext.dnSchedule`·`dnDays`와 `live.schedule`, 포커스 한계 `/imaging/lens/focus-limit`(5.5), MK-8515 인코더 용량, ONVIF `Model`은 하드웨어 모델명 |
+| v1.15 | 2026.12.24 | 펌웨어 v0.9.8-0ad9e11 반영: HTTPS 인증서 `/device/network/https-certificate`(7.8), 펌웨어와 OEM 파일 함께 올리기 `POST /system/firmware?oem=`와 응답의 `oem`(8.3), `network` 공장 초기화에 HTTPS 인증서 포함(8.2) |
