@@ -1283,6 +1283,10 @@ curl --digest -u admin:비밀번호 -o obj.jpg http://192.168.0.100/snapshot/obj
 
 카메라가 이벤트마다 `ConsumerReference` 주소로 `wsnt:Notify`를 `POST`합니다. 유지하려면 `Renew`를 보내십시오.
 
+- 수신 서버가 연결되지 않거나 응답하지 않으면 그 서버로 보내는 것을 10초 동안 멈추고, 실패가 이어지면 20초, 40초, 최대 60초로 늘립니다(v0.9.8-5eae135부터). 멈춘 동안의 이벤트는 버리고 나중에 다시 보내지 않으므로, 서버가 돌아오면 `SetSynchronizationPoint`로 상태 이벤트의 현재 값을 다시 받으십시오.
+- 전송을 기다리는 이벤트는 256개까지 쌓이며, 넘치면 오래된 것부터 버립니다. 이벤트를 놓치면 안 되면 Pull-point(6.2절)를 쓰십시오.
+- 이전 펌웨어에서는 응답하지 않는 수신 서버가 있으면 다른 ONVIF 요청의 응답까지 늦어지거나 멈출 수 있었습니다.
+
 ### 6.4 MQTT 이벤트 브로커 (Profile M)
 
 카메라가 이벤트를 MQTT 브로커에 직접 발행합니다. 브로커는 최대 2개입니다.
@@ -1801,7 +1805,7 @@ AI 종류와 ONVIF 분류:
 | 모든 요청이 `NotAuthorized` | 카메라와 PC 시계 차이 (시각 오차 허용을 켠 경우), 비밀번호, 로그인 잠금 |
 | `404`만 옴 | 웹에서 ONVIF가 꺼져 있음 (**설정 → 네트워크 → 서비스 → ONVIF**) |
 | 영상이 안 나옴 | RTSP 포트(554)가 막혔는지, 웹의 RTSP 전송 방식(UDP·TCP·HTTP)이 꺼져 있는지 |
-| 이벤트가 안 옴 | 구독이 만료되었는지(`TerminationTime`), 구독 수 초과 |
+| 이벤트가 안 옴 | 구독이 만료되었는지(`TerminationTime`), 구독 수 초과. Basic Notification이면 수신 서버가 응답하는지(6.3절) |
 
 ## 개정 이력
 
@@ -1820,3 +1824,4 @@ AI 종류와 ONVIF 분류:
 | v1.10 | 2026.12.22 | 펌웨어 v0.9.7 이후(c4040f1) 반영: 제품명 `MK-E-CAM_V100`(`Model`, hardware scope), `ColorSaturation`은 영상에 쓰지 않음, 코덱을 바꿀 때 `Profile` 기본값, 자격 증명 없는 첫 Digest 요청은 감사기록에 남기지 않음, `MaxGain` 기본값 255 |
 | v1.11 | 2026.12.22 | 펌웨어 버전 예를 v0.9.8로 바꿈. MQTT QoS 2, CA 인증서를 비웠을 때의 동작 |
 | v1.12 | 2026.12.23 | 펌웨어 v0.9.8-aa9c657 반영: `GetDeviceInformation`의 `Model`은 하드웨어 모델명(hardware scope는 제품 모델명 그대로), `IrCutFilter` `AUTO`에 주야간 스케줄 포함, MK-8515 인코더 용량 |
+| v1.13 | 2026.12.27 | 펌웨어 v0.9.8-5eae135 반영: Basic Notification 수신 서버가 응답하지 않을 때의 동작(6.3) |

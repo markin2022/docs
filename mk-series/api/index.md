@@ -11,7 +11,7 @@ description: MK 시리즈 카메라의 RTSP 영상, 스냅샷, SD 녹화 재생,
 >
 > MK 시리즈는 `xxx.cgi?action=...` 형태의 CGI 대신 **JSON REST API**(`/api/v1/...`)를 씁니다. 웹 화면도 이 API만으로 동작하므로, 웹에서 할 수 있는 일은 모두 API로 할 수 있습니다. ONVIF와 같은 기능을 부르므로 웹·API·ONVIF의 설정과 동작이 같습니다.
 >
-> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예, 장치 정보·`brand`·`deviceName`·프로파일 추가는 v0.9.0, `sysFreq`·`lineHdr`는 v0.9.1, 영상 조정 `ext`·`options`·`status`는 v0.9.2, 제품명·`awbGain*`·`smartBackground`·`spaceKnown`은 v0.9.7 이후, 주야간 ADC·IR LED·오디오 스케줄은 v0.9.8, 전면 LED·LED 동작·주야간 스케줄·포커스 한계는 v0.9.8-aa9c657, HTTPS 인증서·펌웨어와 OEM 동시 업그레이드는 v0.9.8-0ad9e11 소스 기준), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
+> 예시는 MK-5535 펌웨어 v0.2.0 기준이며(AI 객체 크기·제외 영역·객체 스냅샷, 회전 90°는 v0.5.0, 영상에 객체 박스 표시는 v0.7.0, 오디오 감지·오디오 파일·오디오 동작·모션 감지 연동은 v0.8.0 소스 기준으로 만든 예, 장치 정보·`brand`·`deviceName`·프로파일 추가는 v0.9.0, `sysFreq`·`lineHdr`는 v0.9.1, 영상 조정 `ext`·`options`·`status`는 v0.9.2, 제품명·`awbGain*`·`smartBackground`·`spaceKnown`은 v0.9.7 이후, 주야간 ADC·IR LED·오디오 스케줄은 v0.9.8, 전면 LED·LED 동작·주야간 스케줄·포커스 한계는 v0.9.8-aa9c657, HTTPS 인증서·펌웨어와 OEM 동시 업그레이드는 v0.9.8-0ad9e11, SSH·워치독 보고서는 v0.9.8-5eae135 소스 기준), 카메라 주소는 `192.168.0.100`으로 바꿔 적었습니다.
 
 ## 목차
 {: .no_toc}
@@ -242,7 +242,7 @@ r.raise_for_status()
 | `multicast` | bool | 멀티캐스트 | `false` |
 | | | 전송 방식(`udp`~`multicast`)은 하나 이상 켜야 함 | |
 | `rtsps` | bool | RTSPS(TLS) | `false` |
-| `rtspsPort` | int | 1~65535, HTTP·HTTPS·RTSP 포트와 달라야 함 | 322 |
+| `rtspsPort` | int | 1~65535, HTTP·HTTPS·RTSP·SSH(7.9절) 포트와 달라야 함 | 322 |
 | `rtspsListening` | int | 조회 전용. 지금 RTSPS가 듣는 포트(꺼져 있으면 0) | |
 | `maxSessions` | int | 1~16 (MK-2625·MK-5655는 1~12). 최대값은 `/capabilities`의 `hardware.rtspMaxSessions`. 넘으면 `400 InvalidArgVal`(`maxSessions: 1..16`). 예전 펌웨어에서 저장한 더 큰 값은 최대값으로 동작 | 16 (MK-2625·MK-5655는 12) |
 | `sessionTimeoutSec` | int | 10~3600 | 60 |
@@ -585,7 +585,7 @@ schedule = "0" * 24 + day * 5 + "0" * 24  # 일, 월~금, 토
   "productName": "MK-E-CAM_V100",
   "productModel": "MK-E-CAM_V100 MK-E5535",
   "hardwareId": "MK-E5535",
-  "firmwareVersion": "0.9.8-0ad9e11",
+  "firmwareVersion": "0.9.8-5eae135",
   "firmwareHash": "91ecdbed4a44...(16진수 128자)",
   "serialNumber": "92e4bb90-62ab-4347-....-............",
   "macAddress": "18:66:96:xx:xx:xx",
@@ -2018,7 +2018,7 @@ v0.9.8-aa9c657부터 있습니다. LED가 없는 모델은 `404 NoEntity`입니�
 | --- | --- |
 | `name` | `HTTP` / `HTTPS` / `RTSP` (다른 이름은 `ServiceNotSupported`) |
 | `enabled` | 켜기 |
-| `port` | 1~65535. 서비스끼리, RTSPS 포트와 겹치지 않게 정하십시오 |
+| `port` | 1~65535. 서비스끼리, RTSPS 포트와 겹치지 않게 정하십시오. SSH 포트(7.9절)와 같으면 SSH가 꺼져 있어도 `400`(`port: 2222 is the SSH port`, v0.9.8-5eae135부터) |
 
 ### 7.3 IP 필터·장치 검색
 
@@ -2300,6 +2300,41 @@ v0.9.8-aa9c657부터 있습니다. LED가 없는 모델은 `404 NoEntity`입니�
 - `PUT`·`DELETE`는 바뀐 인증서 정보를 돌려준 뒤 웹 서버를 다시 시작하므로 HTTPS 연결이 2~3초 끊깁니다. RTSPS는 새 연결부터 새 인증서를 씁니다.
 - 설정 백업에는 들어가지 않습니다. 전체 또는 `network` 공장 초기화(8.2절)를 하면 자체 서명 인증서로 돌아갑니다.
 
+### 7.9 SSH
+
+유지보수용 원격 셸을 켜고 끕니다(v0.9.8-5eae135부터). 기본은 꺼짐입니다.
+
+| 요청 | 권한 |
+| --- | --- |
+| `GET /api/v1/device/ssh` | Administrator |
+| `PUT /api/v1/device/ssh` | Administrator |
+
+응답:
+
+```json
+{ "enabled": false, "running": false, "developmentMode": false, "user": "admin", "port": 2222 }
+```
+
+`PUT` 요청 예 (응답은 바뀐 상태로 `GET`과 같음):
+
+```json
+{ "enabled": true, "port": 2222 }
+```
+
+| 필드 | 값 범위 | 기본값 |
+| --- | --- | --- |
+| `enabled` | 켜기. `PUT`에 항상 필요 | `false` |
+| `port` | 1~65535. 생략하면 그대로 둠. HTTP·HTTPS·RTSP·RTSPS 포트(꺼진 서비스 포함)와 8000, 8080, 49152는 `400 InvalidArgVal` | 2222 |
+| `running` | 조회 전용. SSH 서버가 실제로 동작하는지 | |
+| `user` | 조회 전용. 로그인 아이디(최고관리자) | |
+| `developmentMode` | 조회 전용. 개발용 장비인지. 개발용 장비는 `enabled`의 기본값이 `true` | |
+
+- 바로 적용됩니다. 켜거나 포트를 바꿀 때 시작하지 못하면 오류를 돌려주고 저장하지 않으며, 이전 상태로 돌아갑니다. 켠 채로 포트를 바꿔도 열려 있는 접속은 유지되고, 끄면 열려 있는 접속도 끊깁니다.
+- 로그인은 최고관리자의 아이디와 비밀번호만 받습니다(`ssh -p 2222 admin@<IP>`). 비밀번호를 바꾸면 SSH에도 적용됩니다. 초기 비밀번호를 정해야 하는 장비는 정하기 전까지 켜지지 않습니다.
+- sftp 서버가 없으므로 파일은 `scp -O -P 2222`로 복사합니다. 포트 포워딩은 지원하지 않습니다.
+- IP 필터(7.3절)는 SSH에도 적용되고, 로그인 잠금(4.4절)은 적용되지 않습니다.
+- `network` 공장 초기화(8.2절)를 하면 기본값으로 돌아갑니다. 바꾸면 감사기록에 `SSH access setting changed`가 남습니다.
+
 ## 8. 시스템
 
 | 요청 | 권한 | 설명 |
@@ -2307,6 +2342,7 @@ v0.9.8-aa9c657부터 있습니다. LED가 없는 모델은 `404 NoEntity`입니�
 | `GET /api/v1/system/status` | User | 가동 시간, CPU·메모리·네트워크, 워치독 |
 | `GET /api/v1/system/status/history` | User | 최근 CPU·메모리·네트워크·스트림 기록 |
 | `GET /api/v1/system/clients` | User | 접속 중인 클라이언트 |
+| `GET /api/v1/system/watchdog/report` | Administrator | 워치독 진단 보고서 (v0.9.8-5eae135부터) |
 | `POST /api/v1/system/reboot` | Administrator | 재부팅 |
 | `GET` / `POST /api/v1/system/factory-default` | Administrator | 공장 초기화 |
 | `GET` / `POST /api/v1/system/firmware` | Administrator | 펌웨어 정보·업그레이드 |
@@ -2330,11 +2366,13 @@ v0.9.8-aa9c657부터 있습니다. LED가 없는 모델은 `404 NoEntity`입니�
   "memory": { "totalKb": 251904, "availableKb": 131072, "freeKb": 65536, "buffersKb": 4096, "cachedKb": 61440 },
   "process": { "rssKb": 20480, "threads": 25 },
   "network": [ { "name": "eth0", "up": true, "ipv4": "192.168.0.100", "speedMbps": 100, "rxBytes": 123456789, "txBytes": 987654321, "rxPackets": 1234567, "txPackets": 2345678, "rxErrors": 0, "txErrors": 0 } ],
-  "watchdog": { "running": true, "armed": true, "lastReset": null }
+  "watchdog": { "running": true, "armed": true, "lastReset": null, "report": false }
 }
 ```
 
 `cpu`·네트워크 값은 누적값입니다. 두 번 조회해 차이로 사용률을 구하십시오.
+
+`watchdog.report`가 `true`이면 워치독이 이상을 발견했을 때 남긴 진단 보고서가 있습니다(v0.9.8-5eae135부터). `GET /system/watchdog/report`(Administrator)로 텍스트 파일(`<모델 id>_watchdog_report.txt`)을 받습니다. 이상의 원인, ONVIF·RTSP 서버 상태, 스레드, 메모리, 최근 로그 최대 200줄이 들어 있습니다. 다음 이상 때 새 보고서로 바뀌며, 보고서가 없으면 `404 NoEntity`입니다.
 
 `status/history` 응답 (2초 간격 최근 값):
 
@@ -2378,7 +2416,7 @@ v0.9.8-aa9c657부터 있습니다. LED가 없는 모델은 `404 NoEntity`입니�
 
 | 필드 | 값 범위 |
 | --- | --- |
-| `categories` | `network`(네트워크, 업로드한 HTTPS 인증서 포함) / `users`(사용자) / `system`(날짜·시간·언어·전면 LED) / `media`(영상·오디오) / `imaging`(영상 조정) / `ptz` / `recording`(녹화) / `event`(이벤트·AI·오디오 감지·오디오 파일·오디오 스케줄). 생략하거나 빈 목록은 **전부**. 생산 모드 장비에서는 고른 항목에 `users`가 항상 더해짐(v0.9.4부터, 이전은 항상 전부) |
+| `categories` | `network`(네트워크, SSH, 업로드한 HTTPS 인증서 포함) / `users`(사용자) / `system`(날짜·시간·언어·전면 LED) / `media`(영상·오디오) / `imaging`(영상 조정) / `ptz` / `recording`(녹화) / `event`(이벤트·AI·오디오 감지·오디오 파일·오디오 스케줄). 생략하거나 빈 목록은 **전부**. 생산 모드 장비에서는 고른 항목에 `users`가 항상 더해짐(v0.9.4부터, 이전은 항상 전부) |
 
 > ⚠️ `network`를 초기화하면 IP가 DHCP로 돌아가고, `users`를 초기화하면 admin 비밀번호가 공장 비밀번호(OEM 초기 비밀번호 또는 `1234`)로 돌아갑니다. OEM 프로파일로 변경 강제를 켠 제품은 초기 비밀번호를 다시 정해야 합니다.
 
@@ -2387,13 +2425,13 @@ v0.9.8-aa9c657부터 있습니다. LED가 없는 모델은 `404 NoEntity`입니�
 `GET /system/firmware` 응답:
 
 ```json
-{ "model": "MK-5535", "version": "0.9.8-0ad9e11", "status": { "state": "Idle", "progress": 0, "message": "", "version": "" } }
+{ "model": "MK-5535", "version": "0.9.8-5eae135", "status": { "state": "Idle", "progress": 0, "message": "", "version": "" } }
 ```
 
 `POST /system/firmware` — 본문에 `.mkfw` 파일을 그대로 보냅니다 (최대 64 MB).
 
 ```bash
-curl -k --digest -u admin:<비밀번호> --data-binary @MK-E-CAM-v0.9.8-0ad9e11.mkfw -H 'Content-Type: application/octet-stream' https://192.168.0.100/api/v1/system/firmware
+curl -k --digest -u admin:<비밀번호> --data-binary @MK-E-CAM-v0.9.8-5eae135.mkfw -H 'Content-Type: application/octet-stream' https://192.168.0.100/api/v1/system/firmware
 ```
 
 장치는 파일을 다 받은 뒤 서명·해시를 확인하고 플래시에 쓴 다음 응답합니다(약 9.5 MB 기준 업로드부터 약 15초). 성공하면 약 2초 뒤 재부팅합니다.
@@ -2529,3 +2567,4 @@ NVR·VMS 연동에는 이 API 대신 ONVIF를 쓰는 것이 표준입니다. MK 
 | v1.13 | 2026.12.22 | 펌웨어 v0.9.8 반영: 스케줄 오디오 출력 `/audio/schedules`(6.7), 주야간 조도 센서 `ext.dnAdcThreshold`·`dnAdcMargin`·`dnAdcPolarity`(`dnExt*`는 삭제), `ext.irLed`의 뜻과 기본값 2, `options.irLedModeMax`·`live.extInputGpio` 삭제(5.5), WebSocket 스트림은 감사기록에 남기지 않음. MQTT QoS 2, CA 인증서를 비웠을 때의 동작 |
 | v1.14 | 2026.12.23 | 펌웨어 v0.9.8-aa9c657 반영: 전면 LED `/device/leds`(6.8)와 `hardware.leds`, 이벤트 동작 `ledActions`(6.4), 주야간 스케줄 `ext.dnSchedule`·`dnDays`와 `live.schedule`, 포커스 한계 `/imaging/lens/focus-limit`(5.5), MK-8515 인코더 용량, ONVIF `Model`은 하드웨어 모델명 |
 | v1.15 | 2026.12.24 | 펌웨어 v0.9.8-0ad9e11 반영: HTTPS 인증서 `/device/network/https-certificate`(7.8), 펌웨어와 OEM 파일 함께 올리기 `POST /system/firmware?oem=`와 응답의 `oem`(8.3), `network` 공장 초기화에 HTTPS 인증서 포함(8.2) |
+| v1.16 | 2026.12.27 | 펌웨어 v0.9.8-5eae135 반영: SSH `/device/ssh`(7.9)와 포트 검사(2.2, 7.2), 워치독 진단 보고서 `GET /system/watchdog/report`와 `status`의 `watchdog.report`(8.1), `network` 공장 초기화에 SSH 포함(8.2) |

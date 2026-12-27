@@ -196,6 +196,15 @@ AI 객체 검출 결과를 영상 위에 겹쳐 보여 주는 화면입니다. A
 - **Log usage** 에 로그 저장 공간 사용량이 표시됩니다.
 - **CLEAR** 를 누르면 로그를 모두 지웁니다.
 
+영상이 연결되지 않거나 자꾸 끊기면 RTSP 기록을 확인합니다. (2026.12.24 이후 펌웨어)
+
+| 기록 | 뜻 |
+| --- | --- |
+| `RTSP Request` | 클라이언트(NVR 등)가 요청한 RTSP 주소와 IP. 주소에 들어 있는 비밀번호는 `****`로 가림 |
+| `RTSP Auth Failed` | 로그인 실패와 이유. `wrong user/password or nonce`(ID나 비밀번호가 틀림), `default password must be changed`(기본 비밀번호를 바꿔야 접속됨) 등 |
+| `RTSP Rejected` | 동시 접속 수를 넘어 거부함 |
+| `RTSP Closed` | 연결이 끝난 이유(`reason`), 마지막 요청, 재생 여부, 접속 시간, 주소. 예: `client closed the connection`(클라이언트가 끊음), `session timeout`(응답 없음), `video send failed: send buffer full`(네트워크나 클라이언트가 느림) |
+
 ---
 
 ## 7. VIDEO
@@ -591,3 +600,4 @@ AI(NPU) 기반 객체 검출과 영상 분석(침입·배회 등)을 설정합�
 | v1.00 | 2026.11.23 | 최초 작성 |
 | v1.01 | 2026.12.18 | EXPOSURE 탭의 AGC MODE·GAIN 추가(EN675 5535·3590·2525 모델), 개정 이력을 문서 끝으로 옮김 |
 | v1.02 | 2026.12.22 | MOTION SETUP의 POST-ALARM·MOTION SENSITIVITY 범위 |
+| v1.03 | 2026.12.27 | LOG의 RTSP 접속·종료 기록 설명 추가(6.5, 2026.12.24 이후 펌웨어) |

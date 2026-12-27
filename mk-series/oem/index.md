@@ -312,12 +312,14 @@ OEM 파일로 줌/포커스 모듈이 바뀌면(적용 또는 삭제), 다음 �
 | 키(JSON 경로) | 형식 | 범위/값 | 기본값(MK-5535) | 설명 |
 |---|---|---|---|---|
 | protocols[] | 배열 {name, enabled, port[]} | name은 `HTTP`, `HTTPS`, `RTSP`만. **배열 통째 교체이므로 3개 모두 넣을 것** | HTTP 80 / HTTPS 443 / RTSP 554, 모두 enabled | 서비스 포트 |
-| protocols[].port[] | 정수 배열 | 1~65535 (첫 번째만 사용). 웹 1~65535 | 80 / 443 / 554 | 웹·ONVIF·RTSP 포트. 시작 시 읽음 |
+| protocols[].port[] | 정수 배열 | 1~65535 (첫 번째만 사용). 웹 1~65535. SSH 포트(기본 2222)와 달라야 함 | 80 / 443 / 554 | 웹·ONVIF·RTSP 포트. 시작 시 읽음 |
 | protocols[].enabled | bool | true/false | true | **서버를 끄지 않음.** 검색 응답(SSDP/mDNS/장치검색)·ONVIF 보고에서만 빠짐 |
 | discoveryMode | 문자열 | `Discoverable` / `NonDiscoverable` | `"Discoverable"` | ONVIF WS-Discovery 응답 여부 |
 | upnp | bool | true/false | true | UPnP(SSDP) 응답 |
 | ipSearch | bool | true/false | true | 전용 장치 검색 도구 응답(암호화, UDP 10090) |
 | zeroConfiguration | bool | true/false | true | 링크 로컬 주소(169.254.x.x) + mDNS |
+
+SSH(사용, 포트)는 설정 기본값으로 정할 수 없습니다. 출하 상태는 항상 꺼짐, 포트 2222이며 웹(설정 › 네트워크 › 서비스 › SSH)에서 켭니다.
 
 #### 8.1.4 device.onvif
 
@@ -346,7 +348,7 @@ OEM 파일로 줌/포커스 모듈이 바뀌면(적용 또는 삭제), 다음 �
 | rtsp.maxSessions | 정수 | 1~16 (MK-2625·MK-5655는 1~12) | 16 (MK-2625·MK-5655 12) | 동시 RTSP 세션(웹 라이브 포함). 더 큰 값을 넣으면 최대값으로 동작 |
 | rtsp.sessionTimeoutSec | 정수 | 10~3600 | 60 | 클라이언트 무응답 시 세션 종료(초) |
 | rtsp.rtsps | bool | true/false | false | RTSP over TLS(rtsps://, 웹 인증서) |
-| rtsp.rtspsPort | 정수 | 1~65535, 사용 중인 HTTP/HTTPS/RTSP 포트와 달라야 함 | 322 | RTSPS 포트(RTSP 서버 시작 시 읽음) |
+| rtsp.rtspsPort | 정수 | 1~65535, 사용 중인 HTTP/HTTPS/RTSP 포트, SSH 포트(기본 2222)와 달라야 함 | 322 | RTSPS 포트(RTSP 서버 시작 시 읽음) |
 | rtsp.basicAuth | bool | true/false. OEM rtspBasicAuth 꺼짐이면 false 강제 | false | HTTP Basic 자격 증명도 허용(평문 — RTSPS와 함께) |
 | rtsp.paths | 객체 {프로파일 토큰: 경로} | 키는 기본 스트림 `Profile_1`~`Profile_3`만. 경로 `/`로 시작, 영문·숫자·`-._~/`, 2~64자, 중복 불가, 다른 토큰의 `/<token>`과 겹치면 안 됨 | `{}` | 스트림별 RTSP 주소(예 `"Profile_1": "/live/main"`). 없으면 `/<토큰>` |
 
@@ -717,3 +719,4 @@ MK-2625·MK-5655는 AI 객체 감지가 없어 이 문서를 쓰지 않습니다
 | v1.09 | 2026.12.22 | 펌웨어 v0.9.8 반영: 로그인 화면(문구 사용 여부, 배너·배경 이미지)과 테마·하이라이트 색상(2.1, 3.1), 재부팅 없는 적용(4.2), `ext.dnAdcThreshold`·`dnAdcMargin`·`dnAdcPolarity`(`dnExt*` 대신), `ext.irLed`의 뜻과 기본값(8.3) |
 | v1.10 | 2026.12.23 | 펌웨어 v0.9.8-aa9c657 반영: `ext.dnSchedule`·`ext.dnDays`(8.3.4), 하드웨어 모델명이 ONVIF `Model`에도 쓰임(2.1), MK-8515 값(8.2.1). 상태 LED와 포커스 한계는 OEM 기본값으로 정할 수 없음 |
 | v1.11 | 2026.12.24 | 펌웨어 v0.9.8-0ad9e11 반영: 펌웨어와 OEM 파일 함께 올리기(4.1, 4.3, 7) |
+| v1.12 | 2026.12.27 | 펌웨어 v0.9.8-5eae135 반영: 서비스 포트는 SSH 포트와 달라야 함(8.1.3, 8.1.5), SSH는 OEM 기본값으로 켤 수 없음(8.1.3) |

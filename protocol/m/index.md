@@ -248,7 +248,7 @@ description: MK 시리즈 카메라의 암호화 UDP 장치 검색·설정 프�
 
 ### 3.8 recoveryRequest
 
-최고관리자(`admin`) 비밀번호를 잊었을 때 복구를 시작합니다. 로그인과 challenge가 필요 없습니다.
+최고관리자(`admin`) 비밀번호를 잊었을 때 복구를 시작합니다. 로그인과 challenge가 필요 없습니다. mInstaller2는 v1.06부터 이 요청과 `recoverAccount`를 [비밀번호 복구](../../mInstaller/#91-비밀번호-복구-m-장치) 창에서 씁니다.
 
 ```json
 {"op": "recoveryRequest", "id": "...", "mac": "aabbccddeeff"}
@@ -512,3 +512,4 @@ static class MProtocol
 | v1.05 | 2026.12.22 | 펌웨어 v0.9.7 이후(c4040f1) 반영: 제품명 예 `MK-E-CAM_V100`, 생산 모드에서도 `keepNetwork` 적용(3.4), `setMac` 때 비밀값 다시 암호화(3.6), 게이트웨이가 없는 카메라의 검색 응답 |
 | v1.06 | 2026.12.22 | 펌웨어 버전 예를 v0.9.8로 바꿈 |
 | v1.07 | 2026.12.24 | 펌웨어 v0.9.8-0ad9e11 반영: 풀 수 없는 비밀값이 남아 있어도 `setMac` 가능(3.6) |
+| v1.08 | 2026.12.27 | mInstaller2 v1.06이 `recoveryRequest`·`recoverAccount`를 지원(3.8, 3.9) |
