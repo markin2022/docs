@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="570" viewBox="0 0 900 570" font-family="Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#bc4c00"/></marker></defs>
+  <rect width="900" height="570" fill="#ffffff"/>
+  <!-- 도입 방법 -->
+  <text x="20" y="30" font-size="15" fill="#24292f" text-anchor="start" font-weight="700">도입 방법</text>
+  <polyline points="660,120 660,66 95,66 95,118" fill="none" stroke="#bc4c00" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#b)"/>
+  <text x="378" y="56" font-size="12" fill="#bc4c00" text-anchor="middle">MI-IP 펌웨어를 올려 되돌릴 수 있음 (펌웨어로 전환한 카메라)</text>
+  <polyline points="170,175 200,175 200,125 228,125" fill="none" stroke="#57606a" stroke-width="2" marker-end="url(#a)"/>
+  <polyline points="170,175 200,175 200,225 228,225" fill="none" stroke="#57606a" stroke-width="2" marker-end="url(#a)"/>
+  <polyline points="490,125 530,125 530,175" fill="none" stroke="#57606a" stroke-width="2"/>
+  <polyline points="490,225 530,225 530,175 578,175" fill="none" stroke="#57606a" stroke-width="2" marker-end="url(#a)"/>
+  <polyline points="740,175 758,175" fill="none" stroke="#57606a" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="20" y="120" width="150" height="110" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="2"/>
+  <text x="95" y="165" font-size="12" fill="#57606a" text-anchor="middle">쓰던 카메라</text>
+  <text x="95" y="190" font-size="15" fill="#24292f" text-anchor="middle" font-weight="700">MI-IP 시리즈</text>
+  <rect x="230" y="84" width="260" height="82" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="360" y="109" font-size="15" fill="#24292f" text-anchor="middle" font-weight="700">A. 펌웨어 전환</text>
+  <text x="360" y="130" font-size="12" fill="#57606a" text-anchor="middle">MI-IPE5535 · MI-IPE3590 · MI-IPE2525</text>
+  <text x="360" y="150" font-size="12" fill="#57606a" text-anchor="middle">카메라와 배선을 그대로 사용</text>
+  <rect x="230" y="184" width="260" height="82" rx="8" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+  <text x="360" y="209" font-size="15" fill="#24292f" text-anchor="middle" font-weight="700">B. 카메라 교체</text>
+  <text x="360" y="230" font-size="12" fill="#57606a" text-anchor="middle">그 밖의 모델</text>
+  <text x="360" y="250" font-size="12" fill="#57606a" text-anchor="middle">대응하는 MK 모델로 교체</text>
+  <rect x="580" y="120" width="160" height="110" rx="8" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+  <text x="660" y="158" font-size="15" fill="#24292f" text-anchor="middle" font-weight="700">MK 시리즈</text>
+  <text x="660" y="181" font-size="12" fill="#57606a" text-anchor="middle">처음부터 새로 설정</text>
+  <text x="660" y="200" font-size="12" fill="#57606a" text-anchor="middle">(MI-IP 설정은 안 옮겨짐)</text>
+  <rect x="760" y="120" width="124" height="110" rx="8" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+  <text x="822" y="150" font-size="14" fill="#24292f" text-anchor="middle" font-weight="700">쓰던 NVR · VMS</text>
+  <text x="822" y="171" font-size="12" fill="#57606a" text-anchor="middle">그대로 사용</text>
+  <text x="822" y="190" font-size="12" fill="#57606a" text-anchor="middle">ONVIF · RTSP로</text>
+  <text x="822" y="208" font-size="12" fill="#57606a" text-anchor="middle">다시 연결</text>
+  <!-- 알아 둘 점 -->
+  <text x="20" y="308" font-size="15" fill="#24292f" text-anchor="start" font-weight="700">알아 둘 점</text>
+  <rect x="20" y="322" width="280" height="86" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+  <text x="160" y="350" font-size="14" fill="#24292f" text-anchor="middle" font-weight="700">섞어 쓰기 가능</text>
+  <text x="160" y="372" font-size="12" fill="#57606a" text-anchor="middle">MI-IP와 MK를 같은 네트워크에서</text>
+  <text x="160" y="390" font-size="12" fill="#57606a" text-anchor="middle">함께 사용</text>
+  <rect x="312" y="322" width="280" height="86" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+  <text x="452" y="350" font-size="14" fill="#24292f" text-anchor="middle" font-weight="700">설정은 새로</text>
+  <text x="452" y="372" font-size="12" fill="#57606a" text-anchor="middle">설정 형식이 달라</text>
+  <text x="452" y="390" font-size="12" fill="#57606a" text-anchor="middle">MI-IP 설정 파일은 쓸 수 없음</text>
+  <rect x="604" y="322" width="280" height="86" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+  <text x="744" y="350" font-size="14" fill="#24292f" text-anchor="middle" font-weight="700">MK끼리는 설정 복사</text>
+  <text x="744" y="372" font-size="12" fill="#57606a" text-anchor="middle">같은 모델이면 백업 파일로</text>
+  <text x="744" y="390" font-size="12" fill="#57606a" text-anchor="middle">여러 대에 같은 설정 적용</text>
+  <!-- 도입 순서 -->
+  <text x="20" y="450" font-size="15" fill="#24292f" text-anchor="start" font-weight="700">도입 순서</text>
+  <rect x="20" y="464" width="152" height="86" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="2"/>
+  <text x="96" y="491" font-size="15" fill="#24292f" text-anchor="middle" font-weight="700">1. 선택</text>
+  <text x="96" y="513" font-size="12" fill="#57606a" text-anchor="middle">모델과 도입 방법</text>
+  <text x="96" y="534" font-size="11" fill="#57606a" text-anchor="middle">2장</text>
+  <polyline points="172,507 195,507" fill="none" stroke="#57606a" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="197" y="464" width="152" height="86" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="2"/>
+  <text x="273" y="491" font-size="15" fill="#24292f" text-anchor="middle" font-weight="700">2. 점검</text>
+  <text x="273" y="513" font-size="12" fill="#57606a" text-anchor="middle">쓰는 기능과 연동 방식</text>
+  <text x="273" y="534" font-size="11" fill="#57606a" text-anchor="middle">3장</text>
+  <polyline points="349,507 372,507" fill="none" stroke="#57606a" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="374" y="464" width="152" height="86" rx="8" fill="#fff8c5" stroke="#bc4c00" stroke-width="2"/>
+  <text x="450" y="491" font-size="15" fill="#24292f" text-anchor="middle" font-weight="700">3. 시험</text>
+  <text x="450" y="513" font-size="12" fill="#57606a" text-anchor="middle">한 대로 먼저 시험</text>
+  <text x="450" y="534" font-size="11" fill="#57606a" text-anchor="middle">4~6장</text>
+  <polyline points="526,507 549,507" fill="none" stroke="#57606a" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="551" y="464" width="152" height="86" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="2"/>
+  <text x="627" y="491" font-size="15" fill="#24292f" text-anchor="middle" font-weight="700">4. 적용</text>
+  <text x="627" y="513" font-size="12" fill="#57606a" text-anchor="middle">나머지 카메라</text>
+  <text x="627" y="534" font-size="11" fill="#57606a" text-anchor="middle">4~6장</text>
+  <polyline points="703,507 726,507" fill="none" stroke="#57606a" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="728" y="464" width="152" height="86" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="2"/>
+  <text x="804" y="491" font-size="15" fill="#24292f" text-anchor="middle" font-weight="700">5. 확인</text>
+  <text x="804" y="513" font-size="12" fill="#57606a" text-anchor="middle">확인 목록으로 점검</text>
+  <text x="804" y="534" font-size="11" fill="#57606a" text-anchor="middle">8장</text>
+</svg>
